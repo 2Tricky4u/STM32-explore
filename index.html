@@ -172,6 +172,68 @@ details[open] summary{margin-bottom:8px;color:var(--ink)}
 .readout{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:var(--surface2);
   border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:8px 0}
 .readout b{color:var(--accent)}
+/* low-power current ladder (m14) */
+.lpladder{margin:6px 0 2px}
+.lprow{display:grid;grid-template-columns:118px 1fr 66px;align-items:center;gap:10px;padding:5px 6px;border-radius:6px;cursor:pointer}
+.lprow:hover,.lprow.on{background:var(--accent-soft)}
+.lplab{font-size:12px;font-family:ui-monospace,Menlo,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lptrack{position:relative;height:16px;background:var(--surface2);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.lpfill{position:absolute;left:0;top:0;height:100%;background:var(--muted);opacity:.45;transition:opacity .2s,background .2s}
+.lprow.on .lpfill{background:var(--accent);opacity:1}
+.lpnum{font-size:11.5px;font-family:ui-monospace,Menlo,monospace;color:var(--muted);text-align:right}
+.lprow.on .lpnum{color:var(--accent);font-weight:600}
+.lpaxis{cursor:default;padding-top:2px}
+.lpaxis:hover{background:none}
+.lpaxisline{position:relative;height:15px}
+.lptick{position:absolute;top:6px;transform:translateX(-50%);font-size:10px;color:var(--muted);font-family:ui-monospace,Menlo,monospace;white-space:nowrap}
+.lptick::before{content:"";position:absolute;top:-6px;left:50%;width:1px;height:5px;background:var(--line)}
+/* address-space skyline (m1) */
+.skywrap{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0 4px}
+.skycol{flex:1 1 240px;min-width:210px}
+.skycap{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;font-family:ui-monospace,Menlo,monospace;min-height:14px}
+.skyband{cursor:pointer}
+.skyrect{transition:fill-opacity .15s,stroke-width .15s}
+.skyband:hover .skyrect,.skyband.on .skyrect{fill-opacity:0.32;stroke-width:2}
+.skylab{font-size:11px;fill:var(--ink);font-family:ui-monospace,Menlo,monospace}
+.skyband.on .skylab{fill:var(--accent)}
+.skysub{font-size:8.5px;fill:var(--muted);font-family:ui-monospace,Menlo,monospace}
+.skytick{font-size:8px;fill:var(--muted);font-family:ui-monospace,Menlo,monospace}
+.zbar{cursor:pointer}.zbar:hover{fill-opacity:1}
+.zlab{font-size:9px;fill:var(--ink);font-family:ui-monospace,Menlo,monospace}
+/* DAC waveform studio (m15) */
+.dacctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.daclbl{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-family:ui-monospace,Menlo,monospace;margin-right:2px}
+.daccap{font-size:8.5px;fill:var(--muted);font-family:ui-monospace,Menlo,monospace}
+.daccap2{font-size:8px;fill:var(--muted);font-family:ui-monospace,Menlo,monospace;font-style:italic}
+/* pin-mux / AF explorer (m3) */
+.afperis{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.afper.on{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
+.afscroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.afmx{border-collapse:collapse;font-family:ui-monospace,Menlo,monospace;font-size:10px;min-width:440px}
+.afmx th,.afmx td{text-align:center}
+.afhh{padding:6px 2px 4px;font-size:9.5px;width:24px;font-weight:600}
+.afph{text-align:right;width:58px}
+.afph button{background:none;border:none;color:var(--ink);font-family:inherit;font-size:11px;cursor:pointer;padding:3px 8px;width:100%;text-align:right}
+.afph button:hover{color:var(--accent)}
+.afmx tbody tr.on{background:var(--accent-soft)}
+.afmx tbody tr:hover{background:var(--surface2)}
+.afc{width:24px;height:20px;padding:0}
+.afc:not(.afe){cursor:pointer}
+.afdot{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--fc);opacity:.72;transition:transform .12s,opacity .12s}
+.afdot.afuse{outline:2px solid var(--accent);outline-offset:1px;opacity:1}
+.afc.hit{background:var(--accent-soft)}
+.afc.hit .afdot{opacity:1;transform:scale(1.2);box-shadow:0 0 6px var(--fc)}
+.aflegend{display:flex;gap:9px;flex-wrap:wrap;margin:9px 0 2px;font-size:10.5px;color:var(--muted)}
+.afleg{display:inline-flex;align-items:center;gap:4px}
+.afleg i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.afslots{display:flex;flex-wrap:wrap;gap:4px;margin:9px 0}
+.afslot{border:1px solid var(--line);border-left:3px solid var(--fc);border-radius:4px;padding:2px 6px;font-size:9px;font-family:ui-monospace,Menlo,monospace;color:var(--muted);display:flex;flex-direction:column;min-width:50px}
+.afslot b{color:var(--ink);font-size:10px;font-weight:600}
+.afslot-e{opacity:.45}
+.afslot-use{border-color:var(--accent);background:var(--accent-soft)}
+.afslot-use b{color:var(--accent)}
+.afhosts{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}
+.afhost{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;border:1px solid var(--line);border-radius:4px;padding:2px 7px;background:var(--surface2)}
 @media (max-width: 900px){
   #app{flex-direction:column}
   #side{position:static;width:100%;height:auto;flex-direction:row;flex-wrap:wrap;border-right:none;border-bottom:1px solid var(--line)}
@@ -184,6 +246,12 @@ details[open] summary{margin-bottom:8px;color:var(--ink)}
 }
 
 
+
+
+.atline{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;padding:2px 8px;border-radius:4px;margin:2px 0}
+.atline.main{background:var(--surface2)}
+.atline.isr{background:var(--accent-soft);color:var(--accent)}
+.atlog{margin:8px 0;max-height:220px;overflow-y:auto}
 
 /* signal tracer */
 .tr-body{fill:var(--surface2);stroke:var(--line);stroke-width:1}
@@ -253,7 +321,7 @@ table.rmgrid{border-collapse:collapse;width:100%;table-layout:fixed;margin:10px 
   <nav id="side">
     <div class="brand">
       <div class="t1">NUCLEO-F439ZI</div>
-      <div class="t2">Bare-metal trainer &middot; STM32F439ZIT6 &middot; verified against UM1974 / RM0090 / DS9484 / PM0214</div>
+      <div class="t2">Bare-metal trainer &middot; STM32F439ZIT6 &middot; verified against UM1974 / RM0090 / DS9484 Rev 14 / PM0214</div>
     </div>
     <div id="nav"></div>
     <div id="xpbox">
@@ -275,37 +343,50 @@ table.rmgrid{border-collapse:collapse;width:100%;table-layout:fixed;margin:10px 
 const DOCS = {
   UM1974: 'UM1974 Rev 8 — STM32 Nucleo-144 boards (MB1137)',
   RM0090: 'RM0090 — STM32F405/415, F407/417, F427/437, F429/439 reference manual',
-  DS9484: 'DS9484 — STM32F437xx / F439xx datasheet',
+  DS9484: 'DS9484 Rev 14 — STM32F437xx / F439xx datasheet',
   PM0214: 'PM0214 — STM32 Cortex-M4 programming manual',
 };
 
 const MEMMAP = [
-  {name:'Flash (main)', addr:0x08000000, size:'2 MB', ref:'DS9484 / RM0090 §3',
+  {name:'Flash (main)', addr:0x08000000, size:'2 MB', bytes:2*1024*1024, band:'code', ref:'DS9484 / RM0090 §3',
    info:'Dual-bank 2 MB flash. Code executes here after reset (BOOT0=0 aliases it at 0x0000 0000). ART accelerator + 128-bit prefetch hide wait states at 180 MHz.'},
-  {name:'CCM data RAM', addr:0x10000000, size:'64 KB', ref:'RM0090 §2.3.1',
+  {name:'CCM data RAM', addr:0x10000000, size:'64 KB', bytes:64*1024, band:'code', ref:'RM0090 §2.3.1',
    info:'Core-coupled memory on the D-bus only: CPU data at zero wait states, but NO DMA access and no code execution benefit. Great for stacks and hot data structures.'},
-  {name:'System memory (bootloader)', addr:0x1FFF0000, size:'30 KB', ref:'RM0090 §3 / AN2606',
+  {name:'System memory (bootloader)', addr:0x1FFF0000, size:'30 KB', bytes:30*1024, band:'code', ref:'RM0090 §3 / AN2606',
    info:'ST factory bootloader ROM (USART/USB DFU/CAN). Mapped at 0x0000 0000 when BOOT0=1, BOOT1(PB2)=0. On the Nucleo, BOOT0 is pulled low; CN11 pin 7 exposes it (jumper 5-7 sets it high — UM1974 Table 21 note 1).'},
-  {name:'Option bytes', addr:0x1FFFC000, size:'16 B', ref:'RM0090 §3.7',
+  {name:'Option bytes', addr:0x1FFFC000, size:'16 B', bytes:16, band:'code', ref:'RM0090 §3.7',
    info:'Read protection (RDP), write protection, BOR level, dual-bank config. Written via the flash option-byte programming sequence.'},
-  {name:'SRAM1', addr:0x20000000, size:'112 KB', ref:'RM0090 §2.3',
+  {name:'SRAM1', addr:0x20000000, size:'112 KB', bytes:112*1024, band:'sram', ref:'RM0090 §2.3',
    info:'Main SRAM on the AHB bus matrix — reachable by CPU and all DMA masters. .data/.bss/heap normally live here. SRAM1+SRAM2+SRAM3 are contiguous: 192 KB total.'},
-  {name:'SRAM2', addr:0x2001C000, size:'16 KB', ref:'RM0090 §2.3',
+  {name:'SRAM2', addr:0x2001C000, size:'16 KB', bytes:16*1024, band:'sram', ref:'RM0090 §2.3',
    info:'Second SRAM block, contiguous with SRAM1. Separate AHB slave port — a DMA stream hitting SRAM2 does not stall the CPU fetching from SRAM1.'},
-  {name:'SRAM3', addr:0x20020000, size:'64 KB', ref:'RM0090 §2.3.1',
+  {name:'SRAM3', addr:0x20020000, size:'64 KB', bytes:64*1024, band:'sram', ref:'RM0090 §2.3.1',
    info:'Third SRAM block (F42x/43x only), contiguous with SRAM2. End of RAM = 0x2002 FFFF, so the initial stack pointer is typically 0x2003 0000.'},
-  {name:'APB1 peripherals', addr:0x40000000, size:'', ref:'RM0090 §2.3 Table 1',
+  {name:'APB1 peripherals', addr:0x40000000, size:'64 KB win', bytes:0x10000, band:'periph', ref:'RM0090 §2.3 Table 1',
    info:'Slow peripheral bus, max 45 MHz: TIM2..TIM7, TIM12..14, SPI2/3, USART2/3, UART4/5/7/8, I2C1-3, CAN1/2, PWR, DAC, WWDG, RTC.'},
-  {name:'APB2 peripherals', addr:0x40010000, size:'', ref:'RM0090 §2.3 Table 1',
+  {name:'APB2 peripherals', addr:0x40010000, size:'64 KB win', bytes:0x10000, band:'periph', ref:'RM0090 §2.3 Table 1',
    info:'Fast peripheral bus, max 90 MHz: TIM1/8/9/10/11, USART1/6, ADC1-3, SPI1/4/5/6, SYSCFG, EXTI, SAI1, LTDC.'},
-  {name:'AHB1 peripherals', addr:0x40020000, size:'', ref:'RM0090 §2.3 Table 1',
+  {name:'AHB1 peripherals', addr:0x40020000, size:'384 KB win', bytes:0x60000, band:'periph', ref:'RM0090 §2.3 Table 1',
    info:'GPIOA..GPIOK (0x4002 0000 + 0x400 per port), CRC, RCC (0x4002 3800), Flash interface, DMA1 (0x4002 6000), DMA2, Ethernet MAC, USB OTG HS. Backup SRAM (4 KB) at 0x4002 4000.'},
-  {name:'AHB2 peripherals', addr:0x50000000, size:'', ref:'RM0090 §2.3 Table 1',
+  {name:'AHB2 peripherals', addr:0x50000000, size:'448 KB win', bytes:0x70000, band:'periph', ref:'RM0090 §2.3 Table 1',
    info:'USB OTG FS (0x5000 0000), DCMI, and the F439 crypto block: CRYP 0x5006 0000, HASH 0x5006 0400, RNG 0x5006 0800.'},
-  {name:'FMC + banks', addr:0x60000000, size:'', ref:'RM0090 §36-37',
-   info:'Flexible memory controller: external NOR/PSRAM/NAND/SDRAM mapped from 0x6000 0000; FMC registers at 0xA000 0000.'},
-  {name:'Cortex-M4 private peripherals', addr:0xE0000000, size:'', ref:'PM0214 §4',
+  {name:'FMC + banks', addr:0x60000000, size:'2 GB region', bytes:0, band:'ext', ref:'RM0090 §36-37',
+   info:'Flexible memory controller: external NOR/PSRAM/NAND/SDRAM mapped from 0x6000 0000; FMC registers at 0xA000 0000. Nothing is here until you wire a chip and configure the controller.'},
+  {name:'Cortex-M4 private peripherals', addr:0xE0000000, size:'1 MB win', bytes:0x100000, band:'ppb', ref:'PM0214 §4',
    info:'Private peripheral bus, defined by Arm not ST: SysTick 0xE000 E010, NVIC 0xE000 E100, SCB 0xE000 ED00 (VTOR, AIRCR), FPU, MPU, debug (DWT/ITM).'},
+];
+/* Architectural bands (Cortex-M 4 GB map) — the skyline groups the islands above into these. */
+const MEMBANDS = [
+  {k:'code',   name:'Code',            lo:0x00000000, hi:0x20000000, col:'var(--accent)', ref:'PM0214 §4 / RM0090 §2.3',
+   info:'The 512 MB code region. On reset the core fetches the initial stack pointer from 0x0000 0000 and the reset vector from 0x0000 0004 — BOOT0 aliases either Flash or the ROM bootloader onto that address. Flash, CCM, the factory bootloader and the option bytes all live here, far apart.'},
+  {k:'sram',   name:'SRAM',            lo:0x20000000, hi:0x40000000, col:'#43e07c', ref:'RM0090 §2.3',
+   info:'512 MB SRAM region. The three on-chip blocks (192 KB total) sit contiguously right at the bottom; the rest is empty apart from the bit-band alias window at 0x2200 0000 that maps every SRAM bit to its own 32-bit word.'},
+  {k:'periph', name:'Peripherals',     lo:0x40000000, hi:0x60000000, col:'#4aa8ff', ref:'RM0090 §2.3 Table 1',
+   info:'512 MB of peripheral register windows: APB1 then APB2 (the two peripheral buses), then AHB1/AHB2 (GPIO, RCC, DMA, crypto). Every register you write in these missions is one of these sparse few-KB islands.'},
+  {k:'ext',    name:'FMC / external',  lo:0x60000000, hi:0xE0000000, col:'#b98bff', ref:'RM0090 §36-37',
+   info:'2 GB — half the whole address space — is reserved for the Flexible Memory Controller so external NOR/PSRAM/NAND/SDRAM answer ordinary loads and stores. On a bare Nucleo every byte of it is unmapped.'},
+  {k:'ppb',    name:'Private periph.', lo:0xE0000000, hi:0x100000000, col:'var(--muted)', ref:'PM0214 §4',
+   info:'The top of the map belongs to Arm, not ST: SysTick, NVIC, SCB (VTOR/AIRCR), MPU, FPU and the DWT/ITM debug block sit in the first 1 MB. Identical on every Cortex-M4, which is why this knowledge ports to any vendor.'},
 ];
 
 /* GPIO register model (RM0090 §8.4) */
@@ -321,7 +402,7 @@ const GPIO_REGS = [
 ];
 
 const BOARD_FACTS = {
-  mcu:'STM32F439ZIT6 — Cortex-M4F, 180 MHz max, 2 MB flash, 256 KB SRAM + 4 KB backup',
+  mcu:'STM32F439ZIT6 — Cortex-M4F, 180 MHz max, 2 MB flash, 256 KB SRAM (192 KB main + 64 KB CCM) + 4 KB backup',
   leds:[
     {id:'LD1', color:'green', pin:'PB0',  sb:'SB120 ON / SB119 OFF (default). Alt: PA5 = Zio D13.', ref:'UM1974 §6.5', timer:'TIM3_CH3 (AF2)'},
     {id:'LD2', color:'blue',  pin:'PB7',  sb:'SB139 ON (default).', ref:'UM1974 §6.5', timer:'TIM4_CH2 (AF2)'},
@@ -410,7 +491,7 @@ const BOARD_COMPONENTS = [
   info:'OFF (default): board may draw up to 300 mA over USB after enumeration. ON: declares max 100 mA so enumeration always succeeds (also needed on dumb USB chargers). Irrelevant when powered from VIN/E5V.'},
  {id:'CN6', x:30,y:56,w:40,h:52, label:'CN6 SWD', kind:'hdr',
   title:'CN6 — SWD debug connector', ref:'UM1974 §6.3.4 Table 5',
-  info:'5-pin SWD: VDD_TARGET, SWCLK (PA14), GND, SWDIO (PA13), NRST (+SWO PB3 via SB110). Programs an external STM32 when CN4 jumpers are removed.'},
+  info:'6-pin SWD (Table 5): VDD_TARGET, SWCLK (PA14), GND, SWDIO (PA13), NRST, SWO (pin 6, reserved — the STM32 SWO is PB3, routed to the ST-LINK via SB110). Programs an external STM32 when CN4 jumpers are removed.'},
  {id:'LD4', x:330,y:26,w:16,h:12, label:'LD4', kind:'led',
   title:'LD4 — COM LED (tricolor)', ref:'UM1974 §6.5',
   info:'ST-LINK status: red at init, blinking red/green while talking to the target, green on success, orange on failure.'},
@@ -473,7 +554,7 @@ const BOARD_COMPONENTS = [
   info:'LAN8742A-CZ-TR PHY (U9) over RMII: PA1 REF_CLK (50 MHz from PHY), PA2 MDIO, PC1 MDC, PA7 CRS_DV (JP6), PC4/PC5 RXD0/1, PG11 TX_EN, PG13/PB13 TXD0/1 (JP7). JP6+JP7 ON to use Ethernet.'},
  {id:'B2', x:352,y:566,w:30,h:30, label:'B2', kind:'btn-rst',
   title:'B2 — RESET button (black)', ref:'UM1974 §6.6',
-  info:'Pulls NRST low. Also wired to the ST-LINK (SB111) so the probe can reset the target, and to the Ethernet PHY (SB177).'},
+  info:'Pulls NRST low. Also wired to the ST-LINK (SB111) so the probe can reset the target, and to the Ethernet PHY (SB177). NRST has an internal ~40 k&Omega; pull-up and a glitch filter: a pulse &lt;100 ns is filtered out, &gt;300 ns (at VDD&gt;2.7 V) always resets; an internal reset drives NRST low for &ge;20 &micro;s (DS9484 Rev 14 Table 60).'},
 ];
 
 /* ================================================================
@@ -488,11 +569,13 @@ const RANKS = [
   [120, '48 MHz PLL warming up'],
   [250, '84 MHz scale 3'],
   [430, '168 MHz scale 1'],
-  [580, '180 MHz over-drive'],
+  [600, '180 MHz over-drive'],
+  [820, 'over-drive + MPU armed'],
+  [980, 'full system — backup domain armed'],
 ];
 function paintXP(){
   document.getElementById('xpval').textContent = S.xp;
-  const max = 640;
+  const max = 1080;
   document.querySelector('#xpbar>div').style.width = Math.min(100, S.xp/max*100)+'%';
   let r = RANKS[0][1];
   for (const [t,n] of RANKS) if (S.xp>=t) r=n;
@@ -691,24 +774,175 @@ function parseNum(v){
 /* ================================================================
    Widgets
    ================================================================ */
+/* ---- Pin-mux / alternate-function explorer (m3) ----
+   Curated board-relevant pins, per-pin AF0..AF15 transcribed & verified from
+   DS9484 Rev 14 Table 12. Not the full 168-pin table — the pins these missions touch,
+   plus a few that show a peripheral floating across several pin sets. */
+const AFMAP=[
+ {p:'PA5', port:'A', pin:5,  af:{1:'TIM2_CH1',3:'TIM8_CH1N',5:'SPI1_SCK',10:'OTG_HS_ULPI_CK',15:'EVENTOUT'}, use:{af:5,role:'SPI1_SCK · Zio D13'}},
+ {p:'PA6', port:'A', pin:6,  af:{1:'TIM1_BKIN',2:'TIM3_CH1',3:'TIM8_BKIN',5:'SPI1_MISO',9:'TIM13_CH1',13:'DCMI_PIXCLK',14:'LCD_G2',15:'EVENTOUT'}, use:{af:5,role:'SPI1_MISO'}},
+ {p:'PA7', port:'A', pin:7,  af:{1:'TIM1_CH1N',2:'TIM3_CH2',3:'TIM8_CH1N',5:'SPI1_MOSI',9:'TIM14_CH1',11:'ETH_RMII_CRS_DV',15:'EVENTOUT'}, use:{af:5,role:'SPI1_MOSI'}},
+ {p:'PA8', port:'A', pin:8,  af:{0:'MCO1',1:'TIM1_CH1',4:'I2C3_SCL',7:'USART1_CK',10:'OTG_FS_SOF',14:'LCD_R6',15:'EVENTOUT'}, use:{af:0,role:'MCO1 clock output'}},
+ {p:'PB0', port:'B', pin:0,  af:{1:'TIM1_CH2N',2:'TIM3_CH3',3:'TIM8_CH2N',9:'LCD_R3',10:'OTG_HS_ULPI_D1',11:'ETH_MII_RXD2',15:'EVENTOUT'}, use:{af:2,role:'TIM3_CH3 · LD1 green PWM'}},
+ {p:'PB3', port:'B', pin:3,  af:{0:'JTDO/TRACESWO',1:'TIM2_CH2',5:'SPI1_SCK',6:'SPI3_SCK',15:'EVENTOUT'}, use:{af:0,role:'JTDO / SWO (debug)'}},
+ {p:'PB7', port:'B', pin:7,  af:{2:'TIM4_CH2',4:'I2C1_SDA',7:'USART1_RX',12:'FMC_NL',13:'DCMI_VSYNC',15:'EVENTOUT'}, use:{af:2,role:'TIM4_CH2 · LD2 blue PWM'}},
+ {p:'PB8', port:'B', pin:8,  af:{2:'TIM4_CH3',3:'TIM10_CH1',4:'I2C1_SCL',9:'CAN1_RX',11:'ETH_MII_TXD3',12:'SDIO_D4',14:'LCD_B6',15:'EVENTOUT'}, use:{af:4,role:'I2C1_SCL'}},
+ {p:'PB9', port:'B', pin:9,  af:{2:'TIM4_CH4',3:'TIM11_CH1',4:'I2C1_SDA',5:'SPI2_NSS',9:'CAN1_TX',12:'SDIO_D5',14:'LCD_B7',15:'EVENTOUT'}, use:{af:4,role:'I2C1_SDA'}},
+ {p:'PB10',port:'B', pin:10, af:{1:'TIM2_CH3',4:'I2C2_SCL',5:'SPI2_SCK',7:'USART3_TX',10:'OTG_HS_ULPI_D3',11:'ETH_MII_RX_ER',14:'LCD_G4',15:'EVENTOUT'}, use:null},
+ {p:'PB14',port:'B', pin:14, af:{1:'TIM1_CH2N',3:'TIM8_CH2N',5:'SPI2_MISO',6:'I2S2ext_SD',7:'USART3_RTS',9:'TIM12_CH1',12:'OTG_HS_DM',15:'EVENTOUT'}, use:{af:9,role:'TIM12_CH1 · LD3 red PWM'}},
+ {p:'PC9', port:'C', pin:9,  af:{0:'MCO2',2:'TIM3_CH4',3:'TIM8_CH4',4:'I2C3_SDA',5:'I2S_CKIN',12:'SDIO_D1',13:'DCMI_D3',15:'EVENTOUT'}, use:{af:0,role:'MCO2 clock output'}},
+ {p:'PC10',port:'C', pin:10, af:{6:'SPI3_SCK',7:'USART3_TX',8:'UART4_TX',12:'SDIO_D2',13:'DCMI_D8',14:'LCD_R2',15:'EVENTOUT'}, use:null},
+ {p:'PC13',port:'C', pin:13, af:{15:'EVENTOUT'}, use:{af:null,role:'B1 USER button — plain GPIO input / EXTI13'}},
+ {p:'PD8', port:'D', pin:8,  af:{7:'USART3_TX',12:'FMC_D13',15:'EVENTOUT'}, use:{af:7,role:'USART3_TX · VCP → ST-LINK'}},
+ {p:'PD9', port:'D', pin:9,  af:{7:'USART3_RX',12:'FMC_D14',15:'EVENTOUT'}, use:{af:7,role:'USART3_RX · VCP ← ST-LINK'}},
+];
+const AFFAM=i=>['sys','tim','tim','tim','i2c','spi','spi','usart','usart','can','usb','eth','fmc','dcmi','lcd','sys'][i];
+const AFFAMCOL={sys:'var(--muted)',tim:'var(--accent)',i2c:'#43e07c',spi:'#4aa8ff',usart:'#b98bff',can:'#2fd0c8',usb:'#ff77c8',eth:'#ffa64d',fmc:'#c8a06a',dcmi:'#ff6a8a',lcd:'#7c8cff'};
+const AFPERIPH=[['SPI1','SPI1'],['USART3','USART3'],['I2C1','I2C1'],['TIM3','TIM3'],['TIM4','TIM4'],['TIM12','TIM12'],['CAN1','CAN1'],['MCO','MCO1/2']];
+function afWidget(){
+  const id='w_afx';
+  const cell=(pin,i)=>{
+    const fn=pin.af[i];
+    if(!fn) return `<td class="afc afe"></td>`;
+    const used=pin.use&&pin.use.af===i;
+    return `<td class="afc" style="--fc:${AFFAMCOL[AFFAM(i)]}" data-pin="${pin.p}" data-af="${i}" data-fn="${fn.toLowerCase()}" title="${pin.p} · AF${i} · ${fn}"><span class="afdot${used?' afuse':''}"></span></td>`;
+  };
+  const rows=AFMAP.map(pin=>`<tr><th class="afph"><button data-pinrow="${pin.p}">${pin.p}</button></th>${Array.from({length:16},(_,i)=>cell(pin,i)).join('')}</tr>`).join('');
+  const DEF='Pick a <b>pin</b> or a <b>peripheral</b>. Notice how sparse every row is — most of the 16 slots go unused, and <b>AF15 (EVENTOUT)</b> is the only function every pin shares.';
+  setTimeout(()=>{
+    const box=document.getElementById(id); if(!box) return;
+    const info=box.querySelector('.afinfo');
+    const clearHit=()=>{
+      box.querySelectorAll('.afc.hit').forEach(c=>c.classList.remove('hit'));
+      box.querySelectorAll('.afper.on').forEach(b=>b.classList.remove('on'));
+      box.querySelectorAll('.afmx tbody tr.on').forEach(t=>t.classList.remove('on'));
+      info.innerHTML=DEF;
+    };
+    const selectPin=(p,tr)=>{
+      box.querySelectorAll('.afc.hit').forEach(c=>c.classList.remove('hit'));
+      box.querySelectorAll('.afper.on').forEach(b=>b.classList.remove('on'));
+      box.querySelectorAll('.afmx tbody tr.on').forEach(t=>t.classList.remove('on'));
+      if(tr)tr.classList.add('on');
+      const pin=AFMAP.find(x=>x.p===p);
+      const slots=Array.from({length:16},(_,i)=>{
+        const fn=pin.af[i], on=pin.use&&pin.use.af===i;
+        return `<span class="afslot${fn?'':' afslot-e'}${on?' afslot-use':''}" style="--fc:${fn?AFFAMCOL[AFFAM(i)]:'var(--line)'}"><span>AF${i}</span><b>${fn||'—'}</b></span>`;
+      }).join('');
+      let mech;
+      if(pin.use&&pin.use.af!=null){
+        const a=pin.use.af, ai=pin.pin<8?0:1, sh=(pin.pin%8)*4;
+        mech=codeblock(`RCC->AHB1ENR |= RCC_AHB1ENR_GPIO${pin.port}EN;
+GPIO${pin.port}->MODER  &= ~(3u << ${pin.pin*2});
+GPIO${pin.port}->MODER  |=  (2u << ${pin.pin*2});      /* 10 = alternate function */
+GPIO${pin.port}->AFR[${ai}] |= (${a}u << ${sh});   /* AF${a} = ${pin.af[a]} */`);
+      } else {
+        mech=`<div class="callout">${pin.use?pin.use.role:''}. ${pin.p==='PC13'?'PC13 has <b>no</b> alternate functions — the only entry in its whole row is EVENTOUT. It stays <code>MODER=00</code> (input) and reaches the CPU through EXTI13.':'Left at <code>MODER=00</code> input, or pick one of the slots above.'}</div>`;
+      }
+      info.innerHTML=`<div class="afcard"><b class="mono">${pin.p}</b> — ${pin.use?pin.use.role:'no board default'} · <span class="addr">GPIO${pin.port} pin ${pin.pin}</span><div class="afslots">${slots}</div>${mech}</div>`;
+      award('m3_afx',5);
+    };
+    const selectPer=tok=>{
+      box.querySelectorAll('.afmx tbody tr.on').forEach(t=>t.classList.remove('on'));
+      const tl=tok.toLowerCase();
+      box.querySelectorAll('.afc').forEach(c=>c.classList.toggle('hit',(c.dataset.fn||'').includes(tl)));
+      const hosts=AFMAP.filter(pin=>Object.values(pin.af).some(fn=>fn.toLowerCase().includes(tl)))
+        .map(pin=>{const e=Object.entries(pin.af).find(([i,fn])=>fn.toLowerCase().includes(tl));return `<span class="afhost">${pin.p} <span class="addr">AF${e[0]} · ${e[1]}</span></span>`;});
+      info.innerHTML=`<b>${tok}</b> can be routed to <b>${hosts.length}</b> pin${hosts.length>1?'s':''} — the peripheral <b>floats</b>, you choose one and set its <code>AFR</code> nibble:<div class="afhosts">${hosts.join('')}</div><p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">That is why "which pin?" is a lookup, not a given: one peripheral, several candidate pins, each with its own AF number.</p>`;
+      award('m3_afx',5);
+    };
+    box.querySelectorAll('[data-pinrow]').forEach(btn=>btn.addEventListener('click',()=>selectPin(btn.dataset.pinrow,btn.closest('tr'))));
+    box.querySelectorAll('.afc:not(.afe)').forEach(c=>c.addEventListener('click',()=>selectPin(c.dataset.pin,c.closest('tr'))));
+    box.querySelectorAll('.afper').forEach(b=>b.addEventListener('click',()=>{
+      const turnOn=!b.classList.contains('on');
+      box.querySelectorAll('.afper.on').forEach(x=>x.classList.remove('on'));
+      if(turnOn){b.classList.add('on');selectPer(b.dataset.per);} else clearHit();
+    }));
+    box.querySelector('.afclear').addEventListener('click',clearHit);
+    info.innerHTML=DEF;
+  });
+  return `<div class="widget" id="${id}"><div class="widget-title">Pin-mux / alternate-function explorer ${ref('DS9484 Rev 14 Table 12')}</div>
+    <p style="font-size:13px;margin:0 0 10px">Click a <b>pin</b> for its 16 AF slots and the exact register writes, or a <b>peripheral</b> to light every pin that can host it. ${AFMAP.length} board-relevant pins shown; Table 12 has all 168.</p>
+    <div class="afperis">${AFPERIPH.map(pp=>`<button class="btn afper" data-per="${pp[0]}" style="font-size:11px">${pp[1]}</button>`).join('')}<button class="btn afclear" style="font-size:11px">clear</button></div>
+    <div class="afscroll"><table class="afmx"><thead><tr><th></th>${Array.from({length:16},(_,i)=>`<th class="afhh" style="color:${AFFAMCOL[AFFAM(i)]}">AF${i}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="aflegend">${[['tim','timers'],['i2c','I2C'],['spi','SPI/I2S'],['usart','USART/UART'],['can','CAN·TIM12+'],['usb','USB'],['eth','ETH'],['fmc','FMC/SDIO'],['dcmi','DCMI'],['lcd','LCD'],['sys','SYS·EVENTOUT']].map(([f,l])=>`<span class="afleg"><i style="background:${AFFAMCOL[f]}"></i>${l}</span>`).join('')}</div>
+    <div class="meminfo afinfo"></div>
+  </div>`;
+}
 function memmapWidget(){
   const id='w_memmap';
-  setTimeout(()=>{
-    const box=document.getElementById(id);
-    const info=box.querySelector('.meminfo');
-    box.querySelectorAll('.memseg').forEach(seg=>{
-      seg.addEventListener('click',()=>{
-        box.querySelectorAll('.memseg').forEach(s=>s.classList.remove('sel'));
-        seg.classList.add('sel');
-        const m=MEMMAP[+seg.dataset.i];
-        info.innerHTML=`<b class="mono">${m.name}</b> ${ref(m.ref)}<br>${m.info}`;
-      });
+  const TOP=0x100000000, H=520, PAD=16, IN=H-2*PAD;
+  const fmtSize=b=>{const u=(n,s)=>(Number.isInteger(n)?n:+n.toFixed(1))+' '+s;
+    return b>=0x40000000?u(b/0x40000000,'GB'):b>=1048576?u(b/1048576,'MB'):b>=1024?u(b/1024,'KB'):b+' B';};
+  const yOf=(a,lo,hi)=> PAD + IN*(1-(a-lo)/(hi-lo));
+  const kidsOf=k=> MEMMAP.filter(m=>m.band===k);
+  /* ---- overview: the five architectural bands on one linear 4 GB axis ---- */
+  const ovBands=MEMBANDS.map(b=>{
+    const yt=yOf(b.hi,0,TOP), yb=yOf(b.lo,0,TOP), span=b.hi-b.lo;
+    const used=kidsOf(b.k).reduce((s,m)=>s+m.bytes,0);
+    const sliverH=Math.max(2.5,(yb-yt)*used/span);
+    const sub= used>0 ? `${fmtSize(used)} mapped / ${fmtSize(span)}` : `unmapped · ${fmtSize(span)} window`;
+    return `<g class="skyband" data-band="${b.k}" role="button" tabindex="0" aria-label="${b.name}">
+      <rect x="18" y="${yt.toFixed(1)}" width="182" height="${(yb-yt).toFixed(1)}" rx="2" fill="${b.col}" fill-opacity="0.15" stroke="${b.col}" stroke-opacity="0.55" class="skyrect"/>
+      ${used>0?`<rect x="18" y="${(yb-sliverH).toFixed(1)}" width="182" height="${sliverH.toFixed(1)}" rx="1" fill="${b.col}"/>`:''}
+      <text x="26" y="${(yt+15).toFixed(1)}" class="skylab">${b.name}</text>
+      <text x="26" y="${(yt+27).toFixed(1)}" class="skysub">${sub}</text>
+    </g>`;
+  }).join('');
+  const ovTicks=[[0x100000000,'0xFFFFFFFF'],[0xE0000000,'0xE0000000'],[0x60000000,'0x60000000'],[0x40000000,'0x40000000'],[0x20000000,'0x20000000'],[0,'0x00000000']]
+    .map(([a,l])=>{const y=yOf(a,0,TOP);return `<line x1="200" y1="${y.toFixed(1)}" x2="206" y2="${y.toFixed(1)}" stroke="var(--line)"/><text x="209" y="${(y+3.2).toFixed(1)}" class="skytick">${l}</text>`;}).join('');
+  const overviewSVG=`<svg viewBox="0 0 300 ${H}" role="img" aria-label="4 GB address map" style="width:100%">${ovTicks}${ovBands}</svg>`;
+  /* ---- zoom: one band's islands, leader-lined to their true position, log-scaled sizes ---- */
+  const drawZoom=(key)=>{
+    const b=MEMBANDS.find(x=>x.k===key);
+    const kids=kidsOf(key).slice().sort((m1,m2)=>m2.addr-m1.addr);   // high → low, top → bottom
+    const maxL=Math.log10(0x80000000), n=kids.length;
+    const topL=key==='ppb'?'0xFFFFFFFF':hex(b.hi);
+    let s=`<svg viewBox="0 0 300 ${H}" role="img" aria-label="${b.name} internals" style="width:100%">`;
+    s+=`<rect x="44" y="${PAD}" width="24" height="${IN}" fill="${b.col}" fill-opacity="0.12" stroke="${b.col}" stroke-opacity="0.5" rx="2"/>`;
+    s+=`<text x="56" y="${PAD-4}" text-anchor="middle" class="skytick">${topL}</text>`;
+    s+=`<text x="56" y="${H-PAD+11}" text-anchor="middle" class="skytick">${hex(b.lo)}</text>`;
+    kids.forEach((k,i)=>{
+      const yTrue=yOf(k.addr,b.lo,b.hi), yLab=PAD+IN*(i+0.5)/n;
+      const bw=8+110*(Math.log10(Math.max(k.bytes,1))/maxL);
+      s+=`<circle cx="68" cy="${yTrue.toFixed(1)}" r="2.6" fill="${b.col}"/>`;
+      s+=`<path d="M68 ${yTrue.toFixed(1)} L86 ${yLab.toFixed(1)}" fill="none" stroke="${b.col}" stroke-opacity="0.5"/>`;
+      s+=`<rect class="zbar" data-i="${MEMMAP.indexOf(k)}" x="86" y="${(yLab-6).toFixed(1)}" width="${bw.toFixed(1)}" height="12" rx="2" fill="${b.col}" fill-opacity="0.85"/>`;
+      s+=`<text x="${(86+bw+5).toFixed(1)}" y="${(yLab+3.4).toFixed(1)}" class="zlab">${k.name.split(' ')[0].replace('Cortex-M4','PPB')} · ${k.size||fmtSize(k.bytes)}${k.name.startsWith('Flash')?' →0x0':''}</text>`;
     });
+    s+='</svg>';
+    return s;
+  };
+  setTimeout(()=>{
+    const box=document.getElementById(id); if(!box) return;
+    const info=box.querySelector('.skyinfo'), zoom=box.querySelector('.skyzoom'), zcap=box.querySelector('.skyzcap');
+    const wireBars=()=>box.querySelectorAll('.zbar').forEach(bar=>bar.addEventListener('click',e=>{
+      e.stopPropagation();
+      const m=MEMMAP[+bar.dataset.i];
+      info.innerHTML=`<b class="mono">${m.name}</b> <span class="addr">${hex(m.addr)} · ${m.size}</span> ${ref(m.ref)}<br>${m.info}`;
+    }));
+    const select=key=>{
+      const b=MEMBANDS.find(x=>x.k===key);
+      box.querySelectorAll('.skyband').forEach(g=>g.classList.toggle('on',g.dataset.band===key));
+      zcap.textContent=b.name+' — '+kidsOf(key).length+' region'+(kidsOf(key).length>1?'s':'');
+      zoom.innerHTML=drawZoom(key);
+      wireBars();
+      info.innerHTML=`<b>${b.name}</b> <span class="addr">${hex(b.lo)} – ${key==='ppb'?'0xFFFFFFFF':hex(b.hi)}</span> ${ref(b.ref)}<br>${b.info}<br><span style="color:var(--muted);font-size:12.5px">Click a bar above for the exact region.</span>`;
+      award('m1_skyline_'+key,2);
+    };
+    box.querySelectorAll('.skyband').forEach(g=>{
+      g.addEventListener('click',()=>select(g.dataset.band));
+      g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(g.dataset.band);}});
+    });
+    select('code');
   });
-  return `<div class="widget" id="${id}"><div class="widget-title">Memory map explorer — click a region (drawn low&rarr;high, bottom-up)</div>
-    <div class="memmap">${MEMMAP.map((m,i)=>`
-      <div class="memseg" data-i="${i}"><span>${m.name}${m.size?` <span class="addr">(${m.size})</span>`:''}</span><span class="addr">${hex(m.addr)}</span></div>`).join('')}
-    </div><div class="meminfo">Click a region. Addresses and sizes per RM0090 §2.3 / DS9484 §5.</div></div>`;
+  return `<div class="widget" id="${id}"><div class="widget-title">Address-space skyline — the 4 GB map, drawn to position ${ref('RM0090 §2.3')} ${ref('PM0214 §4')}</div>
+    <div class="skywrap">
+      <div class="skycol"><div class="skycap">The whole 4 GB · click a band</div>${overviewSVG}</div>
+      <div class="skycol"><div class="skycap skyzcap">select a band</div><div class="skyzoom"></div></div>
+    </div>
+    <div class="meminfo skyinfo"></div>
+    <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0">Left: the whole space, each 512 MB–2 GB band mostly dark with a bright <b>sliver</b> of what is actually mapped. Right: leader lines point to each region's <b>true</b> position — watch them crowd into the edge — and bar length is <b>log-scaled</b> size, so 16 B and 2 MB share one axis.</p>
+  </div>`;
 }
 
 /* GPIO playground: MODER + ODR/BSRR for GPIOB pins 0,7,14 */
@@ -1196,7 +1430,7 @@ const MISSIONS = [
   <ul>
     <li><b><a href="docs/um1974.pdf">UM1974</a></b> — the board: jumpers, solder bridges, connectors. <span class="ref">local copy in docs/</span></li>
     <li><b><a href="docs/rm0090.pdf">RM0090</a></b> — the reference manual: every register of every peripheral. Your main weapon. <span class="ref">local copy</span></li>
-    <li><b>DS9484</b> — the datasheet: pinout, alternate-function table, electrical limits (grab it from st.com — the site dislikes scripted downloads).</li>
+    <li><b><a href="docs/dm00077036.pdf">DS9484</a></b> — the datasheet (Rev 14): pinout, the per-pin alternate-function table (Table 12), and electrical limits. <span class="ref">local copy in docs/</span></li>
     <li><b><a href="docs/pm0214.pdf">PM0214</a></b> — the Cortex-M4 core: NVIC, SysTick, exceptions, MPU, FPU. <span class="ref">local copy</span></li>
   </ul>
   <div class="callout">Rule of thumb you'll use daily: <b>peripheral behavior &rarr; RM0090; which pin can do what &rarr; DS9484 Table 12 (alternate functions); board wiring &rarr; UM1974.</b></div>
@@ -1219,6 +1453,39 @@ $ openocd -f board/st_nucleo_f4.cfg   # ST-LINK + target config that ships with 
     <li>OpenOCD + GDB: <code>gdb-multiarch fw.elf</code>, then <code>target extended-remote :3333</code>, <code>load</code>, <code>monitor reset halt</code> — the real workflow.</li>
     <li>Drag the .bin onto the <code>NODE_F439ZI</code> mass-storage device the ST-LINK enumerates ${ref('UM1974 §6.3')}.</li>
   </ul>
+  <h2>One Makefile to build it all</h2>
+  <p>The command lines above are what a Makefile automates. Here is a complete one — drop it beside <code>startup.c</code>, <code>main.c</code> and the mission-02 linker script, and <code>make flash</code> is your whole edit-build-run loop:</p>
+  ${codeblock(`# Makefile — STM32F439ZI bare metal
+PROJ   = fw
+CC     = arm-none-eabi-gcc
+OBJCOPY= arm-none-eabi-objcopy
+CPU    = -mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard
+CFLAGS = $(CPU) -O2 -g3 -ffreestanding -Wall -Wextra -ffunction-sections -fdata-sections
+LDFLAGS= $(CPU) -T linker.ld -nostdlib -Wl,--gc-sections -Wl,-Map=$(PROJ).map
+SRC    = startup.c main.c
+
+$(PROJ).bin: $(PROJ).elf
+	$(OBJCOPY) -O binary $< $@
+$(PROJ).elf: $(SRC) linker.ld
+	$(CC) $(CFLAGS) $(LDFLAGS) $(SRC) -o $@
+	$(CC) $(CPU) --version >/dev/null   # (arm-none-eabi-size $@ to see sections)
+
+flash: $(PROJ).bin
+	st-flash write $< 0x8000000
+gdb: $(PROJ).elf
+	gdb-multiarch $< -x .gdbinit
+clean:
+	rm -f $(PROJ).elf $(PROJ).bin $(PROJ).map
+.PHONY: flash gdb clean`)}
+  <p>Two companion files make the debug side one command. <code>openocd.cfg</code> is a one-liner that reuses the config OpenOCD already ships, and <code>.gdbinit</code> auto-connects and loads:</p>
+  ${codeblock(`# openocd.cfg  ->  run:  openocd -f openocd.cfg
+source [find board/st_nucleo_f4.cfg]`,'sh')}
+  ${codeblock(`# .gdbinit  (GDB reads it on start; used by 'make gdb')
+target extended-remote :3333
+monitor reset halt
+load
+monitor reset halt`,'sh')}
+  <p>Terminal one: <code>openocd -f openocd.cfg</code>. Terminal two: <code>make gdb</code>. You are halted at your reset handler with symbols loaded — the exact setup mission 02 single-steps through.</p>
   <h2>Reading the manual the way the silicon does</h2>
   <p>RM0090 dedicates §1.1 to register access types — learn these five and every register diagram in the next nine missions reads itself:</p>
   <div class="scrollx"><table class="pins"><thead><tr><th>tag</th><th>meaning</th><th>the practical consequence</th></tr></thead><tbody>
@@ -1396,6 +1663,9 @@ quiz:[
   <div class="scrollx"><table class="pins"><thead><tr><th>reg</th><th>offset</th><th>role</th><th>doc</th></tr></thead><tbody>
   ${GPIO_REGS.map(r=>`<tr><td class="regname">${r.name}</td><td class="mono">+${hex(r.off,2)}</td><td style="white-space:normal;max-width:52ch">${r.desc}</td><td>${ref(r.ref)}</td></tr>`).join('')}
   </tbody></table></div>
+  <h3>Alternate functions — where a pin stops being GPIO</h3>
+  <p>Row eight in that table is the one that connects GPIO to every other peripheral. Set a pin's <code>MODER</code> field to <b>10 (alternate function)</b> and the pin is handed to an on-chip peripheral instead of the output latch — but <i>which</i> peripheral is chosen by a second register, <code>AFRL</code>/<code>AFRH</code>, 4 bits per pin selecting AF0..AF15. The AF number for every pin is fixed in DS9484 <b>Table 12</b> ${ref('DS9484 Rev 14 Table 12')} — the per-pin matrix, not a convention you guess. The groups it falls into: <b>AF2</b> = TIM3/4/5, <b>AF4</b> = I2C1-3, <b>AF5</b> = SPI1/2, <b>AF7</b> = USART1-3, <b>AF9</b> = TIM12-14 &amp; CAN. Confirmed against Table 12: PB0→AF2 TIM3_CH3, PA5/6/7→AF5 SPI1, PB8/9→AF4 I2C1, PD8/9→AF7 USART3, PB14→AF9 TIM12_CH1, PC9→AF0 MCO2. So driving LD1 (PB0) with a timer means MODER0=10 <i>and</i> AFRL0=2 (TIM3_CH3) — you will write exactly that in mission 05. Get MODER right but AF wrong and the pin toggles from the wrong peripheral; a silent, common bug.</p>
+  ${afWidget()}
   <p>GPIOB lives at <code>0x4002 0400</code> (AHB1 base + 0x400). No struct headers needed to prove the point:</p>
   ${codeblock(`#define GPIOB_MODER (*(volatile uint32_t*)0x40020400u)
 #define GPIOB_BSRR  (*(volatile uint32_t*)0x40020418u)
@@ -1405,10 +1675,10 @@ GPIOB_MODER = (GPIOB_MODER & ~((3u<<0)|(3u<<14)|(3u<<28)))
 GPIOB_BSRR  = (1u<<0)|(1u<<7)|(1u<<14);       /* all three LEDs on, atomically */`)}
   ${regmapWidget(['GPIO'])}
   <h2>The two output flavors, and why they matter</h2>
-  <p><b>Push-pull</b> (OTYPER=0) drives both ways — LEDs, SPI, UART. <b>Open-drain</b> (OTYPER=1) only pulls low and floats otherwise — required for I2C (wired-AND bus), useful for sharing an interrupt line between chips, or level-shifting to a 5 V input through a pull-up to 5 V (many F4 pins are 5 V-tolerant as inputs — check the FT marking per pin in the datasheet pin table before trusting this).</p>
+  <p><b>Push-pull</b> (OTYPER=0) drives both ways — LEDs, SPI, UART. <b>Open-drain</b> (OTYPER=1) only pulls low and floats otherwise — required for I2C (wired-AND bus), useful for sharing an interrupt line between chips, or level-shifting to a 5 V input through a pull-up to 5 V (many F4 pins are 5 V-tolerant as inputs — the ones marked <b>FT</b> in DS9484’s pin table; their absolute-max input is VDD + 4.0 V ${ref('DS9484 Rev 14 Table 14')}, so 5 V into a 3.3 V rail is fine on an FT pin, fatal on a TTa/analog one).</p>
   <p><b>OSPEEDR</b> is slew-rate, not clock speed: it changes edge steepness. Fast edges ring and radiate; the rule is the lowest setting that still meets your signal's timing — LEDs get 00, a 45 MHz MCO2 output needs 10/11. <b>PUPDR</b>'s internal ~40 kΩ pulls are fine for buttons, far too weak for fast I2C.</p>
   <p>Also real: <b>reset states are not all zero.</b> Port B wakes with MODER = 0x0000 0280 — PB3/PB4 are JTAG lines (SWO/NJTRST) until you claim them ${ref('RM0090 §8.4.1')}. Claiming them is legitimate (SWD only needs PA13/PA14) but explains why "unused" PB3 reads oddly in a fresh chip.</p>
-  <div class="callout"><b>Why BSRR exists.</b> <code>ODR |= (1&lt;&lt;7)</code> compiles to load-modify-store. An interrupt that flips another PB pin between the load and store gets silently undone. <code>BSRR</code> commits set/reset in one write — no critical section needed. That mindset (find the atomic register) recurs across the whole MCU: TIM->EGR, EXTI->PR, DMA->IFCR…</div>
+  <div class="callout"><b>Why BSRR exists.</b> <code>ODR |= (1&lt;&lt;7)</code> compiles to load-modify-store. An interrupt that flips another PB pin between the load and store gets silently undone. <code>BSRR</code> commits set/reset in one write — no critical section needed. That mindset (find the atomic register) recurs across the whole MCU: TIM->EGR, EXTI->PR, DMA->IFCR… <a href="#" onclick="go('m11');return false">Mission 11</a> takes it all the way — bit-banding, LDREX/STREX, and the MPU.</div>
   ${gpioWidget()}
 
   <h2>Reading the button</h2>
@@ -1478,7 +1748,7 @@ quiz:[
 
   <h2>The tree, F439 edition</h2>
   <ul>
-    <li><b>Sources:</b> HSI 16 MHz RC (±1%-ish, temperature-sensitive), HSE — on this board the ST-LINK's 8 MHz MCO in <b>bypass</b> ${ref('UM1974 §6.8.1')}, LSE 32.768 kHz crystal, LSI ~32 kHz.</li>
+    <li><b>Sources:</b> HSI 16 MHz RC (±1% at 25 °C, but −4/+4% across −10..85 °C and −8/+4.5% to 105 °C — DS9484 Rev 14 §6.3.5), HSE — on this board the ST-LINK's 8 MHz MCO in <b>bypass</b> ${ref('UM1974 §6.8.1')}, LSE 32.768 kHz crystal, LSI ~32 kHz.</li>
     <li><b>Main PLL</b> ${ref('RM0090 §6.3.2')}: input /M must land in 1–2 MHz (2 recommended for low jitter); VCO ×N must land in 100–432 MHz; /P → SYSCLK; /Q → PLL48CK for USB FS, SDIO, RNG.</li>
     <li><b>Buses:</b> AHB (HPRE) up to 180; APB1 (PPRE1) &le; 45 MHz; APB2 (PPRE2) &le; 90 MHz ${ref('DS9484 §6.3.1')}.</li>
   </ul>
@@ -1538,7 +1808,7 @@ RCC_ClkInitTypeDef k = { .ClockType=RCC_CLOCKTYPE_SYSCLK|RCC_CLOCKTYPE_HCLK
 HAL_RCC_ClockConfig(&k, FLASH_LATENCY_5);     /* latency handled in order */`)}
   </details>
   <div class="hw"><div class="hwtitle">On real hardware</div>
-  <p>Take mission 3's blinker, run the sequence above first, and watch the blink rate jump ~11&times; (16 &rarr; 180 MHz with the same delay constant). Then deliberately set LATENCY to 0 and watch it HardFault — now you've <i>seen</i> a wait-state crash instead of reading about one.</p></div>
+  <p>Take mission 3's blinker, run the sequence above first, and watch the blink rate jump ~11&times; (16 &rarr; 180 MHz with the same delay constant). Then deliberately set LATENCY to 0 and watch it HardFault — now you've <i>seen</i> a wait-state crash instead of reading about one. In <a href="#" onclick="go('m12');return false">Mission 12</a> you measure the ART's real effect in cycles.</p></div>
   ${quizHTML('m4', this.quiz)}
   `;
   bindQuiz('m4', this.quiz, c);
@@ -1747,6 +2017,17 @@ quiz:[
 
   <h2>Priorities: lower number wins</h2>
   <p>STM32F4 implements <b>4 priority bits</b> — 16 levels, stored in the <b>upper nibble</b> of each NVIC_IPRx byte ${ref('PM0214 §4.2.7')}. AIRCR priority grouping can split the nibble into preempt vs sub-priority; keep it simple: all 4 bits preempt.</p>
+  <h3>Preempt vs sub-priority — the AIRCR split</h3>
+  <p>Those 4 bits do not all have to mean "preemption". <code>SCB->AIRCR.PRIGROUP</code> ${ref('PM0214 §4.4.5')} draws a line inside the nibble: bits above it are <b>preempt priority</b> (can an IRQ interrupt another?), bits below are <b>sub-priority</b> (which pending IRQ of equal preempt goes first — a tie-break, never a preemption). Two IRQs with the same preempt priority but different sub-priority <i>never</i> interrupt each other; they just tail-chain in sub-priority order.</p>
+  ${codeblock(`/* 2 preempt bits + 2 sub bits: 4 preempt levels, 4 sub each */
+NVIC_SetPriorityGrouping(5);           /* PRIGROUP=5 -> split 2/2      */
+/* CMSIS encodes (group, sub) into the raw nibble for you: */
+NVIC_SetPriority(EXTI15_10_IRQn, NVIC_EncodePriority(5, 1, 0));  /* preempt 1 */
+NVIC_SetPriority(TIM3_IRQn,      NVIC_EncodePriority(5, 1, 1));  /* preempt 1, sub 1 */
+/* Same preempt (1) -> neither preempts the other. If both are pending,
+   TIM3 (sub 1) runs only after EXTI15_10 (sub 0) returns. Raise TIM3 to
+   preempt 0 and it WOULD interrupt the EXTI handler mid-flight.       */`)}
+  <div class="callout">Most bare-metal firmware sets PRIGROUP so all 4 bits are preempt (the default this mission assumes) — simplest to reason about. Sub-priority earns its keep when you have many IRQs and want deterministic ordering among a class of them without letting them preempt each other. Play the two cases in the preemption sandbox above by giving both ISRs the same number.</div>
   ${nvicWidget()}
 
   <h2>Wiring B1 to an ISR</h2>
@@ -1787,7 +2068,7 @@ __set_PRIMASK(pm);              /* restore, never blindly enable    */
 __set_BASEPRI(5 << 4);          /* remember the F4 nibble shift!    */
 /* ... */
 __set_BASEPRI(0);`)}
-  <p>Then let the core sleep: <code>__WFI()</code> parks the CPU until any enabled interrupt — the idle loop of every sane bare-metal firmware. (WFE and SEV exist for multi-core and event wires; on this chip WFI is the one you use.)</p>
+  <p>Then let the core sleep: <code>__WFI()</code> parks the CPU until any enabled interrupt — the idle loop of every sane bare-metal firmware, and the doorway to the low-power modes in <a href="#" onclick="go('m14');return false">Mission 14</a>. (WFE and SEV exist for multi-core and event wires; on this chip WFI is the one you use.)</p>
   <div class="callout warn"><b>The two immortal ISR bugs.</b> (1) Forgetting to clear the source flag → the ISR re-enters forever, main() starves, looks like a hang. (2) Sharing data without <code>volatile</code> (or atomics) → the compiler hoists the load out of your main-loop <code>while(!presses)</code> and it spins on a register. You know why from compiler theory; here it bites in 20 lines.</div>
   <div class="callout gold">The full press-to-ISR journey — edge, EXTI, NVIC, the 8-word stacking into SRAM — is animated in the <a href="#" onclick="go('tracer');return false">Signal tracer → “Button → interrupt”</a>.</div>
   <p>Mechanical switches bounce for ~1-10 ms: expect several edges per press. Debounce by timestamp (ignore edges &lt; 30 ms since the last, using the SysTick ms counter) — not by delay loops inside the ISR.</p>
@@ -2201,6 +2482,124 @@ I2C1:{name:'I2C1 (0x4000 5400, APB1 45 MHz)', base:0x40005400, ref:'RM0090 §27.
  {n:'SR2',off:0x18,reset:'0x0000',ref:'RM0090 §27.6.7',d:'Reading it is PART of the ADDR-clear handshake.',f:[
   [1,1,'BUSY','r','Bus busy — stuck high after a glitch? SWRST or clock out 9 pulses manually'],[0,0,'MSL','r','Master mode']]}]},
 };
+
+/* ---- REGDB extension: advanced curriculum (missions 11-16) ----
+   Transcribed & verified: RM0090 Rev13, PM0214 Rev4, Arm Cortex-M4 TRM DDI0439B. */
+Object.assign(REGDB, {
+MPU:{name:'MPU — memory protection unit (Arm core, 0xE000 ED90)', base:0xE000ED90, ref:'PM0214 §4.2', regs:[
+ {n:'TYPER',off:0x00,reset:'0x0000 0800',ref:'PM0214 §4.2.5',d:'Read it first: DREGION [15:8] tells you how many regions this implementation has — 8 on the Cortex-M4. SEPARATE=0: unified regions (no separate I/D).',f:[
+  [15,8,'DREGION','r','number of regions = 8'],[0,0,'SEPARATE','r','0: unified instruction/data regions']]},
+ {n:'CTRL',off:0x04,reset:'0x0000 0000',ref:'PM0214 §4.2.6',d:'Enable and background-map policy.',f:[
+  [2,2,'PRIVDEFENA','rw','1: privileged code keeps the default memory map as a background region. 0: ANY address outside an enabled region faults — including your own flash. Set this unless you are mapping the whole space.'],
+  [1,1,'HFNMIENA','rw','Keep the MPU enabled inside HardFault/NMI. Leave 0 so a fault handler can always run.'],
+  [0,0,'ENABLE','rw','MPU on. Follow with DSB+ISB before relying on it.']]},
+ {n:'RNR',off:0x08,reset:'—',ref:'PM0214 §4.2.7',d:'Selects which of the 8 regions RBAR/RASR refer to. Classic bug: configure region 0 twice because you forgot to advance RNR (or use RBAR.VALID+REGION to set it atomically).',f:[
+  [7,0,'REGION','rw','0..7']]},
+ {n:'RBAR',off:0x0C,reset:'—',ref:'PM0214 §4.2.8',d:'Region base. MUST be aligned to the region size. VALID=1 lets you write REGION here and skip RNR.',f:[
+  [31,5,'ADDR','rw','base address, size-aligned'],[4,4,'VALID','w','1: use the REGION field below'],[3,0,'REGION','w','region number when VALID=1']]},
+ {n:'RASR',off:0x10,reset:'—',ref:'PM0214 §4.2.9',d:'Attributes. Region size in bytes = 2^(SIZE+1); minimum SIZE is 4 → 32 B. Overlapping regions: the HIGHEST numbered enabled region wins.',f:[
+  [28,28,'XN','rw','1: execute-never. Set on all data regions — makes injected code in SRAM unrunnable'],
+  [26,24,'AP','rw','Access permission: 000 no access, 001 privileged RW, 011 full RW, 101 privileged RO, 110 RO'],
+  [21,19,'TEX','rw','Type extension'],[18,18,'S','rw','Shareable'],[17,17,'C','rw','Cacheable'],[16,16,'B','rw','Bufferable'],
+  [15,8,'SRD','rw','Sub-region disable: splits the region into 8 slices, 1 bit each. How you carve an odd-sized stack guard'],
+  [5,1,'SIZE','rw','size = 2^(SIZE+1) bytes; min 4 (32 B)'],[0,0,'ENABLE','rw','region on']]}]},
+DWT:{name:'DWT — cycle counter & watchpoints (Arm core, 0xE000 1000)', base:0xE0001000, ref:'Arm Cortex-M4 TRM DDI0439B §11.4 (not in RM0090/PM0214)', regs:[
+ {n:'DEMCR',off:0xDDFC,reset:'0x0000 0000',ref:'DDI0439B / RM0090 §38',d:'Lives at 0xE000 EDFC, not in the DWT block. TRCENA (bit 24) powers the whole trace island — DWT, ITM, ETM. Nothing below works until you set it.',f:[
+  [24,24,'TRCENA','rw','1: enable DWT/ITM/ETM. RM0090 §38 calls this out explicitly.']]},
+ {n:'CTRL',off:0x00,reset:'implementation defined',ref:'DDI0439B §11.4.1',d:'Enable the free-running cycle counter. NOCYCCNT (bit 25) reads 0 on the M4, i.e. CYCCNT exists.',f:[
+  [25,25,'NOCYCCNT','r','0: cycle counter is implemented'],
+  [0,0,'CYCCNTENA','rw','1: CYCCNT counts every CPU cycle']]},
+ {n:'CYCCNT',off:0x04,reset:'0x0000 0000',ref:'DDI0439B §11.4.2',d:'32-bit free-running cycle count. Writable (zero it before a measurement). Wraps every 2^32 cycles = 23.86 s at 180 MHz. Subtraction of two samples is correct across exactly one wrap thanks to unsigned arithmetic.',f:[]}]},
+SCB_SYS:{name:'SCB — fault enables, traps, sleep (0xE000 ED00)', base:0xE000ED00, ref:'PM0214 §4.4', regs:[
+ {n:'SCR',off:0x10,reset:'0x0000 0000',ref:'PM0214 §4.4.6',d:'Sleep policy for WFI/WFE.',f:[
+  [2,2,'SLEEPDEEP','rw','0: WFI → Sleep. 1: WFI → Stop or Standby, chosen by PWR_CR.PDDS'],
+  [1,1,'SLEEPONEXIT','rw','1: return from the last ISR goes straight back to sleep — an interrupt-only firmware never runs main()']]},
+ {n:'CCR',off:0x14,reset:'0x0000 0200',ref:'PM0214 §4.4.7',d:'Behaviour traps. Both are OFF by default: the core quietly tolerates things you probably want to catch.',f:[
+  [9,9,'STKALIGN','rw','8-byte stack alignment on exception entry (set at reset)'],
+  [4,4,'DIV_0_TRP','rw','1: SDIV/UDIV by zero raises UsageFault instead of returning 0'],
+  [3,3,'UNALIGN_TRP','rw','1: unaligned access raises UsageFault instead of being fixed up']]},
+ {n:'SHCSR',off:0x24,reset:'0x0000 0000',ref:'PM0214 §4.4.9',d:'Enable the precise faults. Without these, MemManage/BusFault/UsageFault all escalate to HardFault and you lose the diagnosis.',f:[
+  [18,18,'USGFAULTENA','rw','enable UsageFault'],[17,17,'BUSFAULTENA','rw','enable BusFault'],[16,16,'MEMFAULTENA','rw','enable MemManage — required for MPU faults to be reported as such']]},
+ {n:'FPCCR',off:0x234,reset:'0xC000 0000',ref:'PM0214 §4.6.2',d:'At 0xE000 EF34. Reset value 0xC000 0000 means ASPEN=1 and LSPEN=1: lazy stacking is ON out of reset. The core reserves that stack space on exception entry but only writes S0-S15/FPSCR if the ISR actually touches the FPU — so ISR latency is bimodal, and that is measurable with CYCCNT.',f:[
+  [31,31,'ASPEN','rw','automatic FP context state preservation'],[30,30,'LSPEN','rw','lazy state preservation'],
+  [0,0,'LSPACT','r','a lazy save is currently pending']]}]},
+RCC_CSR:{name:'RCC_CSR — reset forensics & LSI', base:0x40023800, ref:'RM0090 §6.3.21', regs:[
+ {n:'CSR',off:0x74,reset:'0x0E00 0000',ref:'RM0090 §6.3.21',d:'Why did the board reboot? Flags are set by hardware and cleared ONLY by writing RMVF (they survive system reset — power-on reset clears them). Read them in your banner, then clear, or you will forever diagnose the previous life.',f:[
+  [31,31,'LPWRRSTF','r','low-power management reset (Standby entered illegally)'],
+  [30,30,'WWDGRSTF','r','window watchdog fired'],[29,29,'IWDGRSTF','r','independent watchdog fired'],
+  [28,28,'SFTRSTF','r','software reset (NVIC_SystemReset / AIRCR.SYSRESETREQ)'],
+  [27,27,'PORRSTF','r','power-on / power-down reset'],[26,26,'PINRSTF','r','NRST pin (B2, or the ST-LINK)'],
+  [25,25,'BORRSTF','r','brown-out reset'],[24,24,'RMVF','rt_w','write 1 to clear all the flags above'],
+  [1,1,'LSIRDY','r','LSI stable'],[0,0,'LSION','rw','LSI enable — ~32 kHz RC, the IWDG clock']]},
+ {n:'SSCGR',off:0x80,reset:'0x0000 0000',ref:'RM0090 §6.3.22',d:'Spread-spectrum clocking: dither the main PLL so its energy smears across a band instead of spiking at one frequency — how you pass an EMC test. Main PLL only; write it before PLLON (or after PLL off).',f:[
+  [31,31,'SSCGEN','rw','spread spectrum on'],[30,30,'SPREADSEL','rw','0: center spread, 1: down spread'],
+  [27,13,'INCSTEP','rw','modulation amplitude'],[12,0,'MODPER','rw','modulation period']]}]},
+IWDG:{name:'IWDG — independent watchdog (0x4000 3000)', base:0x40003000, ref:'RM0090 §21', regs:[
+ {n:'KR',off:0x00,reset:'0x0000 0000',ref:'RM0090 §21.3-21.4.1',d:'A magic-value port, not a bit field. 0xCCCC starts the watchdog (and it can never be stopped again except by reset). 0xAAAA reloads the counter — that is the "kick". 0x5555 unlocks PR/RLR for writing. Clocked by the LSI (~32 kHz), so it keeps running even if the PLL, HSE and your firmware all die.',f:[
+  [15,0,'KEY','w','0xCCCC start · 0xAAAA reload · 0x5555 unlock PR/RLR']]},
+ {n:'PR',off:0x04,reset:'0x0000 0000',ref:'RM0090 §21.4.2',d:'LSI prescaler /4 … /256 (write 0..6). Needs the 0x5555 unlock first.',f:[[2,0,'PR','rw','divider = 4 << PR']]},
+ {n:'RLR',off:0x08,reset:'0x0000 0FFF',ref:'RM0090 §21.4.3',d:'12-bit reload; the counter counts DOWN from here to 0 and then resets the chip. Max timeout ≈ 4096 × 256 / 32 kHz ≈ 32 s.',f:[[11,0,'RL','rw','reload value']]}]},
+CRC:{name:'CRC unit (0x4002 3000)', base:0x40023000, ref:'RM0090 §4', regs:[
+ {n:'DR',off:0x00,reset:'0xFFFF FFFF',ref:'RM0090 §4.4.1',d:'Write a word → it is folded into the running CRC in 4 HCLK cycles. Read → the current CRC. Fixed CRC-32 (Ethernet) polynomial 0x04C11DB7, no configurable init/xorout/reflection on the F4 — so it will NOT match zlib crc32() unless you reflect and invert in software. Perfect for a firmware self-check you compute the same way on both sides.',f:[]},
+ {n:'CR',off:0x08,reset:'0x0000 0000',ref:'RM0090 §4.4.3',d:'Write-only-ish control.',f:[
+  [0,0,'RESET','w','set DR back to 0xFFFF FFFF; self-clearing']]}]},
+RNG:{name:'RNG — true random number generator (0x5006 0800)', base:0x50060800, ref:'RM0090 §24', regs:[
+ {n:'CR',off:0x00,reset:'0x0000 0000',ref:'RM0090 §24.4.1',d:'An analog noise source feeding a 32-bit LFSR. It is clocked from PLL48CLK — the same 48 MHz output USB FS needs, which is exactly why the 180 MHz clock choice in mission 04 has consequences here.',f:[
+  [3,3,'IE','rw','interrupt enable'],[2,2,'RNGEN','rw','enable the generator']]},
+ {n:'SR',off:0x04,reset:'0x0000 0000',ref:'RM0090 §24.4.2',d:'Health flags. Never use DR without checking these — a stuck noise source is a silent catastrophe for anything cryptographic.',f:[
+  [6,6,'SEIS','rc_w0','seed error (sticky): the noise source produced a forbidden sequence'],
+  [5,5,'CEIS','rc_w0','clock error (sticky): PLL48CLK too slow'],
+  [2,2,'SECS','r','seed error status (live)'],[1,1,'CECS','r','clock error status (live)'],
+  [0,0,'DRDY','r','a fresh 32-bit word is in DR; reading DR clears it']]}]},
+DAC:{name:'DAC (0x4000 7400, APB1)', base:0x40007400, ref:'RM0090 §14.5', regs:[
+ {n:'CR',off:0x00,reset:'0x0000 0000',ref:'RM0090 §14.5.1',d:'Two 12-bit channels on PA4/PA5. TEN+TSEL+DMAEN is the whole trick behind a CPU-free waveform generator.',f:[
+  [12,12,'DMAEN1','rw','DMA request on each trigger — the DMA refills DHR from your wavetable'],
+  [5,3,'TSEL1','rw','trigger source: 000 TIM6_TRGO, 001 TIM8, 010 TIM7, 011 TIM5, 100 TIM2, 101 TIM4, 110 EXTI9, 111 software'],
+  [2,2,'TEN1','rw','enable the trigger'],[1,1,'BOFF1','rw','0: output buffer on (drive a load); 1: buffer off (better rail-to-rail, high-Z)'],
+  [0,0,'EN1','rw','channel 1 on']]},
+ {n:'DHR12R1',off:0x08,reset:'0x0000 0000',ref:'RM0090 §14.5.3',d:'12-bit right-aligned holding register. On the trigger, DHR transfers to DOR and the pin moves. Point a circular DMA at this and a timer at TSEL: the CPU never runs again.',f:[[11,0,'DACC1DHR','rw','']]}]},
+TIM1:{name:'TIM1 — advanced timer, break & dead-time (0x4001 0000, APB2 ×2 = 180 MHz)', base:0x40010000, ref:'RM0090 §17.4', regs:[
+ {n:'BDTR',off:0x44,reset:'0x0000',ref:'RM0090 §17.4.18',d:'The register that makes TIM1 a motor-control peripheral rather than a fancy PWM. Dead-time stops both halves of a bridge conducting at once; the break input kills the outputs in HARDWARE, with no software in the loop.',f:[
+  [15,15,'MOE','rw','Main output enable. Cleared ASYNCHRONOUSLY by hardware the instant BRK asserts — faster than any ISR'],
+  [14,14,'AOE','rw','automatic output enable at the next update'],
+  [13,13,'BKP','rw','break input polarity'],[12,12,'BKE','rw','enable break inputs (BRK pin AND the RCC clock-security event — a dead HSE also shuts the bridge down)'],
+  [11,11,'OSSR','rw','off-state, run mode'],[10,10,'OSSI','rw','off-state, idle mode'],
+  [9,8,'LOCK','rw','write-once lock on the safety bits: once set, only a reset reopens them'],
+  [7,0,'DTG','rw','dead-time: DTG[7:5]=0xx → DT = DTG×tDTS; 10x → (64+DTG[5:0])×2tDTS; 110 → (32+DTG[4:0])×8tDTS; 111 → ×16tDTS']]}]},
+});
+
+/* ---- REGDB: RTC & backup domain (Mission 17) — RM0090 §26, verified ---- */
+Object.assign(REGDB, {
+RTC:{name:'RTC (0x4000 2800, backup domain)', base:0x40002800, ref:'RM0090 §26.6', regs:[
+ {n:'TR',off:0x00,reset:'0x0000 0000',ref:'RM0090 §26.6.1',d:'Calendar TIME, in BCD — not binary. Hours/minutes/seconds each split into a tens nibble and a units nibble, so 47 seconds is 0x47, not 0x2F. A shadow register: reading it latches a coherent snapshot until you read DR (or clear RSF). Write only in init mode.',f:[
+  [22,22,'PM','rw','AM/PM when 12-hour format'],[21,20,'HT','rw','hour tens (BCD)'],[19,16,'HU','rw','hour units'],
+  [14,12,'MNT','rw','minute tens'],[11,8,'MNU','rw','minute units'],[6,4,'ST','rw','second tens'],[3,0,'SU','rw','second units']]},
+ {n:'DR',off:0x04,reset:'0x0000 2101',ref:'RM0090 §26.6.2',d:'Calendar DATE, also BCD. Resets to 2001-01-01, Monday. Reading TR then DR is the coherent-snapshot pair; skip DR and the shadow stays frozen.',f:[
+  [23,20,'YT','rw','year tens (BCD, 20YT)'],[19,16,'YU','rw','year units'],[15,13,'WDU','rw','weekday 001=Mon..111=Sun'],
+  [12,12,'MT','rw','month tens'],[11,8,'MU','rw','month units'],[5,4,'DT','rw','date tens'],[3,0,'DU','rw','date units']]},
+ {n:'CR',off:0x08,reset:'0x0000 0000',ref:'RM0090 §26.6.3',d:'The behaviour register: hour format, alarm & wakeup enables, output selection.',f:[
+  [10,10,'WUTE','rw','wakeup timer enable — the periodic-wake-from-Standby source'],
+  [8,8,'ALRAE','rw','alarm A enable'],[6,6,'FMT','rw','0: 24-hour, 1: 12-hour (AM/PM)'],
+  [14,14,'TSE','rw','timestamp enable'],[2,0,'WUCKSEL','rw','wakeup clock: RTC/16, /8, /4, /2, or ck_spre (1 Hz)']]},
+ {n:'ISR',off:0x0C,reset:'0x0000 0007',ref:'RM0090 §26.6.4',d:'Status + the init handshake. Set INIT, spin on INITF, write the calendar, clear INIT. RSF flags a fresh shadow copy.',f:[
+  [7,7,'INIT','rw','request initialization mode (stops the calendar)'],
+  [6,6,'INITF','r','init flag — poll until 1 before writing TR/DR/PRER'],
+  [5,5,'RSF','rc_w0','registers-synchronized: a coherent shadow is ready to read'],
+  [8,8,'WUTF','rc_w0','wakeup timer reached 0'],[1,1,'ALRAF','rc_w0','alarm A matched']]},
+ {n:'PRER',off:0x10,reset:'0x007F 00FF',ref:'RM0090 §26.6.5',d:'Two prescalers that turn 32768 Hz into 1 Hz. Reset already does it: async /128 (PREDIV_A=127) → 256 Hz, sync /256 (PREDIV_S=255) → 1 Hz. Keep async high for lower power. Write in init mode, PREDIV_A before PREDIV_S.',f:[
+  [22,16,'PREDIV_A','rw','asynchronous /(A+1); ck_apre = RTCCLK/(A+1)'],
+  [14,0,'PREDIV_S','rw','synchronous /(S+1); ck_spre = ck_apre/(S+1) = 1 Hz']]},
+ {n:'ALRMAR',off:0x1C,reset:'0x0000 0000',ref:'RM0090 §26.6.13',d:'Alarm A match value (BCD). Each field has a mask bit (MSKx): set it to "don\'t care" that field, so you can alarm on "every minute at :30" or "08:00 on the 1st". Fires ALRAF, wakes from Stop/Standby.',f:[
+  [31,31,'MSK4','rw','ignore weekday/date'],[23,23,'MSK3','rw','ignore hours'],
+  [15,15,'MSK2','rw','ignore minutes'],[7,7,'MSK1','rw','ignore seconds']]},
+ {n:'WPR',off:0x24,reset:'0x0000 0000',ref:'RM0090 §26.6.10',d:'Write protection. Every calendar/config register is locked until you write 0xCA then 0x53 here, in that order. Any other value re-locks. Survives system reset — a deliberate barrier so a crashing program cannot scramble the clock.',f:[
+  [7,0,'KEY','w','unlock: 0xCA then 0x53. Anything else re-arms protection']]},
+ {n:'TAFCR',off:0x40,reset:'0x0000 0000',ref:'RM0090 §26.6.17',d:'Tamper & alternate-function config — note the F4 name is TAFCR, not the TAMPCR of newer families. A tamper edge on the RTC_TAMP pin (PC13 by default) sets TAMP1F and HARDWARE-WIPES all 20 backup registers. That auto-erase is the point: keys stored in backup SRAM vanish the instant the case is opened.',f:[
+  [0,0,'TAMP1E','rw','enable tamper 1 detection on PC13'],
+  [1,1,'TAMP1TRG','rw','edge: 0 rising, 1 falling'],[2,2,'TAMPIE','rw','tamper interrupt enable']]}]},
+RTC_BKP:{name:'Backup registers (0x4000 2850)', base:0x40002850, ref:'RM0090 §26.6.20', regs:[
+ {n:'BKP0R..19R',off:0x00,reset:'0x0000 0000',ref:'RM0090 §26.6.20',d:'20 × 32-bit words (80 bytes) at offset 0x50 in the RTC block. Retained through Standby and VBAT (with the backup regulator on). Two classic uses: a "did I come from a warm reset?" magic number, and small secrets. Both are wiped automatically on a tamper event — RM0090 §26.6.20.',f:[]}]},
+});
 
 /* Interactive register-map explorer: RM0090-style bit diagrams */
 let REGMAP_SEQ=0;
@@ -2692,6 +3091,7 @@ const TR_LIST=[
  {id:'s3', name:'Boot sequence'},
  {id:'s4', name:'Flashing via SWD'},
  {id:'s5', name:'One instruction (registers & ART cache)', art:1},
+ {id:'s6', name:'The lost update (atomicity)', safe:1},
 ];
 function renderTracer(c){
   c.innerHTML=`
@@ -2710,6 +3110,9 @@ function renderTracer(c){
     </div>
     <div class="tr-art" style="display:none;margin:8px 0">
       <label class="mono" style="font-size:12px"><input type="checkbox" class="tr-miss" checked> ART cache MISS (uncheck to replay as a HIT)</label>
+    </div>
+    <div class="tr-safe" style="display:none;margin:8px 0">
+      <label class="mono" style="font-size:12px"><input type="checkbox" class="tr-safe-cb"> use BSRR instead of ODR |= (replay it safe)</label>
     </div>
     <div id="trscene"></div>
     <div class="tr-ctrl">
@@ -2736,19 +3139,1226 @@ function renderTracer(c){
     c.querySelectorAll('.tr-sc').forEach(b=>b.classList.toggle('primary',b.dataset.sc===scid));
     c.querySelector('.tr-live').style.display = scid==='s1'?'block':'none';
     c.querySelector('.tr-art').style.display  = scid==='s5'?'block':'none';
+    c.querySelector('.tr-safe').style.display = scid==='s6'?'block':'none';
     const steps = scid==='s1' ? trSc1(c.querySelector('.tr-cmd').value)
                 : scid==='s2' ? TR_SC2
                 : scid==='s3' ? TR_SC3
                 : scid==='s4' ? TR_SC4
-                : trSc5(c.querySelector('.tr-miss').checked);
+                : scid==='s5' ? trSc5(c.querySelector('.tr-miss').checked)
+                : trSc6(c.querySelector('.tr-safe-cb').checked);
     eng.load(scid, steps);
   };
   c.querySelectorAll('.tr-sc').forEach(b=>b.addEventListener('click',()=>pick(b.dataset.sc)));
   c.querySelector('.tr-go').addEventListener('click',()=>pick('s1'));
   c.querySelector('.tr-cmd').addEventListener('keydown',e=>{if(e.key==='Enter')pick('s1');});
   c.querySelector('.tr-miss').addEventListener('input',()=>pick('s5'));
+  c.querySelector('.tr-safe-cb').addEventListener('input',()=>pick('s6'));
   pick('s1');
 }
+
+
+/* ---------------- widgets: atomicity, bit-band, MPU ---------------- */
+const ATOM_STRATS={
+ rmw:{name:'GPIOB->ODR |= (1<<7)', safe:false,
+   ins:['LDR  r0, [ODR]      ; read 0x0000','ORR  r0, r0, #0x80  ; set bit 7','STR  r0, [ODR]      ; write back'],
+   isrAfter:1,
+   why:'The ISR set bit 14 between your load and your store. Your store wrote back a value computed from the OLD register content — bit 14 is gone. The window is 2 instructions wide and it WILL be hit eventually.'},
+ bsrr:{name:'GPIOB->BSRR = (1<<7)', safe:true,
+   ins:['MOV  r0, #0x80      ; bit 7 in the SET half','STR  r0, [BSRR]     ; single bus write'],
+   isrAfter:0,
+   why:'BSRR is write-only and hardware-decoded: one bus transaction sets exactly the bits you named and touches nothing else. There is no read, so there is nothing to be stale.'},
+ bitband:{name:'*BB(ODR,7) = 1', safe:true,
+   ins:['MOV  r0, #1','STR  r0, [0x424xxxxx] ; alias word'],
+   isrAfter:0,
+   why:'The store hits an alias address; the bus fabric performs the read-modify-write as ONE atomic transaction. Note: bit-banding is a core-side feature — a DMA master writing the same alias address gets no such guarantee (RM0090 §2.3.3).'},
+ ldrex:{name:'LDREX / STREX retry loop', safe:true,
+   ins:['LDREX r0, [addr]     ; tag the address','ORR   r0, r0, #0x80','STREX r1, r0, [addr] ; r1=0 only if tag survived','CBNZ  r1, retry     ; else try again'],
+   isrAfter:1,
+   why:'The exclusive monitor noticed a context switch / conflicting store and made STREX FAIL (r1=1). Nothing was written; the loop retries with fresh data. Correct — and the only option when the value is not a GPIO bit but arbitrary memory.'},
+};
+function atomWidget(){
+  const id='w_atom';
+  setTimeout(()=>{
+    const box=document.getElementById(id); if(!box) return;
+    const run=(key)=>{
+      const st=ATOM_STRATS[key];
+      const log=box.querySelector('.atlog');
+      let mainBit=0, isrBit=0, odr=0, lost=false;
+      const lines=[];
+      let regR0=null;
+      st.ins.forEach((ins,i)=>{
+        lines.push({who:'main',txt:ins});
+        if (i===0 && (key==='rmw'||key==='ldrex')) regR0=odr;
+        if (i===st.isrAfter && (key==='rmw'||key==='ldrex')){
+          odr|=(1<<14); isrBit=1;
+          lines.push({who:'isr',txt:'--- EXTI15_10_IRQHandler: GPIOB->BSRR = 1<<14  (ODR now 0x4000) ---'});
+          if (key==='ldrex') lines.push({who:'isr',txt:'    (exclusive monitor for [addr] is cleared by the context switch)'});
+        }
+        if (key==='rmw' && i===2){ odr = (regR0|0x80); lost=(odr&0x4000)===0; }
+        if (key==='ldrex' && i===3){
+          lines.push({who:'main',txt:'STREX returned 1 → retry with a fresh LDREX'});
+          lines.push({who:'main',txt:'LDREX r0,[addr] → 0x4000 ; ORR #0x80 ; STREX → 0 (success)'});
+          odr|=0x80;
+        }
+      });
+      if (key==='bsrr'||key==='bitband') odr = 0x4000|0x80, lines.splice(1,0,{who:'isr',txt:'--- EXTI15_10_IRQHandler fires HERE: GPIOB->BSRR = 1<<14 ---'});
+      log.innerHTML=lines.map(l=>`<div class="atline ${l.who}">${esc(l.txt)}</div>`).join('');
+      const ok=(odr&0x4080)===0x4080;
+      box.querySelector('.atodr').innerHTML=`final GPIOB->ODR = <b>${hex(odr,4)}</b> — LD2(PB7)=${(odr>>7)&1} LD3(PB14)=${(odr>>14)&1}`;
+      box.querySelector('.atverd').innerHTML= ok
+        ? `<span class="tag-ok">SURVIVED</span> both writes landed. ${st.why}`
+        : `<span class="tag-bad">LOST UPDATE</span> the ISR's bit 14 vanished. ${st.why}`;
+      box.querySelector('.atled3').style.opacity = ((odr>>14)&1)?1:.15;
+      box.querySelector('.atled2').style.opacity = ((odr>>7)&1)?1:.15;
+      if (ok && key!=='bsrr' && key!=='bitband' && key!=='ldrex'){}
+      if (ok) award('m11_atom_'+key, key==='rmw'?0:5);
+      if (['bsrr','bitband','ldrex'].every(k=>S.chDone['m11_atom_'+k])) award('m11_atom_all',10);
+    };
+    box.querySelectorAll('[data-strat]').forEach(b=>b.addEventListener('click',()=>{
+      box.querySelectorAll('[data-strat]').forEach(x=>x.classList.toggle('primary',x===b));
+      run(b.dataset.strat);
+    }));
+    run('rmw'); box.querySelector('[data-strat=rmw]').classList.add('primary');
+  });
+  return `<div class="widget" id="${id}"><div class="widget-title">Atomicity arena — main() sets PB7 while an ISR sets PB14</div>
+    <p style="font-size:13.5px">Both writers want a bit in the same register. The interrupt lands at the worst possible instruction boundary — as it eventually will, at 3 a.m., in the field. Pick a strategy:</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+      ${Object.entries(ATOM_STRATS).map(([k,v])=>`<button class="btn mono" data-strat="${k}" style="font-size:11px">${esc(v.name)}</button>`).join('')}
+    </div>
+    <div class="ledrow" style="justify-content:flex-start;gap:32px">
+      <div class="led blue"><div class="dot atled2" style="background:#4aa8ff;opacity:.15"></div>LD2 PB7 (main)</div>
+      <div class="led red"><div class="dot atled3" style="background:#ff5040;opacity:.15"></div>LD3 PB14 (ISR)</div>
+    </div>
+    <div class="atlog mono"></div>
+    <div class="readout atodr"></div>
+    <div class="meminfo atverd" style="min-height:52px"></div>
+    <p style="font-size:12.5px;color:var(--muted)">Three of the four are correct. The lesson is not "BSRR good" — it is: <b>find the transaction that the hardware performs indivisibly</b>, or make the failure detectable and retry. LDREX/STREX is the general answer ${ref('PM0214 §3.4.8')}; BSRR ${ref('RM0090 §8.4.7')} and bit-banding ${ref('RM0090 §2.3.3')} are the specialised, faster ones.</p>
+  </div>`;
+}
+
+function bitbandWidget(){
+  const id='w_bb';
+  setTimeout(()=>{
+    const box=document.getElementById(id); if(!box) return;
+    const calc=()=>{
+      const addr=parseNum(box.querySelector('[name=addr]').value);
+      const bit=parseInt(box.querySelector('[name=bit]').value,10);
+      const out=box.querySelector('.bbout');
+      if (isNaN(addr)||isNaN(bit)||bit<0||bit>31){ out.innerHTML='enter an address and a bit 0-31'; return; }
+      let base,region,lo;
+      if (addr>=0x20000000 && addr<0x20100000){ base=0x22000000; region='SRAM'; lo=0x20000000; }
+      else if (addr>=0x40000000 && addr<0x40100000){ base=0x42000000; region='peripheral'; lo=0x40000000; }
+      else { out.innerHTML=`<span class="tag-bad">outside both bit-band regions.</span> Only the lowest 1 MB of SRAM (0x2000 0000-0x200F FFFF) and of the peripheral space (0x4000 0000-0x400F FFFF) are bit-banded ${ref('PM0214 §2.2.5')}. Note SRAM3 (0x2002 0000+) IS inside; CCM at 0x1000 0000 is not, and neither is AHB2 at 0x5000 0000.`; return; }
+      const byteOff=(addr-lo)+ (bit>>3);
+      const bitNum=bit&7;
+      const alias=(base + byteOff*32 + bitNum*4)>>>0;
+      out.innerHTML=`region: <b>${region}</b> · byte_offset = ${hex(addr-lo)} + ${bit>>3} = <b>${hex(byteOff)}</b> · bit_number = <b>${bitNum}</b><br>
+        alias = ${hex(base)} + ${hex(byteOff)}×32 + ${bitNum}×4 = <b style="font-size:15px">${hex(alias)}</b><br>
+        <span class="mono" style="font-size:11.5px;color:var(--muted)">*(volatile uint32_t*)${hex(alias)} = 1;  // atomic RMW of one bit, by the bus fabric</span>`;
+      if (addr===0x20000300 && bit===2 && alias===0x22006008) award('m11_bb_example',10);
+    };
+    box.querySelectorAll('input').forEach(e=>e.addEventListener('input',calc));
+    box.querySelector('.bbmanual').addEventListener('click',()=>{
+      box.querySelector('[name=addr]').value='0x20000300';
+      box.querySelector('[name=bit]').value='2'; calc();
+    });
+    box.querySelector('.bbled').addEventListener('click',()=>{
+      box.querySelector('[name=addr]').value='0x40020414';   /* GPIOB_ODR */
+      box.querySelector('[name=bit]').value='7'; calc();
+    });
+    calc();
+  });
+  return `<div class="widget" id="${id}"><div class="widget-title">Bit-band address calculator ${ref('RM0090 §2.3.3')}</div>
+    <p style="font-size:13.5px" class="mono">bit_word_addr = bit_band_base + (byte_offset × 32) + (bit_number × 4)</p>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:end">
+      <label class="mono" style="font-size:12px">target address<br><input type="text" name="addr" value="0x40020414"></label>
+      <label class="mono" style="font-size:12px">bit<br><input type="number" name="bit" value="7" min="0" max="31" style="max-width:80px"></label>
+      <button class="btn bbmanual" style="font-size:11px">load the manual's example</button>
+      <button class="btn bbled" style="font-size:11px">GPIOB-&gt;ODR bit 7 (LD2)</button>
+    </div>
+    <div class="readout bbout" style="margin-top:10px"></div>
+    <div class="callout warn"><b>The catch that makes it interesting.</b> RM0090 §2.3.3, verbatim: the bit-band operations are <i>"only available for Cortex-M4 with FPU accesses, and not from other bus masters (e.g. DMA)"</i>. Bit-banding is address decoding in the <b>core's</b> bus interface — not a property of the memory. A DMA stream pointed at an alias address gets no atomicity, and instruction fetch from the alias region is not permitted at all ${ref('PM0214 §2.2.5')}.</div>
+    <p style="font-size:12.5px;color:var(--muted)">Reproduce the manual's own example (0x2000 0300, bit 2 → 0x2200 6008) to bank the XP.</p>
+  </div>`;
+}
+
+function mpuWidget(){
+  const id='w_mpu';
+  const PROBES=[
+   {k:'null', label:'*(uint32_t*)0 = 1  (null deref)', addr:0x00000000, kind:'write'},
+   {k:'stack',label:'recurse until SP crosses the guard', addr:0x2000FF00, kind:'write'},
+   {k:'exec', label:'call a function pointer into an SRAM buffer', addr:0x20001000, kind:'exec'},
+   {k:'ok',   label:'normal global write in .data', addr:0x20001004, kind:'write'},
+  ];
+  setTimeout(()=>{
+    const box=document.getElementById(id); if(!box) return;
+    const g=n=>box.querySelector('[name='+n+']');
+    const paint=()=>{
+      const sizePow=+g('size').value, ap=+g('ap').value, xn=g('xn').checked?1:0, en=g('en').checked?1:0;
+      const base=parseNum(g('base').value)>>>0;
+      const rasr=((xn<<28)|(ap<<24)|(sizePow<<1)|en)>>>0;
+      const bytes=Math.pow(2,sizePow+1);
+      const human=bytes>=1024*1024?(bytes/1048576)+' MB':bytes>=1024?(bytes/1024)+' KB':bytes+' B';
+      const aligned=(base % bytes)===0;
+      box.querySelector('.mpuout').innerHTML=
+        `MPU_RBAR = <b>${hex(base)}</b> ${aligned?'<span class="tag-ok">size-aligned</span>':'<span class="tag-bad">NOT aligned to '+human+' — hardware ignores the low bits</span>'}<br>`+
+        `region size = 2^(SIZE+1) = 2^${sizePow+1} = <b>${human}</b><br>`+
+        `MPU_RASR = XN(${xn})|AP(${ap.toString(2).padStart(3,'0')})|SIZE(${sizePow})|EN(${en}) = <b>${hex(rasr)}</b>`;
+      const covers=a=>en && a>=base && a<base+bytes;
+      const rows=PROBES.map(p=>{
+        let verdict, why;
+        if (!covers(p.addr)){ verdict='pass'; why='outside the region → background map (PRIVDEFENA=1)'; }
+        else if (p.kind==='exec' && xn){ verdict='MemManage'; why='XN=1: instruction fetch denied → IACCVIOL'; }
+        else if (p.kind==='write' && (ap===0)){ verdict='MemManage'; why='AP=000: no access at all → DACCVIOL'; }
+        else if (p.kind==='write' && (ap===5||ap===6)){ verdict='MemManage'; why='AP='+ap.toString(2)+': read-only → DACCVIOL on write'; }
+        else { verdict='pass'; why='permitted by AP'; }
+        return `<tr><td class="mono">${esc(p.label)}</td><td class="mono">${hex(p.addr)}</td>
+          <td class="${verdict==='pass'?'tag-ok':'tag-bad'}">${verdict}</td><td style="color:var(--muted)">${why}</td></tr>`;
+      }).join('');
+      box.querySelector('.mputbl').innerHTML=rows;
+      if (base===0 && sizePow===4 && ap===0 && en) award('m11_mpu_null',10);
+    };
+    box.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',paint));
+    box.querySelector('.mpunull').addEventListener('click',()=>{
+      g('base').value='0x00000000'; g('size').value='4'; g('ap').value='0'; g('xn').checked=true; g('en').checked=true; paint();
+    });
+    box.querySelector('.mpuguard').addEventListener('click',()=>{
+      g('base').value='0x2000FF00'; g('size').value='7'; g('ap').value='0'; g('xn').checked=true; g('en').checked=true; paint();
+    });
+    paint();
+  });
+  return `<div class="widget" id="${id}"><div class="widget-title">MPU region designer ${ref('PM0214 §4.2.9')}</div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:end" class="mono">
+      <label style="font-size:12px">RBAR base<br><input type="text" name="base" value="0x00000000"></label>
+      <label style="font-size:12px">SIZE field<br><select name="size">${[4,5,6,7,9,11,14,19,29].map(v=>`<option value="${v}">${v} → ${Math.pow(2,v+1)>=1048576?(Math.pow(2,v+1)/1048576)+' MB':Math.pow(2,v+1)>=1024?(Math.pow(2,v+1)/1024)+' KB':Math.pow(2,v+1)+' B'}</option>`).join('')}</select></label>
+      <label style="font-size:12px">AP<br><select name="ap"><option value="0">000 no access</option><option value="1">001 priv RW</option><option value="3">011 full RW</option><option value="5">101 priv RO</option><option value="6">110 RO</option></select></label>
+      <label style="font-size:12px"><input type="checkbox" name="xn"> XN (execute never)</label>
+      <label style="font-size:12px"><input type="checkbox" name="en" checked> ENABLE</label>
+    </div>
+    <div style="margin:8px 0;display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn mpunull" style="font-size:11px">preset: null-pointer trap</button>
+      <button class="btn mpuguard" style="font-size:11px">preset: stack guard band</button>
+    </div>
+    <div class="readout mpuout"></div>
+    <div class="scrollx"><table class="pins"><thead><tr><th>probe</th><th>address</th><th>result</th><th>why</th></tr></thead><tbody class="mputbl"></tbody></table></div>
+    <div class="callout gold"><b>Challenge.</b> Build the null-pointer trap: a 32-byte region at 0x0000 0000 with AP=000 and XN — the smallest legal region (SIZE=4 ⇒ 2^5 = 32 B) sitting exactly where a dereferenced NULL lands. Then <code>*(uint32_t*)0 = 1</code> raises MemManage instead of quietly reading the vector table.</div>
+  </div>`;
+}
+
+/* ---------------- Mission 11 ---------------- */
+const MISSION_11={id:'m11', num:'11', title:'Atomicity & protection', sub:'Bit-banding, LDREX/STREX, and the MPU as a safety net', render(c){
+  c.innerHTML=`
+  <div class="eyebrow">Mission ${this.num} · RM0090 §2.3.3 / PM0214 §3.4.8, §4.2</div>
+  <h1>Atomicity &amp; protection</h1>
+  <p class="lede">Two writers, one register: the oldest bug in systems programming, now with no OS to hide behind. Then the inverse problem — how to make the hardware refuse the memory accesses your code should never make.</p>
+
+  <h2>The lost update, in three instructions</h2>
+  <p>You met <code>BSRR</code> in mission 03 as "the atomic one". Here is what it is atomic <i>against</i>. Read-modify-write on <code>ODR</code> compiles to LDR / ORR / STR. An interrupt between the LDR and the STR means your STR writes back a value computed before the ISR existed — and the ISR's bit vanishes. Nothing crashes. The LED just doesn't light, once every few hours.</p>
+  ${atomWidget()}
+
+  <h2>Bit-banding: the bus fabric does it for you</h2>
+  <p>The Cortex-M4 memory map reserves two 32 MB <b>alias</b> regions. Each word in an alias maps to a single bit in the lowest 1 MB of SRAM (alias at 0x2200 0000) or of the peripheral space (alias at 0x4200 0000-0x43FF FFFF) ${ref('PM0214 §2.2.5')}. Writing that word makes the hardware perform a read-modify-write of that one bit — indivisibly, in one bus transaction ${ref('RM0090 §2.3.3')}.</p>
+  ${bitbandWidget()}
+  ${codeblock(`/* the idiom, with the arithmetic hidden in a macro */
+#define BB(addr,bit)  (*(volatile uint32_t*)(0x42000000u \\
+                        + (((uint32_t)(addr) - 0x40000000u) * 32u) \\
+                        + ((bit) * 4u)))
+
+BB(&GPIOB->ODR, 7) = 1;    /* LD2 on  - atomic, no BSRR needed */
+BB(&GPIOB->ODR, 7) = 0;    /* LD2 off - BSRR cannot do this in one write */
+if (BB(&GPIOC->IDR, 13))   /* read one bit, no masking          */
+    ;`)}
+  <div class="callout">Bit-banding's real edge over BSRR is <b>symmetry and generality</b>: it clears as cheaply as it sets, it reads a single bit without a mask, and it works on <i>any</i> peripheral register or SRAM byte in the first megabyte — not just GPIO. Its limits: core-only (no DMA), lowest 1 MB only, and one bit per access.</div>
+
+  <h2>LDREX / STREX: the general answer</h2>
+  <p>When the value isn't a GPIO bit — a refcount, a queue index, a flag word — you need the architecture's real primitive. <code>LDREX</code> loads and tags the address in the core's <b>exclusive monitor</b>. <code>STREX</code> stores only if the tag survived, returning 0 on success and 1 if anything (an ISR, a context switch, another exclusive access) touched it meanwhile ${ref('PM0214 §3.4.8')}.</p>
+  ${codeblock(`/* lock-free increment, no interrupts disabled */
+uint32_t atomic_inc(volatile uint32_t *p){
+    uint32_t v;
+    do { v = __LDREXW(p) + 1; }
+    while (__STREXW(v, p));      /* retry while STREX reports failure */
+    __CLREX();                   /* good hygiene on abandoned paths  */
+    return v;
+}`)}
+  <p>This is the foundation under every RTOS mutex and every C11 <code>atomic_compare_exchange</code> on this chip. Note what it is <i>not</i>: it does not lock the bus, and it gives no guarantee against a DMA master writing the same word. It detects interference and lets you retry.</p>
+  <div class="callout warn">Do not put <code>LDREX</code> and <code>STREX</code> far apart, and never take an exception between them on purpose. The monitor is cleared by exception entry/exit — a long window means livelock: every attempt gets interrupted and retries forever.</div>
+
+  <h2>The other direction: making memory refuse</h2>
+  <p>The MPU is eight programmable regions with permissions, checked by hardware on every access ${ref('PM0214 §4.2')}. Bare-metal, two configurations pay for themselves immediately:</p>
+  <ul>
+    <li><b>Null-pointer trap.</b> A 32-byte no-access region at address 0. Without it, <code>*(uint32_t*)0</code> quietly <i>reads the vector table</i> — the most confusing non-crash in embedded C.</li>
+    <li><b>Stack guard.</b> A no-access band just below <code>_estack</code>'s far end. Stack overflow becomes a MemManage fault at the moment of overflow, instead of silently corrupting <code>.bss</code> and crashing somewhere unrelated 50 ms later.</li>
+  </ul>
+  ${mpuWidget()}
+  ${regmapWidget(['MPU','SCB_SYS'])}
+  ${codeblock(`/* null trap: region 0, 32 B at 0x0, no access, execute-never */
+SCB->SHCSR |= SCB_SHCSR_MEMFAULTENA_Msk;   /* report MemManage, don't
+                                              escalate to HardFault   */
+MPU->RNR  = 0;
+MPU->RBAR = 0x00000000;
+MPU->RASR = (1u<<28)          /* XN                                   */
+          | (0u<<24)          /* AP = 000, no access at all           */
+          | (4u<<1)           /* SIZE = 4 -> 2^5 = 32 bytes           */
+          | 1u;               /* ENABLE                               */
+MPU->CTRL = MPU_CTRL_PRIVDEFENA_Msk | MPU_CTRL_ENABLE_Msk;
+__DSB(); __ISB();             /* the barriers are not optional        */`)}
+  <div class="callout warn"><b>PRIVDEFENA is the bit that saves you.</b> With it clear, enabling the MPU means <i>every</i> address outside an enabled region faults — including the flash your next instruction lives in. The board locks up instantly. Set it, and the default memory map stays as the background region for privileged code ${ref('PM0214 §4.2.6')}.</div>
+
+  <div class="hw"><div class="hwtitle">On real hardware</div>
+  <p><b>1.</b> Reproduce the lost update for real: an EXTI ISR on B1 doing <code>GPIOB->ODR |= (1&lt;&lt;14)</code>, main() hammering <code>GPIOB->ODR |= (1&lt;&lt;7)</code> in a tight loop. Press the button repeatedly; LD3 flickers and dies. Switch main() to BSRR — the flicker stops. You have now <i>seen</i> a race.</p>
+  <p><b>2.</b> Install the null trap above, then execute <code>*(volatile uint32_t*)0 = 1;</code>. Catch it in <code>MemManage_Handler</code> and decode with the mission-02 widget: expect <code>DACCVIOL</code> + <code>MMARVALID</code>, and <code>SCB->MMFAR == 0</code>.</p>
+  <p><b>3.</b> Guard the stack, then write an infinite recursion. Compare the failure to what happens with the guard removed (silent <code>.bss</code> corruption). Same bug, two universes of debugging effort.</p>
+  ${codeblock(`void MemManage_Handler(void){
+    volatile uint32_t cfsr = SCB->CFSR & 0xFFu;   /* MemManage byte */
+    volatile uint32_t addr = SCB->MMFAR;
+    (void)cfsr; (void)addr;
+    __BKPT(0);        /* halts into the debugger, right here */
+}`)}
+  </div>
+  ${quizHTML('m11', this.quiz)}`;
+  bindQuiz('m11', this.quiz, c);
+},
+quiz:[
+ {q:'Why does bit-banding give no atomicity guarantee to a DMA stream writing the same alias address?',
+  o:['DMA cannot reach 0x42000000','Bit-band decoding happens in the Cortex-M4 core\'s bus interface; RM0090 states the operations are unavailable to other bus masters','The alias region is cached','DMA writes are always atomic anyway'],a:1,
+  e:'RM0090 §2.3.3, verbatim: bit-band operations are "only available for Cortex-M4 with FPU accesses, and not from other bus masters (e.g. DMA)." It is an address-decoding feature of the core, not a property of the target memory.'},
+ {q:'`STREX` returns 1. What must your code do?',
+  o:['Retry the whole LDREX/modify/STREX sequence — nothing was written','Ignore it; the store succeeded','Call CLREX and continue','Disable interrupts and store directly'],a:0,
+  e:'A non-zero result means the exclusive monitor was cleared (an exception, a context switch, a conflicting store) and the store did NOT happen. The loop retries with freshly loaded data. That detect-and-retry shape is the whole primitive.'},
+ {q:'You enable the MPU with one region covering your SRAM, and clear PRIVDEFENA. The board dies at the ISB. Why?',
+  o:['SRAM region was misaligned','With PRIVDEFENA=0 there is no background region: the very next instruction fetch from flash is outside every enabled region → MemManage → HardFault','MPU needs 8 regions defined','MEMFAULTENA was not set'],a:1,
+  e:'PM0214 §4.2.6: PRIVDEFENA=1 keeps the default memory map as a background region for privileged accesses. Without it, everything you did not explicitly map — flash, peripherals, the stack — becomes inaccessible the instant ENABLE takes effect.'},
+ {q:'The smallest legal MPU region is…',
+  o:['4 bytes (SIZE=1)','32 bytes (SIZE=4), since size = 2^(SIZE+1)','256 bytes','1 KB'],a:1,
+  e:'PM0214 §4.2.9: region size = 2^(SIZE+1), and the smallest permitted is 32 B at SIZE=4. Also note the base address must be aligned to the region size — a 32 B region can only start on a 32 B boundary, which is exactly what makes address 0 a legal null trap.'},
+]};
+
+/* ---------------- Mission 12: cycle lab ---------------- */
+const CYC_EXP=[
+ {k:'flash_art', name:'Tight loop from flash, ART on (5 WS)',
+  pred:'≈ N × loop-body cycles', reason:'After the first pass, the loop body sits in one or two of the ART\'s 64×128-bit instruction cache lines. Fetches cost 0 wait states; you measure the pipeline, not the flash.',
+  note:'This is the "fast" case — and the reason 2 MB of 5-wait-state flash can feed a 180 MHz core.'},
+ {k:'flash_noart', name:'Same loop, ART caches disabled (ICEN=DCEN=0)',
+  pred:'≈ 5-6× slower', reason:'Every 128-bit line fetch pays the full 5 wait states (FLASH_ACR.LATENCY at 180 MHz, 3.3 V). One line still carries ~4 instructions, so the penalty is amortised — measure it rather than guess it.',
+  note:'Toggle FLASH->ACR bits at runtime, re-measure, and watch the ART earn its transistors.'},
+ {k:'sram', name:'The same loop copied to SRAM and executed there',
+  pred:'0 WS, but contends with data', reason:'SRAM has no wait states, yet instruction fetch now travels the same bus matrix path as your loads/stores and any DMA. Deterministic, not necessarily faster than a warm ART.',
+  note:'Place code with __attribute__((section(".ramfunc"))) and a matching linker output section.'},
+ {k:'ccm', name:'…and from CCM at 0x1000 0000',
+  pred:'it will not run at all', reason:'RM0090 Figure 1 wires CCM to the CPU D-bus only; instruction fetches for the code region travel the I-bus, which never reaches CCM. Expect a bus fault, not a speedup.',
+  note:'CCM is for DATA that only the CPU touches — hot structs, the stack. Not for code, and never for DMA buffers.'},
+ {k:'isr', name:'Interrupt latency: CYCCNT at the trigger vs first ISR instruction',
+  pred:'≈ 12 cycles + sync', reason:'PM0214 §2.3.6: the core stacks 8 words and fetches the vector; the architectural figure is ~12 cycles. Your measurement adds the peripheral\'s synchronization and however long the current instruction had left to run.',
+  note:'This is the number the whole trainer keeps quoting. Go and check it.'},
+ {k:'fpu', name:'Same ISR, but it touches a float',
+  pred:'≈ +17 cycles, once', reason:'FPCCR resets to 0xC0000000 — ASPEN and LSPEN are set, so lazy stacking is on: the space is reserved on entry, but S0-S15/FPSCR are only pushed the first time the ISR actually uses the FPU.',
+  note:'Measure the same ISR with and without a float operation. The bimodality IS the lazy stacking.'},
+];
+function cycleWidget(){
+  const id='w_cyc';
+  setTimeout(()=>{
+    const box=document.getElementById(id); if(!box) return;
+    const show=k=>{
+      const e=CYC_EXP.find(x=>x.k===k);
+      box.querySelectorAll('[data-exp]').forEach(b=>b.classList.toggle('primary',b.dataset.exp===k));
+      box.querySelector('.cycpred').innerHTML=`<b>Prediction from the manuals:</b> ${e.pred}<br><span style="color:var(--muted)">${e.reason}</span><br><br><span style="font-size:12.5px">${e.note}</span>`;
+      const saved=S.cyc && S.cyc[k];
+      box.querySelector('[name=meas]').value = saved||'';
+      box.querySelector('.cycverd').innerHTML = saved
+        ? `you recorded <b>${saved}</b> cycles on the real board.` : '';
+    };
+    box.querySelectorAll('[data-exp]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.exp)));
+    box.querySelector('.cycsave').addEventListener('click',()=>{
+      const k=box.querySelector('[data-exp].primary').dataset.exp;
+      const v=box.querySelector('[name=meas]').value.trim();
+      if(!v) return;
+      S.cyc=S.cyc||{}; S.cyc[k]=v; save();
+      award('m12_measured',15);
+      box.querySelector('.cycverd').innerHTML=`recorded <b>${esc(v)}</b> cycles. Does it match the prediction? If not, the manual is not wrong — your model is. Find the difference: wait states? bus contention? a compiler optimisation you didn't expect? <span class="feedback ok">+XP for measuring</span>`;
+    });
+    show('flash_art');
+  });
+  return `<div class="widget" id="${id}"><div class="widget-title">Cycle lab — predict, then measure, then argue with the manual</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+      ${CYC_EXP.map(e=>`<button class="btn" data-exp="${e.k}" style="font-size:11px">${esc(e.name.split(',')[0])}</button>`).join('')}
+    </div>
+    <div class="meminfo cycpred" style="min-height:92px"></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px">
+      <label class="mono" style="font-size:12px">your measured Δ CYCCNT <input type="text" name="meas" placeholder="e.g. 14"></label>
+      <button class="btn primary cycsave">record</button>
+      <span class="cycverd" style="font-size:12.5px"></span>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted)">Measurements persist in this browser. This widget is the only one here that can prove the rest of the trainer wrong — use it that way.</p>
+  </div>`;
+}
+const MISSION_12={id:'m12', num:'12', title:'Measure it — the cycle counter', sub:'DWT, ART benchmarking, and falsifying your own assumptions', render(c){
+  c.innerHTML=`
+  <div class="eyebrow">Mission ${this.num} · Arm Cortex-M4 TRM (DDI0439B) §11 · not in RM0090/PM0214</div>
+  <h1>Measure it</h1>
+  <p class="lede">Every timing claim in this trainer came from a manual. Manuals describe the part; your board runs the part, at your clock, with your compiler's output. This mission hands you the instrument that settles the difference — and a habit worth more than any peripheral.</p>
+
+  <div class="callout"><b>A note on sources, since this trainer promises them.</b> The cycle counter lives in the <b>DWT</b>, which is Arm IP, not ST's. It is documented in the <a href="docs/ddi0439.pdf">Cortex-M4 Technical Reference Manual (DDI0439B)</a>, not in RM0090 or PM0214 — RM0090 §38 mentions <code>TRCENA</code> and then says, in so many words, go read Arm's manual. So that is what we cite here.</div>
+
+  <h2>Three registers, and one that gates them all</h2>
+  ${regmapWidget(['DWT'])}
+  ${codeblock(`/* enable the trace island, then the free-running cycle counter */
+#define DEMCR      (*(volatile uint32_t*)0xE000EDFCu)
+#define DWT_CTRL   (*(volatile uint32_t*)0xE0001000u)
+#define DWT_CYCCNT (*(volatile uint32_t*)0xE0001004u)
+
+DEMCR    |= (1u << 24);   /* TRCENA: powers DWT/ITM/ETM             */
+DWT_CYCCNT = 0;
+DWT_CTRL |= 1u;           /* CYCCNTENA                              */
+
+uint32_t t0 = DWT_CYCCNT;
+foo();
+uint32_t dt = DWT_CYCCNT - t0;   /* unsigned: correct across one wrap */`)}
+  <p>CYCCNT counts every CPU cycle and wraps at 2<sup>32</sup> — at 180 MHz that is <b>23.86 seconds</b>. The unsigned subtraction above stays correct across exactly one wrap, which is the only kind you can detect. Measure longer than that and you need a second counter.</p>
+  <div class="callout warn">Two ways to fool yourself. <b>(1)</b> The measurement overhead is not zero: two register reads and a subtraction cost a handful of cycles. Measure an empty region first and subtract that floor. <b>(2)</b> At -O2 the compiler will delete the code you meant to time. Keep the result <code>volatile</code>, or use <code>__asm volatile("" ::: "memory")</code> fences.</div>
+
+  <h2>The experiments</h2>
+  <p>Each of these interrogates a claim this trainer has already made. Read the prediction, run it on the board, then record what actually happened.</p>
+  ${cycleWidget()}
+
+  <h2>Where your code lives changes how fast it runs</h2>
+  <p>Flash at 180 MHz costs 5 wait states ${ref('RM0090 §3.5.1 Table 11')}, hidden statistically by the ART's 64 instruction cache lines of 128 bits each ${ref('RM0090 §3.4.1')}. SRAM costs none but shares the bus matrix. CCM costs none and is <b>unreachable by instruction fetch</b> — RM0090's Figure 1 wires it to the D-bus alone. The toolchain lets you place code and data deliberately:</p>
+  ${codeblock(`/* linker.ld */
+.ramfunc : { . = ALIGN(4); *(.ramfunc*) . = ALIGN(4); } > RAM AT> FLASH
+.ccmram  : { . = ALIGN(4); *(.ccmram*)  . = ALIGN(4); } > CCM
+
+/* C: hot data the CPU alone touches -> CCM (never a DMA buffer!) */
+__attribute__((section(".ccmram"))) static uint32_t hot_state[256];
+
+/* code that must not depend on flash timing -> SRAM */
+__attribute__((section(".ramfunc"), noinline)) void isr_critical(void){ ... }
+/* remember: startup.c must copy .ramfunc from its LMA, like .data */`)}
+  <p>Reading the map file (<code>-Wl,-Map=fw.map</code>) tells you where everything actually landed; <code>-fstack-usage</code> emits a <code>.su</code> file with the worst-case frame of every function — the input to the stack-guard sizing you did in mission 11.</p>
+
+  <div class="hw"><div class="hwtitle">On real hardware</div>
+  <p>Build a one-file benchmark: enable CYCCNT, measure an empty region (the floor), then a 1000-iteration loop, then the same loop after clearing <code>FLASH->ACR</code>'s ICEN/DCEN/PRFTEN, then the same loop relocated to <code>.ramfunc</code>. Print all four over the mission-06 console. Finally, measure ISR entry: set a GPIO and sample CYCCNT in main just before triggering EXTI by software (<code>EXTI->SWIER</code>), and sample again as the first statement of the handler.</p>
+  <p>Compare against the ~12 cycles PM0214 promises. When your number is bigger — and it will be — enumerate why. That list is your real understanding of this machine.</p></div>
+  ${quizHTML('m12', this.quiz)}`;
+  bindQuiz('m12', this.quiz, c);
+},
+quiz:[
+ {q:'Nothing counts: you set CYCCNTENA but CYCCNT stays 0. What did you forget?',
+  o:['DWT_CTRL bit 1','TRCENA in DEMCR (0xE000EDFC bit 24) — the trace island is powered down','A wait state','To zero CYCCNT'],a:1,
+  e:'TRCENA gates DWT, ITM and ETM as a block. The Cortex-M4 TRM and RM0090 §38 both call it out. It is the single most common reason a first cycle-counting attempt reads zero.'},
+ {q:'You time a loop at -O2 and get 0 cycles. Most likely:',
+  o:['CYCCNT wrapped','The compiler proved the loop has no observable effect and deleted it','Flash prefetch','The FPU'],a:1,
+  e:'Dead-code elimination. Consume the result through a volatile, or place a memory clobber. The cycle counter is honest; your build is what lied.'},
+ {q:'Why is ISR latency on this chip bimodal when the handler uses floating point?',
+  o:['The FPU runs at half clock','Lazy stacking: FPCCR resets to 0xC0000000 (ASPEN=LSPEN=1), so S0-S15/FPSCR are pushed only on the first FP instruction inside the handler','Floats trap','The ART misses'],a:1,
+  e:'PM0214 §4.6.2. Reserving the space always, filling it lazily, means an ISR that never touches a float pays no FP-stacking cost. Turn LSPEN off and the latency becomes uniform — and uniformly worse.'},
+ {q:'Executing a function placed in CCM (0x1000 0000) on this F439…',
+  o:['is the fastest option available','fails: RM0090 Figure 1 shows CCM on the CPU D-bus only, and instruction fetch uses the I-bus','works but bypasses the ART','requires enabling CCMDATARAMEN'],a:1,
+  e:'CCM is data-only on the F4. It is superb for CPU-private hot data and stacks (zero wait states, no bus-matrix contention) and useless for code — and invisible to DMA, which is the other half of the same architectural fact.'},
+]};
+
+/* ---------------- Mission 13: reliability & forensics ---------------- */
+const CSR_FLAGS=[
+ [31,'LPWRRSTF','low-power management reset — the core entered Standby illegally (e.g. SLEEPDEEP set while a debugger held it)'],
+ [30,'WWDGRSTF','window watchdog reset — you kicked too early, or a task overran its window'],
+ [29,'IWDGRSTF','independent watchdog reset — firmware stopped kicking: a hang, a deadlock, or an ISR storm'],
+ [28,'SFTRSTF','software reset — NVIC_SystemReset(), i.e. your own code asked for it'],
+ [27,'PORRSTF','power-on / power-down reset — the supply crossed the POR/PDR threshold'],
+ [26,'PINRSTF','NRST pin — the B2 button, or the ST-LINK asserting reset'],
+ [25,'BORRSTF','brown-out reset — VDD dipped below the programmed BOR level'],
+];
+const CSR_CASES=[
+ {v:0x0C000000, hint:'Fresh board, first power-up, you have never touched RCC_CSR.',
+  ans:'por', why:'PORRSTF (27) and PINRSTF (26) both set: a power-on reset also asserts NRST internally. This pair is the normal cold-boot signature — and it tells you nobody has cleared the flags yet.'},
+ {v:0x24000000, hint:'The board reboots every ~2 seconds while you single-step in GDB.',
+  ans:'iwdg', why:'IWDGRSTF (29) + PINRSTF. The IWDG is clocked by the LSI and does not stop for the debugger — halting the core stops your kick loop but not the watchdog. Freeze it in DBGMCU (DBG_IWDG_STOP) while debugging.'},
+ {v:0x10000000, hint:'It reboots exactly when your firmware-update routine finishes.',
+  ans:'soft', why:'SFTRSTF (28) alone: your own NVIC_SystemReset(). Expected here — but if you see it and did not call it, something jumped into a reset path.'},
+ {v:0x02000000, hint:'Reboots only when the motor starts, never when idle.',
+  ans:'bor', why:'BORRSTF (25): the supply sagged below the brown-out threshold when the load kicked in. This is a hardware/power problem masquerading as a firmware bug — no amount of code reading will find it.'},
+ {v:0x80000000, hint:'It rebooted coming out of a low-power mode you were testing.',
+  ans:'lpwr', why:'LPWRRSTF (31): a low-power management reset. Typically Standby entered while the option byte nRST_STDBY says "reset instead", or deep sleep while the debug interface holds the core.'},
+];
+function resetWidget(){
+  const id='w_rst';
+  setTimeout(()=>{
+    const box=document.getElementById(id); if(!box) return;
+    const decode=()=>{
+      const v=parseNum(box.querySelector('[name=csr]').value)>>>0;
+      if (isNaN(v)) return;
+      const hits=CSR_FLAGS.filter(f=>(v>>>f[0])&1);
+      box.querySelector('.rstout').innerHTML = hits.length
+        ? hits.map(f=>`<b class="mono">${f[1]}</b> (bit ${f[0]}) — ${f[2]}`).join('<br>')
+          + `<br><br><span style="color:var(--muted)">${hits.length>1?'Several flags: they ACCUMULATE across resets until you write RMVF. Clear them in your banner, or you are reading the board&rsquo;s biography, not its last breath.':'One flag: someone cleared RMVF recently — good hygiene.'}</span>`
+        : 'No reset flags set. Either RMVF was just written, or you are reading the wrong register.';
+      if (v===0x0E000000) award('m13_reset_default',10);
+    };
+    box.querySelector('.rstgo').addEventListener('click',decode);
+    box.querySelector('[name=csr]').addEventListener('keydown',e=>{if(e.key==='Enter')decode();});
+    /* case game */
+    let ci=0;
+    const paintCase=()=>{
+      const c0=CSR_CASES[ci];
+      box.querySelector('.rstcase').innerHTML=
+        `<b>Case ${ci+1}/${CSR_CASES.length}.</b> <span class="mono">RCC->CSR = ${hex(c0.v)}</span><br>
+         <span style="color:var(--muted)">${c0.hint}</span>`;
+      box.querySelector('.rstfb').innerHTML='';
+      box.querySelectorAll('[data-diag]').forEach(b=>b.classList.remove('primary'));
+    };
+    box.querySelectorAll('[data-diag]').forEach(b=>b.addEventListener('click',()=>{
+      const c0=CSR_CASES[ci];
+      const ok=b.dataset.diag===c0.ans;
+      b.classList.add('primary');
+      box.querySelector('.rstfb').innerHTML= ok
+        ? `<span class="feedback ok">correct.</span> ${c0.why}`
+        : `<span class="feedback no">not that one.</span> ${c0.why}`;
+      if (ok){ award('m13_case_'+ci,5);
+        setTimeout(()=>{ ci=(ci+1)%CSR_CASES.length; paintCase(); }, 4200); }
+    }));
+    paintCase(); decode();
+  });
+  return `<div class="widget" id="${id}"><div class="widget-title">Reset forensics — RCC-&gt;CSR ${ref('RM0090 §6.3.21')}</div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <label class="mono" style="font-size:12px">RCC-&gt;CSR (0x4002 3874) <input type="text" name="csr" value="0x0E000000"></label>
+      <button class="btn primary rstgo">decode</button>
+    </div>
+    <div class="readout rstout" style="margin-top:8px"></div>
+    <h3 style="margin:18px 0 6px">Diagnose the board</h3>
+    <div class="meminfo rstcase" style="min-height:56px"></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">
+      ${[['por','power-on'],['pin','NRST pin'],['bor','brown-out'],['iwdg','watchdog'],['soft','software'],['lpwr','low-power']].map(([k,n])=>`<button class="btn" data-diag="${k}" style="font-size:11px">${n}</button>`).join('')}
+    </div>
+    <div class="rstfb" style="font-size:13px;min-height:40px"></div>
+  </div>`;
+}
+const MISSION_13={id:'m13', num:'13', title:'Reliability & forensics', sub:'Why did it reboot? Watchdogs, CRC, identity, errata', render(c){
+  c.innerHTML=`
+  <div class="eyebrow">Mission ${this.num} · RM0090 §4, §6.3.21, §21-22, §39</div>
+  <h1>Reliability &amp; forensics</h1>
+  <p class="lede">A field device reboots. There is no debugger attached, no console, and it happened once in three weeks. Everything you need to know is already latched in silicon — if you knew to read it, and to clear it.</p>
+
+  <h2>The board keeps a diary</h2>
+  <p><code>RCC->CSR</code>'s top bits record the cause of every reset. They are set by hardware, survive a system reset, and are cleared only by writing <code>RMVF</code>. That persistence is deliberate — and it is the trap: never clearing them means you read a lifetime of causes, not the last one.</p>
+  ${resetWidget()}
+  ${codeblock(`void print_reset_cause(void){
+    uint32_t csr = RCC->CSR;
+    printf("reset: %s%s%s%s%s%s\\r\\n",
+        (csr & RCC_CSR_LPWRRSTF) ? "lowpower " : "",
+        (csr & RCC_CSR_WWDGRSTF) ? "wwdg "     : "",
+        (csr & RCC_CSR_IWDGRSTF) ? "iwdg "     : "",
+        (csr & RCC_CSR_SFTRSTF)  ? "software " : "",
+        (csr & RCC_CSR_PORRSTF)  ? "poweron "  : "",
+        (csr & RCC_CSR_BORRSTF)  ? "brownout " : "");
+    RCC->CSR |= RCC_CSR_RMVF;      /* clear, or next boot lies to you */
+}`)}
+  ${regmapWidget(['RCC_CSR'])}
+
+  <h2>Two watchdogs, two philosophies</h2>
+  <p><b>IWDG</b> is a downcounter on the <b>LSI</b> (a nominal 32 kHz RC — but DS9484 Rev 14 §6.3.10 spec's it at <b>17 to 47 kHz</b>, so treat every IWDG timeout as approximate and set the reload for the WORST case) ${ref('RM0090 §21')}. Its independence is the point: it survives the death of the PLL, the HSE, and every clock your firmware configured. Started with <code>0xCCCC</code>, it can never be stopped — only reset. Kicked with <code>0xAAAA</code>.</p>
+  ${codeblock(`IWDG->KR  = 0x5555;          /* unlock PR/RLR                    */
+IWDG->PR  = 4;               /* LSI/64. LSI is 17-47kHz, so this  */
+                             /* clock is 266-734 Hz, NOT exactly 500 */
+IWDG->RLR = 1000;            /* ~1.4-3.8 s window; size for worst  */
+                             /* case so you never reset too early    */
+IWDG->KR  = 0xAAAA;          /* load RLR into the counter        */
+IWDG->KR  = 0xCCCC;          /* start. There is no going back.   */
+/* ...then, from exactly ONE place in the main loop: */
+IWDG->KR  = 0xAAAA;`)}
+  <p><b>WWDG</b> ${ref('RM0090 §22')} adds an upper bound: kicking too <i>early</i> also resets the chip. That sounds perverse until you see what it detects — a runaway loop that happens to include your kick, or an ISR firing far more often than it should. IWDG proves the firmware is alive; WWDG proves it is running at the expected <i>rate</i>.</p>
+  <div class="callout warn">Kick from one place, at the top of the main loop, and never from a timer ISR. A watchdog kicked by an interrupt keeps a hung main loop alive forever — you have built an elaborate way to disable the watchdog.</div>
+  <div class="callout">While debugging, the IWDG keeps counting even with the core halted at a breakpoint — the board reboots under you. Freeze it: <code>DBGMCU->APB1FZ |= DBG_IWDG_STOP</code> ${ref('RM0090 §38.16')}.</div>
+
+  <h2>Hardware CRC-32, and why it will not match zlib</h2>
+  <p>One register, four HCLK cycles per word, fixed Ethernet polynomial <b>0x04C11DB7</b> ${ref('RM0090 §4')}. Use it to verify your firmware image at boot, or to checksum a config block in the backup SRAM.</p>
+  ${codeblock(`RCC->AHB1ENR |= RCC_AHB1ENR_CRCEN;
+CRC->CR = CRC_CR_RESET;                   /* DR <- 0xFFFFFFFF */
+for (size_t i = 0; i < words; i++)
+    CRC->DR = data[i];                    /* 4 HCLK each      */
+uint32_t crc = CRC->DR;`)}
+  <p>The F4's unit has <b>no configurable init value, no input/output reflection, and no final XOR</b> — unlike the CRC-32 in zlib or Ethernet framing. Feed the same bytes to <code>zlib.crc32()</code> and you get a different number. That is not a bug; it is a different CRC. Either compute the host side with the same conventions, or accept it as an internal-only checksum.</p>
+  ${regmapWidget(['CRC','IWDG'])}
+
+  <h2>Who am I? Factory-programmed identity</h2>
+  <div class="kv">
+    <dt>0x1FFF 7A10</dt><dd>96-bit unique device ID — unalterable, ideal as a serial number ${ref('RM0090 §39.1')}</dd>
+    <dt>0x1FFF 7A22</dt><dd>flash size in KB, factory programmed ${ref('RM0090 §39.2')}</dd>
+    <dt>0x1FFF 7A2A</dt><dd>VREFIN_CAL — VREFINT raw reading at 30 °C, VDDA = 3.3 V ${ref('DS9484')}</dd>
+    <dt>0x1FFF 7A2C / 2E</dt><dd>TS_CAL1 / TS_CAL2 — temperature sensor at 30 °C and 110 °C ${ref('DS9484')}</dd>
+    <dt>0xE004 2000</dt><dd>DBGMCU_IDCODE — DEV_ID = 0x419 for F42x/43x ${ref('RM0090 §38.6.1')}</dd>
+  </div>
+  ${codeblock(`$ # no firmware required - read the chip's identity over SWD
+(gdb) x/3wx 0x1FFF7A10      # 96-bit UID
+(gdb) x/1hx 0x1FFF7A22      # flash size in KB: expect 0x0800 = 2048
+(gdb) x/1hx 0x1FFF7A2C      # TS_CAL1, the number mission 10 needs
+(gdb) x/1wx 0xE0042000      # IDCODE: low 12 bits = 0x419`,'sh')}
+  <p>The UID is why "burn a unique serial into every unit" is a solved problem, and — in your field — why device-binding schemes so often start here. It is readable by anyone with SWD, so it identifies, it does not authenticate.</p>
+
+  <h2>The errata sheet is part of the datasheet</h2>
+  <p>Every MCU ships with a list of ways the silicon disagrees with its own manual. For this family it is <b><a href="docs/es0206.pdf">ES0206</a></b>, and its summary table grades each limitation: <i>A = workaround available, N = no workaround</i>. Reading it is not paranoia; it is the difference between a two-hour bug and a two-week one.</p>
+  <p>Learn the shape of an erratum: a <b>description</b> of the conditions, the <b>consequence</b>, and a <b>workaround</b> that is usually "do this in a specific order" or "read the register twice". Then notice that half the vendor HAL's stranger lines exist to implement exactly these workarounds.</p>
+  <div class="hw"><div class="hwtitle">On real hardware</div>
+  <p><b>1.</b> Print the reset cause at boot, then trigger each kind: press B2 (pin), call <code>NVIC_SystemReset()</code> (software), let the IWDG expire (watchdog), unplug and replug (power-on). Confirm each flag, and confirm they accumulate until you write RMVF.</p>
+  <p><b>2.</b> CRC your own firmware: compute the CRC of the flash image from 0x0800 0000 to <code>_etext</code> at boot, print it, then flash a one-byte-different build and watch it change.</p>
+  <p><b>3.</b> Open ES0206 and find one erratum that affects a peripheral you have already used in this trainer. Read its workaround. You now know something the tutorials do not teach.</p></div>
+  ${quizHTML('m13', this.quiz)}`;
+  bindQuiz('m13', this.quiz, c);
+},
+quiz:[
+ {q:'Your banner prints "poweron iwdg software" after a clean power-up. What is wrong?',
+  o:['The IWDG is misconfigured','Nothing is wrong with the resets — you never write RMVF, so the flags have accumulated across previous resets','RCC->CSR is read-only','The board browned out'],a:1,
+  e:'RM0090 §6.3.21: the flags are cleared only by writing RMVF (they survive system reset; only a power reset clears them). Read once at boot, then clear — otherwise every boot reports the union of every reset the board has ever had.'},
+ {q:'Why can the IWDG rescue a board whose PLL configuration hung the CPU, when a TIM-based watchdog cannot?',
+  o:['It has higher interrupt priority','It runs from the independent LSI RC oscillator, not from any clock your firmware configured','It runs in the backup domain','It is in hardware, TIM is not'],a:1,
+  e:'That independence is the entire design intent (RM0090 §21). A timer on APB1 dies with the clock tree that feeds it; the LSI keeps ticking through almost anything short of losing VDD.'},
+ {q:'Kicking the IWDG from a periodic timer interrupt is a bad idea because…',
+  o:['ISRs cannot write IWDG->KR','It keeps the watchdog satisfied even when the main loop is hung — the failure the watchdog exists to catch','The 0xAAAA key needs privileged mode','It races with the LSI'],a:1,
+  e:'The watchdog must be fed by the thing whose liveness you care about. Fed by an ISR, it certifies only that interrupts still fire. Kick once, from the main loop, after confirming your subsystems reported in.'},
+ {q:'Your STM32 CRC-32 of a buffer does not match Python\'s zlib.crc32(). Why?',
+  o:['The polynomial differs','Same polynomial (0x04C11DB7), but the F4 unit applies no input/output bit reflection and no final XOR, and its init is 0xFFFFFFFF with no inversion','The hardware is byte-swapped','You forgot CRC_CR.RESET'],a:1,
+  e:'RM0090 §4: fixed polynomial, no configurable reflection/xorout on this family. It is a perfectly good checksum, just not the same convention as zlib/Ethernet framing. Match conventions on the host, or keep it internal.'},
+]};
+
+/* ---------------- Mission 14: power & EMI ---------------- */
+const LP_MODES=[
+ {k:'run', n:'Run @180 MHz', idd:'~100 mA order', mA:100, stops:'nothing', keeps:'everything', wake:'—',
+  how:'The baseline. Every mA here is HCLK × capacitance × voltage² — which is why the first low-power move is always "run slower, or run less".',
+  ref:'DS9484 §6.3.5'},
+ {k:'sleep', n:'Sleep (WFI)', idd:'≈ ¼ of run, scales with HCLK', mA:25, stops:'CPU clock only', keeps:'all peripherals, all RAM, all clocks', wake:'any enabled interrupt, ~immediate',
+  how:'SCB->SCR.SLEEPDEEP = 0, then __WFI(). This is the idle loop of every well-written bare-metal firmware — and it costs you nothing in wake latency.',
+  ref:'RM0090 §5.3.3'},
+ {k:'stop', n:'Stop', idd:'0.19–0.29 mA typ @25 °C', mA:0.24, stops:'all clocks in the 1.2 V domain: HSI, HSE, PLL', keeps:'SRAM + register contents', wake:'any EXTI line (incl. RTC, WKUP pin); µs-scale, then HSI restart',
+  how:'SLEEPDEEP=1, PWR_CR.PDDS=0, then __WFI(). Choose the regulator: LPDS (low-power regulator) and FPDS (flash powered down) trade wake latency for µA.',
+  ref:'RM0090 §5.3.5 / DS9484 §6.3.6'},
+ {k:'standby', n:'Standby', idd:'1.7 µA (backup SRAM off) / 2.3 µA (on)', mA:0.0017, stops:'the entire 1.2 V domain — the core is powered off', keeps:'backup domain only: RTC, 20 backup registers, backup SRAM if BRE=1', wake:'WKUP pin rising edge, RTC alarm, IWDG reset, NRST',
+  how:'SLEEPDEEP=1, PDDS=1, clear WUF, then __WFI(). Waking is a RESET: execution restarts at the vector table. Check PWR_CSR.SBF to know you came from Standby, not a cold boot.',
+  ref:'RM0090 §5.3.6 / DS9484 §6.3.6'},
+];
+function lpWidget(){
+  const id='w_lp';
+  const LMIN=-3, LMAX=2.3, span=LMAX-LMIN;             /* 1 µA … 200 mA, log10 */
+  const frac=mA=>Math.max(0,Math.min(1,(Math.log10(mA)-LMIN)/span));
+  const ticks=[[0.001,'1µA'],[0.01,'10µA'],[0.1,'100µA'],[1,'1mA'],[10,'10mA'],[100,'100mA']];
+  const fmtLife=mA=>{
+    const h=220/mA;                                    /* CR2032 ≈ 220 mAh */
+    if(h<48) return h.toFixed(1)+' h';
+    const d=h/24;
+    if(d<60) return Math.round(d)+' days';
+    const w=d/7;
+    if(w<104) return Math.round(w)+' weeks';
+    const y=d/365;
+    return (y<10?y.toFixed(1):Math.round(y))+' years';
+  };
+  const fmtC=mA=>mA>=1?(+mA.toFixed(2))+' mA':Math.round(mA*1000)+' µA';
+  setTimeout(()=>{
+    const box=document.getElementById(id); if(!box) return;
+    const show=k=>{
+      const m=LP_MODES.find(x=>x.k===k);
+      box.querySelectorAll('[data-lp]').forEach(b=>b.classList.toggle('primary',b.dataset.lp===k));
+      box.querySelectorAll('.lprow').forEach(r=>r.classList.toggle('on',r.dataset.row===k));
+      box.querySelector('.lpout').innerHTML=`
+        <div class="kv">
+          <dt>typical I<sub>DD</sub></dt><dd><b>${m.idd}</b></dd>
+          <dt>what stops</dt><dd>${m.stops}</dd>
+          <dt>what survives</dt><dd>${m.keeps}</dd>
+          <dt>how it wakes</dt><dd>${m.wake}</dd>
+        </div>
+        <p style="font-size:13px;margin:8px 0 0">${m.how}</p>
+        <div style="margin-top:6px">${ref(m.ref)}</div>`;
+      box.querySelector('.lpbatt').innerHTML=`In <b>${m.n.split(' ')[0]}</b>, a <b>CR2032</b> coin cell (~220 mAh) lasts ≈ <b>${fmtLife(m.mA)}</b> of continuous draw.`;
+      if (k==='standby') award('m14_standby',10);
+    };
+    box.querySelectorAll('[data-lp]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.lp)));
+    box.querySelectorAll('.lprow').forEach(r=>{
+      r.addEventListener('click',()=>show(r.dataset.row));
+      r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(r.dataset.row);}});
+    });
+    show('run');
+  });
+  const rows=LP_MODES.map(m=>`
+    <div class="lprow" data-row="${m.k}" role="button" tabindex="0" title="${esc(m.n)}">
+      <span class="lplab">${m.n}</span>
+      <span class="lptrack"><span class="lpfill" style="width:${(frac(m.mA)*100).toFixed(1)}%"></span></span>
+      <span class="lpnum">${fmtC(m.mA)}</span>
+    </div>`).join('');
+  const axis=ticks.map(([v,l])=>`<span class="lptick" style="left:${(frac(v)*100).toFixed(1)}%">${l}</span>`).join('');
+  return `<div class="widget" id="${id}"><div class="widget-title">Low-power current ladder — log scale ${ref('RM0090 §5.3')} ${ref('DS9484 §6.3.6')}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+      ${LP_MODES.map(m=>`<button class="btn" data-lp="${m.k}" style="font-size:11px">${m.n}</button>`).join('')}
+    </div>
+    <div class="lpladder">${rows}
+      <div class="lprow lpaxis"><span class="lplab"></span><div class="lpaxisline">${axis}</div><span class="lpnum"></span></div>
+    </div>
+    <div class="readout lpbatt" style="margin:6px 0 12px"></div>
+    <div class="meminfo lpout" style="min-height:150px"></div>
+    <p style="font-size:12.5px;color:var(--muted)">Each gridline is a <b>decade</b> of current — the chart spans <b>five orders of magnitude</b>, which a single linear bar physically cannot show. The distance between Run and Standby is the whole budget of battery-powered embedded design.</p>
+  </div>`;
+}
+const MISSION_14={id:'m14', num:'14', title:'Power, EMI & the physical chip', sub:'Sleep/Stop/Standby, measuring µA, spread spectrum', render(c){
+  c.innerHTML=`
+  <div class="eyebrow">Mission ${this.num} · RM0090 §5.3, §6.3.22 · DS9484 §6.3</div>
+  <h1>Power, EMI &amp; the physical chip</h1>
+  <p class="lede">Two engineering realities that no simulator ever taught anyone: this chip runs on a battery you must not flatten, and it radiates into a spectrum analyser someone will point at it before you ship.</p>
+
+  <h2>Four ways to be idle</h2>
+  ${lpWidget()}
+  ${codeblock(`/* Sleep: the correct idle loop. Costs nothing, saves ~75%. */
+for(;;){
+    if (work_pending) do_work();
+    __WFI();                 /* SLEEPDEEP=0: wake on any enabled IRQ */
+}
+
+/* Standby: the deepest sleep. Waking is a reset, so save state first. */
+RCC->APB1ENR |= RCC_APB1ENR_PWREN;
+PWR->CR  |= PWR_CR_CWUF;              /* clear the wakeup flag first  */
+PWR->CSR |= PWR_CSR_EWUP;             /* enable the WKUP pin (PA0)    */
+PWR->CR  |= PWR_CR_PDDS;              /* deepsleep -> Standby         */
+SCB->SCR |= SCB_SCR_SLEEPDEEP_Msk;
+__WFI();
+/* execution never continues here: the next thing that runs is Reset_Handler */`)}
+  <div class="callout">Coming out of Standby, <code>PWR->CSR.SBF</code> tells you it was a Standby wake rather than a cold boot — pair it with the <code>RCC->CSR</code> flags from mission 13 and your banner can narrate the board's entire history. Backup SRAM survives Standby only if you enabled the backup regulator (<code>PWR_CR.BRE</code>) and waited for <code>BRR</code> ${ref('RM0090 §5.1.2')}.</div>
+
+  <h2>Measuring it, because estimates are fiction</h2>
+  <p>This board is built for it: <b>JP5, labelled IDD</b>. Pull the jumper, put an ammeter across the pins, and you are reading the STM32's supply current alone ${ref('UM1974 §6.7')}. Two honest caveats from the manual: with no ammeter and no jumper the MCU is simply unpowered, and the <b>Ethernet PHY must be powered down</b> (or SB13 removed) or its tens of milliamps drown your µA.</p>
+  <p>The experiment that changes how you write firmware: measure Run at 180 MHz, then at 16 MHz HSI, then Sleep, then Stop, then Standby. Plot it. The gap between "idle in a while(1) loop" and "idle in __WFI()" is roughly a factor of four, for one line of code.</p>
+
+  <h2>Spread spectrum: passing the EMC test in a register</h2>
+  <p>A PLL running at a fixed 180 MHz concentrates its energy into narrow spectral spikes — precisely what a radiated-emissions test measures. <code>RCC_SSCGR</code> modulates the PLL slightly, smearing that energy across a band and dropping the peak by several dB ${ref('RM0090 §6.3.22')}.</p>
+  ${codeblock(`/* Must be written while the main PLL is OFF (RM0090 §6.3.22). */
+RCC->SSCGR = (1u << 31)          /* SSCGEN                            */
+           | (0u << 30)          /* SPREADSEL: 0 = center spread      */
+           | (INCSTEP << 13)     /* modulation depth                  */
+           | (MODPER  << 0);     /* modulation period                 */
+RCC->CR |= RCC_CR_PLLON;         /* only now enable the PLL           */`)}
+  <p>The trade: your clock is no longer exactly 180.000 MHz, which matters for anything deriving precise baud rates or sample clocks. Spread spectrum is a hardware-compliance tool, not a free lunch — and it is main-PLL-only on this part.</p>
+  ${regmapWidget(['RCC_CSR','SCB_SYS'])}
+
+  <h2>Edges, not frequencies, radiate</h2>
+  <p>The other EMI knob you have already met: <code>OSPEEDR</code> ${ref('RM0090 §8.4.3')}. A 100 MHz-capable output driver switching a slow LED produces steep edges whose harmonics reach far past anything useful. Its rise time — not the signal's frequency — sets the radiated spectrum. The engineering rule: <b>the slowest OSPEEDR setting that still meets your timing</b>. Low for LEDs, high for MCO2 at 45 MHz, and measure with a scope if it matters.</p>
+  <p>Ground bounce is the same physics seen from inside: many pins switching fast at once inject current into the ground network, and every input's threshold moves. This is why the board is covered in decoupling capacitors, and why your first prototype with long jumper wires behaves worse than the Nucleo does.</p>
+
+  <div class="hw"><div class="hwtitle">On real hardware</div>
+  <p><b>1.</b> Pull JP5, insert an ammeter, and build the table: Run 180 MHz, Run 16 MHz, Sleep, Stop, Standby. Power down the Ethernet PHY first. Compare against DS9484 §6.3.6 — your numbers will be higher; work out what else is powered (the LEDs, for a start).</p>
+  <p><b>2.</b> Wire B1 to wake from Standby (it is on PC13; the WKUP pin is PA0, so use the SB180 alternate, or an RTC alarm — which you build in <a href="#" onclick="go('m17');return false">Mission 17</a>). Prove the wake is a reset by printing <code>PWR->CSR</code> and the <code>RCC->CSR</code> flags at boot.</p>
+  <p><b>3.</b> Set LD1's OSPEEDR to 00 and to 11, and look at the rising edge on a scope. Same logic, different physics.</p></div>
+  ${quizHTML('m14', this.quiz)}`;
+  bindQuiz('m14', this.quiz, c);
+},
+quiz:[
+ {q:'Your firmware calls __WFI() in the idle loop but current barely drops. Most likely:',
+  o:['SLEEPDEEP is set','A periodic interrupt (SysTick at 1 kHz) wakes the core constantly, so it is almost never asleep','WFI needs PWREN','The FPU is on'],a:1,
+  e:'Sleep only saves power while asleep. A 1 kHz tick wakes the CPU 1000×/s; each wake costs entry/exit plus whatever the handler does. Tickless idle exists exactly for this — lengthen the tick when there is nothing to do.'},
+ {q:'What is architecturally different about waking from Standby versus Stop?',
+  o:['Nothing, only the current','Standby powers off the 1.2 V domain: waking runs Reset_Handler from scratch, with SRAM and registers lost. Stop preserves SRAM and registers and resumes after __WFI()','Standby cannot use the RTC','Stop loses SRAM'],a:1,
+  e:'RM0090 §5.3.5-5.3.6. Standby retains only the backup domain (RTC, backup registers, and backup SRAM if BRE=1). Detect it with PWR->CSR.SBF, because your code cannot tell otherwise — it simply starts at the reset vector.'},
+ {q:'You measure 40 mA in Standby instead of ~2 µA. The most likely culprit on THIS board:',
+  o:['The IWDG','The Ethernet PHY is still powered — UM1974 says to put it in power-down or remove SB13 before measuring IDD','JP5 is inserted','The backup regulator'],a:1,
+  e:'UM1974 §6.7 states it directly. The LAN8742A dwarfs the MCU\'s standby current. Board-level context beats datasheet numbers every time — which is the actual lesson.'},
+ {q:'Spread-spectrum clocking reduces peak radiated emissions by…',
+  o:['lowering the clock frequency','modulating the PLL so its energy is spread across a band rather than concentrated in narrow spikes','shielding','slowing GPIO edges'],a:1,
+  e:'RM0090 §6.3.22. The total energy is unchanged; the measured peak in any resolution bandwidth drops. Cost: the clock is no longer exactly nominal — bad news for precise baud rates or audio sample clocks. Write SSCGR before enabling the PLL.'},
+]};
+
+/* ---------------- Mission 15: the chip you haven't used ---------------- */
+const ATLAS=[
+ {k:'dac', n:'DAC — two 12-bit outputs (PA4/PA5)', ref:'RM0090 §14',
+  fact:'Set TEN1 + TSEL1 + DMAEN1 and the DAC becomes a waveform generator that never interrupts the CPU: a timer TRGO triggers each conversion, and a circular DMA refills the holding register from a wavetable in SRAM. Zero CPU load, jitter set by the timer alone.',
+  gotcha:'BOFF1 selects the output buffer. Buffer ON drives a real load but cannot reach the rails; buffer OFF gives full-scale swing into a high-impedance input only.',
+  build:'A sine generator: build the table, chain TIM6 → DAC → DMA1, scope PA4.'},
+ {k:'tim1', n:'TIM1 — dead-time, break input, encoder, Hall', ref:'RM0090 §17.3.12/.16/.18, §17.4.18',
+  fact:'TIM1_BDTR is what separates a PWM peripheral from a motor-control peripheral. DTG inserts dead-time between complementary outputs so both halves of a bridge never conduct at once. BKE arms the BRK input: when it asserts, MOE is cleared ASYNCHRONOUSLY by hardware — the bridge is off before any ISR could have run.',
+  gotcha:'The BRK input is also fed by the RCC clock-security event: lose the HSE and the motor stops itself. LOCK bits make the safety configuration write-once until reset.',
+  build:'Encoder mode: two quadrature signals into CH1/CH2 and TIMx->CNT tracks position in hardware, direction and all. Wire a rotary encoder to the Zio header.'},
+ {k:'dma2d', n:'DMA2D "Chrom-ART" + LTDC — the graphics engine', ref:'RM0090 §11, §16',
+  fact:'The F429/F439 is the F4 you buy for these. LTDC drives a TFT panel directly from a framebuffer; DMA2D is a 2D blitter that fills, copies, converts pixel formats and alpha-blends. Both are their OWN bus masters on the matrix — visible in RM0090 Figure 1 next to the CPU and DMA.',
+  gotcha:'This is the arbitration lesson from the signal tracer made real: a full-screen blit and your ADC DMA are peers competing for SRAM bandwidth. Framebuffers usually live in external SDRAM via the FMC for exactly this reason.',
+  build:'Even with no panel: use DMA2D in memory-to-memory mode to convert an ARGB8888 buffer to RGB565 and time it against a CPU loop with mission 12\'s cycle counter.'},
+ {k:'eth', n:'Ethernet MAC + IEEE-1588 PTP', ref:'RM0090 §33',
+  fact:'The RJ45 and LAN8742A PHY on your board are wired and unused. Beyond lwIP and sockets, the MAC contains a hardware timestamping unit: it stamps PTP packets as they cross the MII interface, giving sub-microsecond clock synchronisation across a network — done in silicon because software timestamps jitter far too much.',
+  gotcha:'JP6 and JP7 must be ON, and RMII steals PA1/PA2/PA7/PC1/PC4/PC5/PG11/PG13/PB13 (UM1974 §6.11) — several of which you have been using for other things.',
+  build:'Bring up lwIP, ping the board, then read the PTP timestamp registers and watch time advance in hardware.'},
+ {k:'can', n:'bxCAN ×2 — the automotive bus', ref:'RM0090 §32',
+  fact:'CAN is what happens when the bus itself arbitrates: nodes transmit simultaneously and the lowest identifier wins bit-by-bit, non-destructively, with no master. The peripheral implements filter banks so the hardware discards messages you do not care about before any interrupt fires.',
+  gotcha:'CAN1 and CAN2 share filter banks and CAN2 needs CAN1 clocked. And you need a transceiver: the MCU speaks logic levels, not the differential CAN bus. Zio pins PD0/PD1 carry CAN1_RX/TX.',
+  build:'Two boards + two transceivers, or a USB-CAN adapter. Watch arbitration on a scope.'},
+ {k:'rng', n:'RNG — a true random source', ref:'RM0090 §24',
+  fact:'Analog noise feeding an LFSR, producing a 32-bit word every ~40 cycles. It is clocked from PLL48CLK — the same 48 MHz output USB FS demands, which is why the 180 MHz-vs-USB trade-off from mission 04 reaches all the way over here.',
+  gotcha:'Never read RNG_DR without checking SECS/CECS. A seed error means the noise source is misbehaving; a clock error means PLL48CLK is out of spec. Silently returning bad "randomness" is the worst failure mode in this catalogue.',
+  build:'Sample 100 kB, run it through ent or dieharder, and see what a real TRNG looks like statistically.'},
+ {k:'sdio', n:'SDMMC, SAI, I2S — bulk storage and audio', ref:'RM0090 §31, §28',
+  fact:'SDMMC speaks the SD card protocol in hardware (CMD/DAT lines, CRC, 4-bit mode) — the Zio CN8 header carries it on PC8-PC12/PD2. SAI is a serial audio interface flexible enough for TDM; I2S rides on the SPI peripherals with its own PLLI2S so audio clocks stay exactly rational.',
+  gotcha:'Audio is where clock trees stop being academic: a 48 kHz sample rate must divide exactly, which is the entire reason PLLI2S exists as a separate PLL.',
+  build:'FatFs on an SD card over SDMMC + DMA; then stream a WAV out of the DAC.'},
+];
+/* DAC waveform studio — the TIM6 → DAC → circular-DMA chain, animated (m15) */
+function dacWidget(){
+  const id='w_dac';
+  const wave={
+    sine:p=>2048+2000*Math.sin(2*Math.PI*p),
+    tri :p=>4095*(1-Math.abs(2*p-1)),
+    saw :p=>4095*p,
+    sq  :p=>p<0.5?3980:115,
+  };
+  const shapes=[['sine','sine'],['tri','triangle'],['saw','sawtooth'],['sq','square']];
+  const rates=[[15625,'15.6 kHz'],[62500,'62.5 kHz'],[250000,'250 kHz']];
+  const st={shape:'sine',N:64,rate:62500};
+  const SW=460,SH=182,TBX=8,TBW=142,TBY=14,TBH=96,SCX=304,SCW=148,SCY=14,SCH=96;
+  const sy=v=>SCY+SCH*(1-v/4095);
+  setTimeout(()=>{
+    const box=document.getElementById(id); if(!box) return;
+    const $=s=>box.querySelector(s);
+    let raf=0, phase=0, last=0, buf=[];
+    const tableSVG=()=>{
+      const N=st.N, bw=TBW/N; let s='';
+      for(let k=0;k<N;k++){ const v=wave[st.shape](k/N), h=TBH*Math.max(0,Math.min(1,v/4095));
+        s+=`<rect x="${(TBX+k*bw).toFixed(2)}" y="${(TBY+TBH-h).toFixed(2)}" width="${Math.max(bw-0.3,0.4).toFixed(2)}" height="${h.toFixed(2)}" fill="var(--accent)" fill-opacity="0.5"/>`; }
+      return s;
+    };
+    const redrawTable=()=>{ $('#dac_tbl').innerHTML=tableSVG(); buf=[]; };
+    const readout=()=>{ const o=st.rate/st.N;
+      $('#dac_read').innerHTML=`TIM6 update <b>${st.rate/1000} kHz</b> ÷ table <b>N=${st.N}</b> → <b>${o>=1000?(o/1000).toFixed(2)+' kHz':Math.round(o)+' Hz'}</b> on PA4 · CPU load <b>0%</b>`; };
+    const frame=t=>{
+      if(!last)last=t; const dt=t-last; last=t;
+      phase=(phase+dt/2200)%1;
+      const idx=Math.floor(phase*st.N), cx=TBX+(idx+0.5)*(TBW/st.N);
+      $('#dac_cur').setAttribute('transform',`translate(${cx.toFixed(2)},0)`);
+      $('#dac_dot').setAttribute('cx',(158+142*((t/700)%1)).toFixed(1));
+      buf.push(wave[st.shape](phase)); if(buf.length>SCW)buf.shift();
+      $('#dac_trace').setAttribute('points',buf.map((v,i)=>`${(SCX+i).toFixed(1)},${sy(v).toFixed(1)}`).join(' '));
+      raf=requestAnimationFrame(frame);
+    };
+    const stop=()=>{ if(raf)cancelAnimationFrame(raf); raf=0; last=0; };
+    const start=()=>{ stop();
+      buf=[]; for(let i=0;i<SCW;i++)buf.push(wave[st.shape](i/SCW));   // pre-fill one period so the scope is never blank
+      $('#dac_trace').setAttribute('points',buf.map((v,i)=>`${SCX+i},${sy(v).toFixed(1)}`).join(' '));
+      if(REDUCED) $('#dac_cur').setAttribute('transform',`translate(${(TBX+(TBW/st.N)/2).toFixed(2)},0)`);
+      else raf=requestAnimationFrame(frame);
+    };
+    const setSel=(sel,btn)=>box.querySelectorAll(sel).forEach(x=>x.classList.toggle('primary',x===btn));
+    box.querySelectorAll('[data-shape]').forEach(b=>b.addEventListener('click',()=>{st.shape=b.dataset.shape;setSel('[data-shape]',b);redrawTable();readout();award('m15_dac',4);start();}));
+    box.querySelectorAll('[data-n]').forEach(b=>b.addEventListener('click',()=>{st.N=+b.dataset.n;setSel('[data-n]',b);redrawTable();readout();start();}));
+    box.querySelectorAll('[data-rate]').forEach(b=>b.addEventListener('click',()=>{st.rate=+b.dataset.rate;setSel('[data-rate]',b);readout();}));
+    redrawTable(); readout(); start();
+  });
+  return `<div class="widget" id="${id}"><div class="widget-title">DAC waveform studio — TIM6 → DAC → circular DMA, the CPU asleep ${ref('RM0090 §14.5')}</div>
+    <div class="dacctl"><span class="daclbl">shape</span>${shapes.map((s,i)=>`<button class="btn${i===0?' primary':''}" data-shape="${s[0]}" style="font-size:11px">${s[1]}</button>`).join('')}</div>
+    <div class="dacctl"><span class="daclbl">table N</span>${[32,64,256].map(n=>`<button class="btn${n===64?' primary':''}" data-n="${n}" style="font-size:11px">${n}</button>`).join('')}<span class="daclbl" style="margin-left:12px">TIM6 rate</span>${rates.map(r=>`<button class="btn${r[0]===62500?' primary':''}" data-rate="${r[0]}" style="font-size:11px">${r[1]}</button>`).join('')}</div>
+    <svg viewBox="0 0 ${SW} ${SH}" style="width:100%;margin-top:8px" role="img" aria-label="DAC pipeline: wavetable to DMA to analog output">
+      <rect x="${TBX}" y="${TBY}" width="${TBW}" height="${TBH}" fill="var(--surface2)" stroke="var(--line)" rx="3"/>
+      <g id="dac_tbl"></g>
+      <g id="dac_cur"><line x1="0" y1="${TBY}" x2="0" y2="${TBY+TBH}" stroke="var(--accent)" stroke-width="1.6"/></g>
+      <text x="${TBX}" y="${TBY+TBH+13}" class="daccap">wavetable in SRAM · N samples</text>
+      <text x="229" y="34" text-anchor="middle" class="daccap">DMA1 · Stream 5 · Ch 7</text>
+      <line x1="158" y1="54" x2="300" y2="54" stroke="var(--line)"/>
+      <polygon points="300,54 293,50.5 293,57.5" fill="var(--muted)"/>
+      <circle id="dac_dot" cx="158" cy="54" r="3.2" fill="var(--accent)"/>
+      <text x="229" y="72" text-anchor="middle" class="daccap">→ DHR12R1 → DOR</text>
+      <text x="229" y="98" text-anchor="middle" class="daccap2">fixed silicon — no CPU</text>
+      <rect x="${SCX}" y="${SCY}" width="${SCW}" height="${SCH}" fill="#0a0f0c" stroke="var(--line)" rx="3"/>
+      <line x1="${SCX}" y1="${SCY+SCH/2}" x2="${SCX+SCW}" y2="${SCY+SCH/2}" stroke="#1c2b22"/>
+      <polyline id="dac_trace" points="" fill="none" stroke="#43e07c" stroke-width="1.4"/>
+      <text x="${SCX}" y="${SCY+SCH+13}" class="daccap">analog out · PA4 (DAC_OUT1)</text>
+    </svg>
+    <div class="readout" id="dac_read" style="margin-top:2px"></div>
+    <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">The output frequency is just <b>TIM6's trigger rate ÷ the table length</b> — change either and watch the analog trace speed up or slow down. Nothing on the left is the CPU; once configured, the whole chain runs in silicon.</p>
+  </div>`;
+}
+function atlasWidget(){
+  const id='w_atlas';
+  setTimeout(()=>{
+    const box=document.getElementById(id); if(!box) return;
+    const show=k=>{
+      const a=ATLAS.find(x=>x.k===k);
+      box.querySelectorAll('[data-at]').forEach(b=>b.classList.toggle('primary',b.dataset.at===k));
+      box.querySelector('.atlout').innerHTML=`
+        <h3 style="margin:0 0 8px">${a.n} ${ref(a.ref)}</h3>
+        <p style="font-size:13.5px;margin:6px 0"><b>The non-obvious fact.</b> ${a.fact}</p>
+        <p style="font-size:13.5px;margin:6px 0"><b>The gotcha.</b> ${a.gotcha}</p>
+        <div class="callout gold" style="margin:8px 0 0"><b>Starter exercise.</b> ${a.build}</div>`;
+      award('m15_read_'+k,3);
+    };
+    box.querySelectorAll('[data-at]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.at)));
+    show('dac');
+  });
+  return `<div class="widget" id="${id}"><div class="widget-title">Peripheral atlas — the silicon you paid for and never switched on</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+      ${ATLAS.map(a=>`<button class="btn" data-at="${a.k}" style="font-size:11px">${esc(a.n.split('—')[0].trim())}</button>`).join('')}
+    </div>
+    <div class="meminfo atlout" style="min-height:200px"></div>
+  </div>`;
+}
+const MISSION_15={id:'m15', num:'15', title:'The chip you have not used yet', sub:'DAC, motor control, Chrom-ART, Ethernet PTP, CAN, RNG', render(c){
+  c.innerHTML=`
+  <div class="eyebrow">Mission ${this.num} · a guided atlas, RM0090 §11-§33</div>
+  <h1>The chip you have not used yet</h1>
+  <p class="lede">Fourteen missions have used maybe a fifth of this die. What follows is not a tutorial for each remaining peripheral — it is a map, with the one fact per peripheral that the reference manual buries and every tutorial omits.</p>
+  ${atlasWidget()}
+
+  <h2>Worked build: a function generator with no CPU</h2>
+  <p>The cleanest demonstration of peripheral-to-peripheral chaining on this device. A timer triggers the DAC; the DAC requests DMA; DMA refills it from a wavetable, circularly, forever. After <code>main()</code> sets it up, the CPU can sleep in <code>__WFI()</code> and the sine wave keeps coming out of PA4.</p>
+  ${codeblock(`static const uint16_t sine[64] = { 2048, 2248, ..., 1848 };  /* 12-bit */
+
+RCC->APB1ENR |= RCC_APB1ENR_DACEN | RCC_APB1ENR_TIM6EN;
+RCC->AHB1ENR |= RCC_AHB1ENR_DMA1EN | RCC_AHB1ENR_GPIOAEN;
+
+GPIOA->MODER |= (3u << 8);          /* PA4 analog mode                   */
+
+TIM6->PSC = 89;                     /* 90 MHz / 90 = 1 MHz               */
+TIM6->ARR = 15;                     /* 62.5 kHz trigger = 977 Hz sine    */
+TIM6->CR2 = (2u << 4);              /* MMS = 010: update event -> TRGO   */
+TIM6->CR1 = TIM_CR1_CEN;
+
+DMA1_Stream5->CR   = 0;             /* Stream5 / Channel7 = DAC1         */
+while (DMA1_Stream5->CR & DMA_SxCR_EN);
+DMA1_Stream5->PAR  = (uint32_t)&DAC->DHR12R1;
+DMA1_Stream5->M0AR = (uint32_t)sine;   /* SRAM - never CCM!              */
+DMA1_Stream5->NDTR = 64;
+DMA1_Stream5->CR   = (7u<<25)       /* CHSEL = 7                         */
+                   | (1u<<6)        /* DIR = memory -> peripheral        */
+                   | DMA_SxCR_MINC
+                   | DMA_SxCR_CIRC  /* wrap forever                      */
+                   | (1u<<11)|(1u<<13);  /* PSIZE=MSIZE=16-bit           */
+DMA1_Stream5->CR  |= DMA_SxCR_EN;
+
+DAC->CR = DAC_CR_EN1 | DAC_CR_TEN1 | DAC_CR_DMAEN1 | (0u << 3);  /* TSEL=TIM6 */
+for(;;) __WFI();                    /* the CPU's work here is done       */`)}
+  ${dacWidget()}
+  <div class="callout">Check the DMA request table before you copy this: DAC channel 1 is DMA1 Stream 5, Channel 7 ${ref('RM0090 §10.3.3 Table 42')}. The routing is fixed silicon; you look it up, you do not choose it. And the wavetable must live in SRAM — CCM is invisible to DMA, exactly as mission 12 established.</div>
+  ${regmapWidget(['DAC','TIM1','RNG'])}
+
+  <h2>What this atlas is really teaching</h2>
+  <p>Notice how little of each peripheral is new. Clock-gate it. Configure packed bit-fields. Find the atomic register. Route a DMA stream by consulting a fixed table. Poll a flag whose clearing rule is stated in the manual, not guessed. Read the errata.</p>
+  <p>You already know how to learn any of these in an afternoon, because you learned the <i>grammar</i> in missions 01-14 rather than nine vocabulary lists. That transfer — to an H7, to an nRF52, to a chip that does not exist yet — was the entire point.</p>
+  ${quizHTML('m15', this.quiz)}`;
+  bindQuiz('m15', this.quiz, c);
+},
+quiz:[
+ {q:'In the function-generator build, what actually sets the output frequency?',
+  o:['The DAC clock','TIM6\'s update rate divided by the wavetable length','The DMA priority','PLL48CLK'],a:1,
+  e:'Each TRGO transfers one sample. 62.5 kHz triggers / 64 samples ≈ 977 Hz. Jitter is the timer\'s, not the CPU\'s — which is why the CPU may sleep through the whole thing.'},
+ {q:'TIM1\'s BRK input asserts. What happens to the complementary outputs?',
+  o:['An interrupt fires and the ISR must disable them','MOE is cleared asynchronously by hardware — outputs go to their idle state before any software runs','Nothing until the next update event','The timer stops counting'],a:1,
+  e:'RM0090 §17.4.18: "This bit is cleared asynchronously by hardware as soon as the break input is active." A hardware safety path with no software in it, which is the only kind you can trust with a motor bridge. The RCC clock-security event feeds the same input.'},
+ {q:'Why is the RNG affected by your choice of 180 MHz in mission 04?',
+  o:['It is not','RNG is clocked from PLL48CLK (VCO/Q), the same output USB FS needs — and with a 360 MHz VCO no integer Q yields 48 MHz','It shares the ADC clock','It needs the LSI'],a:1,
+  e:'RM0090 §24 and §6.3.2 together. Clock architecture is not a chapter you finish; it constrains peripherals you have not met yet. RNG_SR.CECS is precisely the flag that tells you PLL48CLK is out of spec.'},
+ {q:'DMA2D and LTDC are notable in the bus architecture because they…',
+  o:['are on APB2','are additional bus masters on the matrix, peers of the CPU and DMA controllers','use the CCM','bypass the ART'],a:1,
+  e:'RM0090 Figure 1 / §2.1.8-2.1.9. That is why a full-screen blit can starve your ADC DMA, and why framebuffers commonly live in external SDRAM behind the FMC rather than contending for internal SRAM.'},
+]};
+
+/* ---------------- Mission 16: boot paths, bootloader, RTOS ---------------- */
+const BL_CMDS=[
+ ['0x00','Get','Protocol version + the list of supported commands. Start here.'],
+ ['0x01','Get Version','Bootloader version and read-protection status.'],
+ ['0x02','Get ID','Chip ID: F42x/43x answers 0x419, same DEV_ID as DBGMCU_IDCODE.'],
+ ['0x11','Read Memory','Read up to 256 bytes from any address. Refused when RDP is active.'],
+ ['0x21','Go','Jump to an address: how you hand control to freshly written code.'],
+ ['0x31','Write Memory','Write up to 256 bytes anywhere, including the option bytes.'],
+ ['0x43 / 0x44','Erase / Extended Erase','Erase pages or the whole chip. Mutually exclusive.'],
+ ['0x63 / 0x73','Write Protect / Unprotect','Toggle sector write protection.'],
+ ['0x82 / 0x92','Readout Protect / Unprotect','Set RDP. Unprotecting MASS-ERASES the flash first.'],
+];
+
+const BL_STEPS=[
+ {tx:'0x7F', rx:'0x79 (ACK)',
+  d:'One byte, 8-bit EVEN parity. The bootloader times its duration with SysTick to auto-detect your baud rate, then ACKs.'},
+ {tx:'0x00 0xFF', rx:'ACK, N, ver, 00 01 02 11 21 31 44 63 73 82 92, ACK',
+  d:'Get. Every command byte is followed by its complement (0x00 ^ 0xFF = 0xFF) as a one-byte integrity check. The reply lists exactly which commands this silicon supports.'},
+ {tx:'0x02 0xFD', rx:'ACK, 01, 04 19, ACK',
+  d:'Get ID returns 0x0419. You just read the chip ID over a UART: no debugger, no firmware, no libraries.'},
+ {tx:'0x11 0xEE + addr + XOR', rx:'ACK, then 256 bytes',
+  d:'Read Memory. The address is 4 bytes MSB-first plus an XOR checksum byte. Point it at 0x1FFF7A10 and the 96-bit UID comes back.'},
+ {tx:'0x11 0xEE (with RDP active)', rx:'0x1F (NACK)',
+  d:'The same command with read protection enabled: the bootloader refuses. This one byte is the entire boundary between a debuggable board and a locked product.'},
+];
+
+function blWidget(){
+  const id='w_bl';
+  setTimeout(()=>{
+    const box=document.getElementById(id); if(!box) return;
+    let i=-1;
+    const log=box.querySelector('.bllog');
+    const step=()=>{
+      if (i>=BL_STEPS.length-1){ award('m16_bl',10); return; }
+      i++;
+      const s=BL_STEPS[i];
+      log.insertAdjacentHTML('beforeend',
+        `<div class="atline main">host → ${esc(s.tx)}</div>
+         <div class="atline isr">chip → ${esc(s.rx)}</div>`);
+      log.scrollTop=log.scrollHeight;
+      box.querySelector('.blnarr').innerHTML=s.d;
+      if (i===BL_STEPS.length-1) box.querySelector('.blnext').textContent='done';
+    };
+    box.querySelector('.blnext').addEventListener('click',step);
+    box.querySelector('.blreset').addEventListener('click',()=>{
+      i=-1; log.innerHTML=''; box.querySelector('.blnarr').textContent='Press step.';
+      box.querySelector('.blnext').textContent='step ▸';
+    });
+  });
+  return `<div class="widget" id="${id}"><div class="widget-title">ROM bootloader handshake ${ref('AN3155 §2-3')}</div>
+    <div class="bllog mono" style="max-height:190px;overflow-y:auto"></div>
+    <div class="meminfo blnarr" style="min-height:56px">Press step.</div>
+    <div style="display:flex;gap:8px"><button class="btn primary blnext">step ▸</button>
+    <button class="btn blreset">reset</button></div>
+  </div>`;
+}
+
+/* context-switch widget: two tasks, PendSV swaps PSP */
+function ctxWidget(){
+  const id='w_ctx';
+  const FRAMES={
+    A:{r4:'0xA4',r5:'0xA5',pc:'taskA+0x12',psp:'0x2001F000'},
+    B:{r4:'0xB4',r5:'0xB5',pc:'taskB+0x08',psp:'0x2001E000'},
+  };
+  setTimeout(()=>{
+    const box=document.getElementById(id); if(!box) return;
+    let cur='A';
+    const steps=[
+     ()=>['SysTick ISR decides to switch → sets PendSV pending (SCB->ICSR.PENDSVSET). Nothing switches yet.','tick'],
+     ()=>['SysTick returns; because PendSV is the LOWEST priority, it runs only now — after every other pending exception. This is why the switch never preempts a real ISR.','tick'],
+     ()=>[`PendSV entry: hardware already stacked ${cur}'s r0-r3/r12/lr/pc/xpsr onto PSP. The handler now pushes r4-r11 too (the callee-saved half the hardware did NOT save).`,'save'],
+     ()=>[`Handler stores ${cur}'s final PSP into its task control block, picks the other task, loads ITS saved PSP.`,'swap'],
+     ()=>{cur=cur==='A'?'B':'A'; return [`Handler pops r4-r11 for ${cur}; exception return pops the hardware half. Execution resumes inside ${cur} exactly where it left off — it never knew.`,'restore'];},
+    ];
+    let i=-1;
+    const paint=(txt)=>{
+      const f=FRAMES[cur];
+      box.querySelector('.ctxregs').innerHTML=`running: <b>task ${cur}</b> · PSP=<b>${f.psp}</b> · r4=<b>${f.r4}</b> r5=<b>${f.r5}</b> · PC=<b>${f.pc}</b>`;
+      box.querySelector('.ctxnarr').innerHTML=txt;
+      box.querySelector('.ctxA').classList.toggle('primary',cur==='A');
+      box.querySelector('.ctxB').classList.toggle('primary',cur==='B');
+    };
+    box.querySelector('.ctxnext').addEventListener('click',()=>{
+      i++; if(i>=steps.length){ i=0; }
+      const [txt]=steps[i](); paint(txt);
+      if (i===steps.length-1) award('m16_ctx',10);
+    });
+    paint('Two tasks, A and B, each with its own stack on PSP. main() and ISRs run on MSP. Press step to watch one PendSV switch.');
+  });
+  return `<div class="widget" id="${id}"><div class="widget-title">Context switch — how an RTOS actually swaps tasks ${ref('PM0214 §2.3')}</div>
+    <div style="display:flex;gap:20px;margin-bottom:8px">
+      <div class="led green"><div class="dot ctxA" style="background:#43e07c"></div>task A</div>
+      <div class="led blue"><div class="dot ctxB" style="background:#4aa8ff"></div>task B</div>
+    </div>
+    <div class="readout ctxregs"></div>
+    <div class="meminfo ctxnarr" style="min-height:64px"></div>
+    <button class="btn primary ctxnext">step ▸</button>
+  </div>`;
+}
+
+const MISSION_16={id:'m16', num:'16', title:'Boot paths & the bootloader', sub:'ROM bootloader, option bytes, RDP, and how an RTOS switches', render(c){
+  c.innerHTML=`
+  <div class="eyebrow">Mission ${this.num} · AN3155 · RM0090 §2.4, §3.7 · PM0214 §2.3</div>
+  <h1>Boot paths &amp; the bootloader</h1>
+  <p class="lede">There is a program in this chip you did not write, cannot erase, and can talk to over a single wire. Understanding it — and the option bytes that gate it — is where firmware stops being "code you flash" and becomes "a system with a security boundary".</p>
+
+  <h2>Three ways to boot</h2>
+  <p>BOOT0 (on CN11 pin 7) and BOOT1/PB2 select what maps to address 0 at reset ${ref('RM0090 §2.4')}:</p>
+  <div class="scrollx"><table class="pins"><thead><tr><th>BOOT0</th><th>maps at 0x0</th><th>what runs</th></tr></thead><tbody>
+    <tr><td class="mono">0 (default)</td><td>main flash 0x0800 0000</td><td>your firmware — every other mission</td></tr>
+    <tr><td class="mono">1</td><td>system memory 0x1FFF 0000</td><td>ST's ROM bootloader — factory-programmed, unerasable</td></tr>
+    <tr><td class="mono">1 + BFB2 option</td><td>flash bank 2</td><td>the A/B firmware story, below</td></tr>
+  </tbody></table></div>
+
+  <h2>The bootloader is a documented protocol</h2>
+  <p>Jumper CN11 pin 5 to pin 7 (BOOT0 high), reset, and the ROM bootloader scans the USART for a <code>0x7F</code> byte to auto-detect your baud rate ${ref('AN3155 §2')}. From there it speaks a compact command set — and you can drive the whole thing from a Python script with a USB-UART dongle.</p>
+  ${blWidget()}
+  <div class="scrollx"><table class="pins"><thead><tr><th>byte</th><th>command</th><th>what it does</th></tr></thead><tbody>
+  ${BL_CMDS.map(c=>`<tr><td class="mono">${c[0]}</td><td class="mono">${c[1]}</td><td>${c[2]}</td></tr>`).join('')}
+  </tbody></table></div>
+  ${codeblock(`# talk to the ROM bootloader by hand - no ST-LINK, no libraries
+import serial
+p = serial.Serial('/dev/ttyUSB0', 115200, parity=serial.PARITY_EVEN, timeout=1)
+p.write(b'\\x7f'); assert p.read(1) == b'\\x79'      # auto-baud + ACK
+p.write(b'\\x02\\xfd'); print(p.read(5).hex())         # Get ID -> ...0419...
+# every command byte is followed by its XOR complement; multi-byte
+# payloads end in an XOR checksum. That is the entire framing.`,'sh')}
+  <p>This is also exactly what <code>stm32flash</code> and the STM32CubeProgrammer do underneath. It is how you recover a board whose SWD you disabled, how you program in a factory without a debugger per unit, and — for you — a clean, small protocol to reverse and poke at.</p>
+
+  <h2>Option bytes: the security boundary</h2>
+  <p>A separate flash area (RM0090 §3.7) holds configuration the running program cannot casually change:</p>
+  <ul>
+    <li><b>RDP — readout protection.</b> Level 0: open. Level 1: SWD and the bootloader cannot read flash, but lifting protection MASS-ERASES it first — your firmware stays secret, an attacker gets an empty chip. <b>Level 2: irreversible</b> — the debug port is permanently disabled, the bootloader locked. There is no going back, ever. This is the option byte the signal tracer warned about in the SWD scenario.</li>
+    <li><b>Write protection</b> per sector — freeze a bootloader sector so a firmware bug cannot brick the recovery path.</li>
+    <li><b>BOR level</b> — the brown-out threshold whose reset flag you decoded in mission 13.</li>
+    <li><b>BFB2</b> — boot from flash bank 2. With the F439's dual-bank flash, this is the substrate for <b>A/B updates</b>: write the new image to the idle bank, flip BFB2, reset. If it fails to boot, flip back. Firmware update with rollback, in one option bit.</li>
+  </ul>
+  <div class="callout warn"><b>RDP level 2 is a one-way door.</b> Setting it is how products ship; setting it on your only dev board turns it into a paperweight with no debug access forever. Know exactly which byte you are writing before you touch the option-byte programming sequence.</div>
+
+  <h2>Handing off: bootloader → application</h2>
+  <p>A custom bootloader (yours, not ST's) ends by jumping to the app — which means relocating the vector table and reloading the stack pointer, the VTOR mechanism from mission 02 completed:</p>
+  ${codeblock(`void jump_to_app(uint32_t base){          /* e.g. 0x08020000 */
+    uint32_t sp  = *(volatile uint32_t*)base;
+    uint32_t pc  = *(volatile uint32_t*)(base + 4);
+    __disable_irq();
+    SysTick->CTRL = 0;                     /* silence what you started  */
+    for (int i=0;i<8;i++) NVIC->ICER[i]=0xFFFFFFFF, NVIC->ICPR[i]=0xFFFFFFFF;
+    SCB->VTOR = base;                      /* app owns the vector table */
+    __set_MSP(sp);
+    __enable_irq();
+    ((void(*)(void))pc)();                 /* never returns             */
+}`)}
+
+  <h2>Coda: how an RTOS actually switches tasks</h2>
+  <p>You now have every piece. A task is just a stack with saved registers. Switching them is one exception handler — <b>PendSV</b> — and two rules that make it correct: it runs on <b>PSP</b> (tasks) while ISRs run on <b>MSP</b>, and it sits at the <b>lowest priority</b> so a switch never preempts a real interrupt; it happens only once all real work is done ${ref('PM0214 §2.3')}.</p>
+  ${ctxWidget()}
+  ${codeblock(`/* the heart of every Cortex-M RTOS: a naked PendSV handler */
+__attribute__((naked)) void PendSV_Handler(void){
+  __asm volatile(
+    "mrs   r0, psp        \\n"   /* current task's stack               */
+    "stmdb r0!, {r4-r11}  \\n"   /* push the callee-saved half         */
+    "bl    scheduler_pick \\n"   /* r0 in = old PSP; returns new PSP   */
+    "ldmia r0!, {r4-r11}  \\n"   /* pop the new task's callee-saved    */
+    "msr   psp, r0        \\n"
+    "bx    lr             \\n");  /* EXC_RETURN pops the hardware half  */
+}`)}
+  <p>The hardware stacks r0-r3/r12/LR/PC/xPSR — the caller-saved set the C ABI (AAPCS) already expects a function to clobber. Your handler saves r4-r11, the callee-saved half. That symmetry is not a coincidence: exception entry was <i>designed</i> so an ISR can be a plain C function and a context switch is just "save the other eight registers". Everything in this trainer has been building to seeing that clearly.</p>
+
+  <div class="hw"><div class="hwtitle">On real hardware</div>
+  <p><b>1.</b> Jumper BOOT0 high, reset, and run the Python snippet against the ROM bootloader. Read the chip ID and the UID with no ST-LINK attached.</p>
+  <p><b>2.</b> Read your option bytes over GDB (<code>x/2wx 0x1FFFC000</code>) and identify the current RDP level — <b>do not write them</b> unless you have decided to.</p>
+  <p><b>3.</b> Write the world's smallest cooperative scheduler: two tasks that each toggle an LED and call a <code>yield()</code> that pends PendSV. Watch both LEDs blink from one core with no superloop. You will have built the thing FreeRTOS builds — and it will no longer be magic.</p></div>
+  ${quizHTML('m16', this.quiz)}`;
+  bindQuiz('m16', this.quiz, c);
+},
+quiz:[
+ {q:'Every bootloader command byte is followed by its bitwise complement because…',
+  o:['It doubles the baud rate','It is a one-byte integrity check on a noisy UART with no other framing','It selects the bank','It is the parity'],a:1,
+  e:'AN3155: 0x00 is sent as 0x00 0xFF, 0x02 as 0x02 0xFD. On a bare serial link with no packet CRC, the complement catches single-bit corruption of the command itself before the chip acts on it. Multi-byte payloads add a trailing XOR checksum.'},
+ {q:'RDP level 2 differs fundamentally from level 1 in that…',
+  o:['It is faster','It is irreversible — the debug port and bootloader are permanently disabled, with no unlock path','It only protects one sector','It disables the RTC'],a:1,
+  e:'RM0090 §3.7. Level 1 is reversible at the cost of a mass erase (secrets destroyed, chip reusable). Level 2 is a permanent one-way transition — the correct choice for a shipped product, a catastrophic one for your only dev board.'},
+ {q:'Why must PendSV be the lowest-priority exception in an RTOS?',
+  o:['It is slow','So a task switch never preempts a real interrupt handler: PendSV runs only after all higher-priority ISRs have finished, guaranteeing a consistent point to swap stacks','It runs on MSP','Hardware requires it'],a:1,
+  e:'PM0214 §2.3. Scheduling from within (or ahead of) a real ISR would swap stacks mid-handler. Pending PendSV and letting it fire last means the switch always happens at a clean boundary. This is THE canonical Cortex-M RTOS idiom.'},
+ {q:'The hardware stacks r0-r3, r12, LR, PC, xPSR on exception entry. A PendSV context switch additionally saves r4-r11. Why exactly those?',
+  o:['They are random','r0-r3/r12 are the caller-saved (AAPCS) set the hardware handles so ISRs can be C functions; r4-r11 are callee-saved, so a full context needs both halves','r4-r11 hold the stack pointer','Only r4-r11 are used by tasks'],a:1,
+  e:'The split mirrors the AAPCS procedure-call standard: the hardware auto-saves exactly the caller-saved registers, which is why an ISR can be ordinary C. A task switch is a full context, so the handler saves the other (callee-saved) half. Design, not accident.'},
+]};
+
+/* tracer scenario 6 — the lost update (atomicity, on the full scene) */
+function trSc6(safe){
+ const common=[
+ {t:`main() runs <code>GPIOB->ODR |= (1&lt;&lt;7)</code> to light LD2. On a load-store machine that is three steps. Step 1: the CPU reads ODR over the AHB1 bus — it currently reads 0x0000.`,
+  ref:'RM0090 §8.4.6', time:'~2 cycles', us:0.011, hl:['cpu','mx','ahb1','w:cpu2mx','w:mx2ahb1'],
+  pk:[{path:['cpu2mx','mx2ahb1'],label:'LDR ODR',dur:1.2}], rf:{r0:'0x0000'}, regs:[['GPIOB_ODR','0x0000']]},
+ {t:`Step 2: the CPU computes <code>r0 | 0x80</code> in a register. Value in hand: 0x0080. It has NOT been written back yet — and right here, a B1 press fires EXTI15_10.`,
+  ref:'PM0214 §2.3', time:'1 cycle', us:0.006, hl:['cpu','b1','w:b12gpioc'],
+  pk:[{path:'b12gpioc',label:'B1!',dur:1}], rf:{r0:'0x0080'}},
+ {t:`The ISR preempts main() BETWEEN the compute and the store. It sets LD3 with <code>GPIOB->ODR |= (1&lt;&lt;14)</code> — reads 0x0000, writes 0x4000. ODR is now 0x4000; LD3 is on.`,
+  ref:'RM0090 §12', time:'ISR body', us:0.2, hl:['cpu','ahb1'],
+  cells:{gB:1}, led:{L3:true}, regs:[['GPIOB_ODR','0x4000 (ISR wrote it)']]},
+ ];
+ if (!safe){
+  return common.concat([
+  {t:`The ISR returns. main() resumes at step 3 — and stores its stale register: <code>ODR = 0x0080</code>. That write OVERWRITES the ISR's 0x4000. LD2 comes on; <b>LD3 silently goes back off</b>. The button press was real, the ISR ran correctly, and the result vanished.`,
+   ref:'RM0090 §8.4.6', time:'~1 cycle', us:0.006, hl:['cpu','mx','ahb1','leds','w:mx2ahb1','w:gpiob2led'],
+   pk:[{path:['cpu2mx','mx2ahb1'],label:'STR 0x0080',dur:1.2}], led:{L2:true,L3:false},
+   regs:[['GPIOB_ODR','0x0080 — 0x4000 LOST']]},
+  {t:`This is the bug that appears once an hour and never in the debugger: a two-instruction window, hit only when the interrupt lands in exactly the wrong place. Nothing crashed. A bit just quietly disappeared. Replay with the safe version to see the fix.`,
+   ref:'RM0090 §8.4.7', time:'—', us:0, hl:['leds']},
+  ]);
+ }
+ return [
+  {t:`Same setup, but main() uses <code>GPIOB->BSRR = (1&lt;&lt;7)</code> instead. No read, no register, no window: one bus write that sets bit 7 and touches nothing else. Watch what the same B1 press does now.`,
+   ref:'RM0090 §8.4.7', time:'—', us:0, hl:['cpu','ahb1']},
+  {t:`main() issues the BSRR write for LD2 — a single atomic transaction. ODR bit 7 set.`,
+   ref:'RM0090 §8.4.7', time:'~1 cycle', us:0.006, hl:['cpu','mx','ahb1','w:cpu2mx','w:mx2ahb1'],
+   pk:[{path:['cpu2mx','mx2ahb1'],label:'BSRR 0x80',dur:1.2}], led:{L2:true}, regs:[['GPIOB_ODR','0x0080']]},
+  {t:`B1 fires; the ISR does <code>GPIOB->BSRR = (1&lt;&lt;14)</code> — also atomic, also touching only its own bit. ODR bit 14 set, bit 7 untouched.`,
+   ref:'RM0090 §8.4.7', time:'ISR body', us:0.2, hl:['cpu','b1','ahb1','w:b12gpioc'],
+   pk:[{path:'b12gpioc',label:'B1!',dur:1}], led:{L2:true,L3:true}, regs:[['GPIOB_ODR','0x4080']]},
+  {t:`Both LEDs are on. There was never a read to be stale, so there was nothing to lose. BSRR, bit-banding and LDREX/STREX are three answers to this one question: <i>which write does the hardware perform indivisibly?</i>`,
+   ref:'RM0090 §8.4.7 / §2.3.3', time:'—', us:0, hl:['leds'], regs:[['GPIOB_ODR','0x4080 — both survived']]},
+ ];
+}
+
+/* ---------------- Mission 17: Time & the backup domain ---------------- */
+const MISSION_17={id:'m17', num:'17', title:'Time & the backup domain', sub:'RTC calendar, backup registers, alarms, and tamper', render(c){
+  c.innerHTML=`
+  <div class="eyebrow">Mission ${this.num} · RM0090 §26 / UM1974 §6.8.2</div>
+  <h1>Time &amp; the backup domain</h1>
+  <p class="lede">Every peripheral so far dies when you cut power. This one does not. The RTC sits in a separate power island with its own crystal, keeps a calendar across resets and standby, and — for your field — wipes its secrets the instant someone opens the case.</p>
+
+  <h2>The crystal was there all along</h2>
+  <p>Look back at the board explorer: <b>X2</b>, a 32.768 kHz crystal, is fitted by default ${ref('UM1974 §6.8.2')} — while the 8 MHz X3 (HSE) footprint is empty. That asymmetry is deliberate. 32768 = 2<sup>15</sup>, so a /32768 divider yields exactly 1 Hz with no rounding, at microamps. The RTC runs from this <b>LSE</b>, in the backup domain, independent of the 180 MHz tree you built in mission 04. Kill the PLL, kill HSE, hold the CPU in reset — the clock keeps ticking.</p>
+
+  <h2>The backup domain: a power island</h2>
+  <p>The RTC, the LSE, 20 backup registers and the 4 KB backup SRAM live on a rail that survives Standby and — with a coin cell on VBAT — a full power loss. Because it outlives the rest of the chip, it is <b>write-protected twice over</b>:</p>
+  <ul>
+    <li><b>PWR_CR.DBP</b> (bit 8, from mission 14) gates the whole domain. Clear = read-only. You set it once at boot before touching anything RTC or backup.</li>
+    <li><b>RTC_WPR</b> then gates the calendar registers specifically: write <code>0xCA</code> then <code>0x53</code>, in that order, or they stay locked. Any wrong value re-arms the lock, and it <i>survives system reset</i> ${ref('RM0090 §26.6.10')} — a crashing program cannot scramble your clock by accident.</li>
+  </ul>
+  ${codeblock(`RCC->APB1ENR |= RCC_APB1ENR_PWREN;
+PWR->CR |= PWR_CR_DBP;                 /* unlock the backup domain      */
+
+/* bring up the LSE once (it is retained, so skip if already running) */
+RCC->BDCR |= RCC_BDCR_LSEON;
+while (!(RCC->BDCR & RCC_BDCR_LSERDY));
+RCC->BDCR |= (1u<<8);                  /* RTCSEL = 01: LSE drives RTC   */
+RCC->BDCR |= RCC_BDCR_RTCEN;`)}
+
+  <h2>Setting the calendar</h2>
+  <p>The calendar is stored in <b>BCD</b>, not binary — 47 seconds is <code>0x47</code>. Writing it is a handshake: unlock, enter init mode, load the prescalers and time, leave init mode. The reset prescalers already turn 32768 Hz into 1 Hz (async /128 → 256 Hz, sync /256 → 1 Hz), so you rarely touch PRER.</p>
+  ${codeblock(`RTC->WPR = 0xCA; RTC->WPR = 0x53;      /* unlock (order matters)  */
+RTC->ISR |= RTC_ISR_INIT;              /* request init mode           */
+while (!(RTC->ISR & RTC_ISR_INITF));   /* wait: calendar is now frozen */
+
+RTC->PRER = (127u << 16) | 255u;       /* /128 then /256 = 1 Hz        */
+RTC->TR = (0x08u<<20)|(0x30u<<8)|0x00u;/* 08:30:00, BCD                */
+RTC->DR = (0x25u<<16)|(0x07u<<8)|0x09u;/* year 25, month 07, date 09   */
+RTC->CR &= ~RTC_CR_FMT;                /* 24-hour format               */
+
+RTC->ISR &= ~RTC_ISR_INIT;             /* leave init; calendar runs    */
+RTC->WPR = 0xFF;                       /* re-lock                      */`)}
+  <div class="callout"><b>The coherent-read trap.</b> TR and DR are shadow registers. Reading TR latches a snapshot; the snapshot only refreshes after you also read DR (or clear RSF). Read seconds alone in a loop and you can catch the counter mid-tick — read TR <i>then</i> DR every time, or poll RSF, for a consistent timestamp.</div>
+  ${regmapWidget(['RTC'])}
+
+  <h2>Alarms &amp; periodic wakeup</h2>
+  <p>Two ways to be woken by time. <b>Alarm A</b> matches a calendar value with per-field mask bits — "every minute at :30", "08:00 on the 1st", your choice ${ref('RM0090 §26.6.13')}. The <b>wakeup timer</b> (<code>WUTE</code>) counts down a programmable period from ck_spre. Both raise an EXTI line and can pull the chip out of Stop <i>or Standby</i>.</p>
+  <p>This is the piece mission 14 was missing: a board in Standby draws ~2 µA, and an RTC alarm is how it schedules its own return — sample a sensor once a minute on a coin cell for a year. Route the alarm through <b>EXTI line 17</b> (alarm) / line 22 (wakeup), rising edge, and enable the RTC_Alarm_IRQn in the NVIC.</p>
+  ${codeblock(`/* wake every 10 s from Standby, on the RTC wakeup timer */
+RTC->WPR = 0xCA; RTC->WPR = 0x53;
+RTC->CR &= ~RTC_CR_WUTE;                       /* disable to program    */
+while (!(RTC->ISR & RTC_ISR_WUTWF));           /* wait until writable    */
+RTC->WUTR = 10 - 1;                            /* 10 ticks of ck_spre    */
+RTC->CR = (RTC->CR & ~7u) | 4u;                /* WUCKSEL=100: ck_spre   */
+RTC->CR |= RTC_CR_WUTE | RTC_CR_WUTIE;
+EXTI->IMR |= (1u<<22); EXTI->RTSR |= (1u<<22); /* EXTI22 = RTC wakeup    */
+RTC->WPR = 0xFF;`)}
+
+  <h2>Tamper: the security payoff</h2>
+  <p>Back in mission 03 you saw that B1 sits on <b>PC13 — the RTC tamper pin</b>. Enable tamper detection in <code>RTC_TAFCR</code> (the F4 spelling; newer families call it TAMPCR) and an edge on PC13 does something no software could do fast enough: it <b>hardware-wipes all 20 backup registers in the same event</b> ${ref('RM0090 §26.6.20')}.</p>
+  <div class="callout gold">Store a device key or session secret in the backup registers, wire the tamper pin to a case switch, and opening the enclosure erases the secret before any code runs. This is the hardware half of anti-tamper — the software half (RDP level 2, mission 16) stops the debugger; tamper stops the screwdriver. Your field lives exactly here.</div>
+  ${regmapWidget(['RTC_BKP','RTC'])}
+  ${codeblock(`PWR->CR |= PWR_CR_DBP;                 /* domain unlocked         */
+RTC->BKP0R = 0xB007ED00;                 /* survives reset & standby     */
+
+RTC->TAFCR = RTC_TAFCR_TAMP1E         /* arm tamper on PC13           */
+           | RTC_TAFCR_TAMPIE;         /* ...and interrupt on it       */
+/* now a PC13 edge sets TAMP1F AND zeroes BKP0R..BKP19R, in hardware   */`)}
+
+  <div class="hw"><div class="hwtitle">On real hardware</div>
+  <p><b>1.</b> Set the calendar to the current time, print <code>hh:mm:ss</code> once a second over the mission-06 console. Then <b>unplug the board and plug it back in</b> — it should resume from where it was, because the LSE kept counting (as long as VBAT or the main supply held). This is the "aha" that no simulator gives you.</p>
+  <p><b>2.</b> Write a magic number to <code>RTC->BKP0R</code>, reset the board (B2), and read it back at boot: it is still there, while every other RAM byte is fresh. Use it to tell a warm reset from a cold power-on — pair it with the <code>RCC->CSR</code> flags from mission 13.</p>
+  <p><b>3.</b> Arm tamper on PC13, write a secret to BKP0R, then press B1 (which is PC13). Read BKP0R again — it is zero. You just watched hardware destroy a secret faster than any ISR could.</p></div>
+  ${quizHTML('m17', this.quiz)}
+  <div class="card"><h3 style="margin-top:0">You've reached the end of the machine</h3>
+  <p>Seventeen missions: boot, clocks, every peripheral bus, the core's protection and timing hardware, the power and reset domains, the debug and boot paths, and now the always-on island that keeps time and guards secrets. There is no register on this chip you can't now open the manual to and read. That was the whole point — not to memorize the F439, but to be fluent in <i>any</i> datasheet. Go build something.</p></div>`;
+  bindQuiz('m17', this.quiz, c);
+},
+quiz:[
+ {q:'Why is the RTC clocked from a 32.768 kHz crystal specifically, and not the 8 MHz HSE?',
+  o:['32 kHz is the fastest the RTC supports','32768 = 2^15, so dividing to exactly 1 Hz needs no rounding, and it runs at microamps in the always-on backup domain','HSE cannot reach the RTC','It is arbitrary'],a:1,
+  e:'UM1974 §6.8.2 fits X2 (LSE) by default and leaves X3 (HSE) empty. A power-of-two crystal divides cleanly to 1 Hz, and the low frequency plus the independent backup domain is what lets the clock survive Standby and VBAT on microamps.'},
+ {q:'You write RTC->TR but the time never changes. Most likely?',
+  o:['Wrong BCD encoding','You did not unlock (0xCA then 0x53 to RTC_WPR) and enter init mode (INIT + wait INITF) first','The LSE is off','APB1 too slow'],a:1,
+  e:'RM0090 §26.3: calendar registers are write-protected (RTC_WPR) and can only be updated in initialization mode (set INIT, poll INITF). And PWR_CR.DBP must be set first to open the backup domain at all. Miss any step and the write is silently ignored.'},
+ {q:'A tamper edge arrives on PC13 with tamper enabled. What happens to the 20 backup registers?',
+  o:['Nothing until software reads TAMP1F','They are hardware-erased in the same event, before any code runs','They are copied to flash','Only BKP0R is cleared'],a:1,
+  e:'RM0090 §26.6.20: the backup registers are reset when a tamper detection event occurs. That automatic, software-independent wipe is the entire security value — a secret in backup SRAM is gone the instant the case switch trips.'},
+ {q:'Why does RTC_WPR protection survive a system reset, unlike most peripheral config?',
+  o:['A silicon bug','It is in the backup domain, which is not touched by system reset — so a crashing-and-restarting program cannot corrupt a running clock','It is cached','Write protection is always permanent'],a:1,
+  e:'The backup domain has its own reset separate from the system reset (RM0090 §26.6.10 notes the mechanism is not affected by system reset). The clock and its lock persist through the CPU rebooting — exactly what you want from a timekeeper.'},
+]};
 
 /* ================================================================
    Wiring lab — connect real pins on the Zio plan
@@ -2795,6 +4405,11 @@ const WL_TASKS = [
     return (a.some(is33)&&b.some(isG)) || (a.some(isG)&&b.some(is33));
   },
   fx:null},
+ {key:'wl_t6', title:'6 · Watch the DAC — function generator output',
+  desc:'Mission 15 chains TIM6 → DAC → circular DMA into a sine wave on <b>DAC_OUT1 = PA4</b>, with the CPU asleep. Put the <b>scope tip</b> on PA4 and the <b>gnd clip</b> on any GND to see it.',
+  hint:'PA4 = DAC_OUT1 is Zio D24 = CN7 pin 17. Any GND works; CN7 pin 8 is right there.',
+  check(w){ return w.has2('SCOPE-TIP','CN7-17') && w.hasGnd('SCOPE-GND'); },
+  fx:'scope'},
 ];
 function renderWiring(c){
   c.innerHTML = `
@@ -3176,6 +4791,7 @@ quiz:[
 
 /* insert SPI/I2C after UART and renumber the visible mission numbers */
 MISSIONS.splice(6,0,MISSION_SPI);
+MISSIONS.push(MISSION_11,MISSION_12,MISSION_13,MISSION_14,MISSION_15,MISSION_16,MISSION_17);
 MISSIONS.forEach((m,i)=>m.num=String(i+1).padStart(2,'0'));
 
 /* ================================================================
@@ -3252,7 +4868,7 @@ function renderHome(c){
   c.innerHTML = `
   <div class="eyebrow">STM32F439ZIT6 · Cortex-M4F · bare metal first, HAL second</div>
   <h1>Own the machine, register by register</h1>
-  <p class="lede">Ten missions on your NUCLEO-F439ZI, written for someone who already knows C, memory, and compilers — and now wants the silicon. Every mission pairs dense theory with simulators, a register explorer transcribed field-by-field from RM0090 and PM0214, quizzes, and real-board work over GCC + Make + OpenOCD — plus a wiring lab on the actual pin plan.</p>
+  <p class="lede">Seventeen missions on your NUCLEO-F439ZI, written for someone who already knows C, memory, and compilers — and now wants the silicon. Every mission pairs dense theory with simulators, a register explorer transcribed field-by-field from RM0090 and PM0214, quizzes, and real-board work over GCC + Make + OpenOCD — plus a wiring lab on the actual pin plan.</p>
   <div class="card">
     <div class="kv">
       <dt>Verified against</dt><dd>UM1974 Rev 8 · RM0090 · DS9484 · PM0214 — every fact chip cites its section</dd>
@@ -3271,6 +4887,13 @@ function renderHome(c){
     m5:'hardware time: ticks, PWM, the ×2 rule',
     m6:'a real console and BRR arithmetic you can do on paper',
     mspi:'both workhorse buses, and a one-jumper SPI test rig',
+    m11:'atomicity done right — bit-banding, LDREX/STREX, the MPU',
+    m12:'a cycle counter to falsify every timing claim here',
+    m13:'why it rebooted — watchdogs, CRC, identity, errata',
+    m14:'sleep to microamps, and pass an EMC test in a register',
+    m15:'the DAC/motor/graphics/CAN/RNG silicon you never switched on',
+    m16:'the ROM bootloader, RDP, and how an RTOS switches tasks',
+    m17:'the always-on RTC, backup domain, and hardware tamper-wipe',
     m7:'ISRs with correct flag-clearing and the volatile contract',
     m8:'CPU-free I/O and the stream/channel routing discipline',
     m9:'one firmware that uses everything at once'}[m.id]}</td>
