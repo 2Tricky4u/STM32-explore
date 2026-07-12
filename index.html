@@ -72,6 +72,8 @@ li{max-width:70ch;margin:4px 0}
   text-transform:uppercase;color:var(--accent);margin-bottom:10px}
 .ref{display:inline-block;font-size:10.5px;padding:1px 7px;border:1px solid var(--line);border-radius:4px;
   background:var(--chip);color:var(--muted);white-space:nowrap;vertical-align:1px;letter-spacing:.02em}
+.ref.cite{cursor:help;border-bottom:1px dotted var(--accent)}
+.ref.cite:hover,.ref.cite:focus{color:var(--accent);border-color:var(--accent);outline:none}
 a{color:var(--info)}
 hr{border:none;border-top:1px solid var(--line);margin:28px 0}
 /* code */
@@ -393,6 +395,42 @@ table.rmgrid{border-collapse:collapse;width:100%;table-layout:fixed;margin:10px 
 .bw-wavewrap{border:1px solid var(--line);border-radius:8px;background:#0b0e12;margin-top:10px}
 canvas.bw-wave{display:block;width:100%;height:150px}
 
+/* ---- bench phase 2: provenance gutter, breakpoints, watch chips ---- */
+.bw-codewrap{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--code-bg,#101418)}
+.bw-codewrap .bw-code{border:none;border-radius:0;flex:1;min-width:0}
+.bw-gutter{flex:0 0 44px;overflow:hidden;padding:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.5;text-align:right;user-select:none;background:rgba(0,0,0,.22);border-right:1px solid var(--line)}
+.bw-gutline{padding:0 7px 0 2px;color:#5a646e;cursor:pointer;position:relative}
+.bw-gutline:hover{color:var(--ink)}
+.bw-gutline.bp{color:#ff5040;font-weight:700}
+.bw-gutline.bp::before{content:'●';position:absolute;left:2px;font-size:8px;line-height:inherit}
+.bw-gutline.hit{color:#fff;background:rgba(224,60,40,.55)!important}
+.bw-coderow{display:flex;gap:10px;align-items:center;margin-top:6px}
+.bw-linesum{font-size:11px;color:var(--muted);font-family:ui-monospace,Menlo,monospace;flex:1;min-height:15px}
+.bw-lchip,.bw-wchip{font-size:10px;font-family:ui-monospace,Menlo,monospace;padding:0 5px;border:1px solid var(--line);border-radius:6px;background:none;color:var(--muted);cursor:pointer;line-height:16px}
+.bw-lchip:hover{color:var(--accent);border-color:var(--accent)}
+.bw-wchip.on{color:#ff5040;border-color:#ff5040}
+.bw-wchip:hover{color:#ff5040}
+.bw-regrow.lit{background:rgba(224,160,48,.18)}
+
+/* ---- bench phase 4: goals + rosetta ---- */
+.bw-goal{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.bw-goalhead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.bw-gtag{font-size:11px;color:var(--good);font-family:ui-monospace,Menlo,monospace}
+.bw-gres{font-size:12px;margin-top:6px;font-family:ui-monospace,Menlo,monospace;min-height:14px}
+.bw-rgrid{display:grid;grid-template-columns:1fr;gap:10px}
+.bw-rcol{min-width:0}
+.bw-rhead{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.bw-rpre{margin:0;max-height:300px;overflow:auto;font-size:11.5px;line-height:1.45;scrollbar-width:thin}
+.bw-rpre code{display:block;min-width:max-content}
+.rl{display:block;padding:0 4px;border-radius:3px}
+.rl.rl-hi{background:rgba(80,160,255,.16);outline:1px solid rgba(80,160,255,.35)}
+
+/* ---- phase 5: priority-nibble split, drill options ---- */
+.nbit{display:inline-block;width:16px;text-align:center;border:1px solid var(--line);border-radius:3px;margin:0 1px;font-family:ui-monospace,Menlo,monospace}
+.nbit.pre{color:var(--accent);border-color:var(--accent)}
+.nbit.sub{color:var(--muted);border-style:dashed}
+.quiz-opts .opt{margin:6px 0}
+
 @media (prefers-reduced-motion: reduce){
   *{transition:none!important;animation:none!important}
 }
@@ -430,6 +468,77 @@ const DOCS = {
   RM0090: 'RM0090 — STM32F405/415, F407/417, F427/437, F429/439 reference manual',
   DS9484: 'DS9484 Rev 14 — STM32F437xx / F439xx datasheet',
   PM0214: 'PM0214 — STM32 Cortex-M4 programming manual',
+  AN2606: 'AN2606 — STM32 microcontroller system memory boot mode',
+  AN3155: 'AN3155 — USART protocol used in the STM32 bootloader',
+  ES0206: 'ES0206 Rev 23 — STM32F42x/43x device errata',
+  DDI0439: 'DDI0439B — ARM Cortex-M4 technical reference manual',
+};
+/* Citation cards: hover any § chip for what the section covers and where it lives.
+   Headings + page numbers transcribed from the documents' own tables of contents. */
+const CITES = {
+  'RM0090 §2.3.1':{d:'RM0090',p:68,s:'Embedded SRAM: 112+16 KB on the AHB matrix plus 64 KB CCM on the D-bus only — zero wait states for the CPU, invisible to DMA.'},
+  'RM0090 §2.4':{d:'RM0090',p:69,s:'Boot configuration: BOOT0/BOOT1 pins pick flash, system memory (ST bootloader ROM) or SRAM to alias at 0x0000 0000 at reset.'},
+  'RM0090 §3.5.1':{d:'RM0090',p:80,s:'CPU clock vs flash read time: the wait-state table. At 2.7-3.6 V each 30 MHz of HCLK costs one wait state — 180 MHz needs LATENCY=5. Set it BEFORE speeding up.'},
+  'RM0090 §3.5.2':{d:'RM0090',p:82,s:'ART Accelerator: 64 cache lines of 128 bits + prefetch hide the wait states — a hit feeds the core at 0 WS, a miss fills four instructions in one flash access.'},
+  'RM0090 §3.6.1':{d:'RM0090',p:84,s:'Unlocking the flash control register: KEYR = 0x45670123 then 0xCDEF89AB, in that order, or FLASH_CR stays read-only until reset.'},
+  'RM0090 §3.6.5':{d:'RM0090',p:87,s:'Read-while-write: the dual-bank flash can execute from one bank while erasing the other — the mechanism behind live firmware update.'},
+  'RM0090 §4':{d:'RM0090',p:113,s:'CRC calculation unit: fixed polynomial 0x4C11DB7, word-at-a-time, resets to 0xFFFFFFFF — the cheap way to checksum firmware images.'},
+  'RM0090 §5.1.2':{d:'RM0090',p:118,s:'Battery backup domain: RTC, LSE and the 20 backup registers live behind VBAT; PWR_CR.DBP must be set before any of it accepts writes.'},
+  'RM0090 §5.3':{d:'RM0090',p:126,s:'Low-power modes: Sleep stops the CPU clock, Stop freezes 1.2 V domain clocks with SRAM retained, Standby powers it off — wake sources shrink at every step.'},
+  'RM0090 §5.4':{d:'RM0090',p:141,s:'Power control registers: VOS voltage scaling, over-drive enable/switch (ODEN/ODSW) and their ready flags — the paperwork for 180 MHz.'},
+  'RM0090 §6.2':{d:'RM0090',p:151,s:'Clocks: the full tree — HSI 16 MHz, HSE, main PLL, AHB/APB prescalers, and the timer ×2 rule when an APB prescaler is not /1.'},
+  'RM0090 §6.2.7':{d:'RM0090',p:157,s:'Clock security system: if HSE dies, hardware falls back to HSI and fires the CSS interrupt — the reason shipping products enable it.'},
+  'RM0090 §6.3.2':{d:'RM0090',p:163,s:'RCC_PLLCFGR: M, N, P, Q and the source bit. VCO input 1-2 MHz, VCO output 100-432 MHz — the maths the clock widget enforces.'},
+  'RM0090 §6.3.3':{d:'RM0090',p:165,s:'RCC_CFGR: SW selects the system clock, SWS reports what it actually is (poll it!), HPRE/PPRE set the bus prescalers.'},
+  'RM0090 §6.3.10':{d:'RM0090',p:180,s:'RCC_AHB1ENR: one clock-enable bit per GPIO port, DMA and CRC. An unclocked peripheral ignores writes and reads as zero — rule zero of bring-up.'},
+  'RM0090 §6.3.13':{d:'RM0090',p:183,s:'RCC_APB1ENR: clock enables for TIM2-7/12-14, the watchdog window, SPI2/3, USART2-5, I2C, CAN, PWR and DAC.'},
+  'RM0090 §6.3.21':{d:'RM0090',p:200,s:'RCC_CSR: the reset-cause flags (PIN, POR, software, IWDG, WWDG, low-power) latch until RMVF clears them — boot-banner forensics.'},
+  'RM0090 §8.4.1':{d:'RM0090',p:283,s:'GPIOx_MODER: two bits per pin — input, output, alternate function, analog. Ports A/B reset to JTAG-friendly values, everything else to input.'},
+  'RM0090 §8.4.7':{d:'RM0090',p:286,s:'GPIOx_BSRR: atomic set (low half) and reset (high half) in one write, no read-modify-write race. If both bits are set for a pin, SET wins.'},
+  'RM0090 §9.3':{d:'RM0090',p:296,s:'SYSCFG registers (F42x/43x): EXTICR1-4 route each EXTI line to a port — and SYSCFG needs its own APB2 clock or the routing writes vanish.'},
+  'RM0090 §10.3.3':{d:'RM0090',p:309,s:'DMA channel selection: each stream picks one of 8 channels; the request tables fix which peripheral can use which stream/channel pair.'},
+  'RM0090 §10.3.9':{d:'RM0090',p:315,s:'DMA double buffer mode: hardware swaps M0AR/M1AR at each transfer-complete — the zero-jitter way to stream audio or ADC data.'},
+  'RM0090 §12.3':{d:'RM0090',p:386,s:'EXTI registers: IMR unmasks, RTSR/FTSR pick edges, PR latches events and clears by WRITING 1 — forget that and the IRQ re-enters forever.'},
+  'RM0090 §13.10':{d:'RM0090',p:415,s:'Temperature sensor: ADC1 IN18 (shared with VBAT), needs ≥10 µs sampling; use the factory TS_CAL1/TS_CAL2 two-point calibration, not the typical curve.'},
+  'RM0090 §18.3.1':{d:'RM0090',p:591,s:'Timer time-base unit: CNT counts at f_CK_PSC/(PSC+1), reloads at ARR — update event frequency = timer clock /(PSC+1)/(ARR+1).'},
+  'RM0090 §18.4.7':{d:'RM0090',p:636,s:'TIMx_CCMR1: capture/compare mode bits — OCxM=110 is PWM mode 1 (active while CNT<CCRx), preload bit OCxPE makes CCR updates glitch-free.'},
+  'RM0090 §21.3':{d:'RM0090',p:711,s:'IWDG: free-runs on LSI, KR=0x5555 unlocks, 0xCCCC starts, 0xAAAA reloads — and once started it can NEVER be stopped. Timeout = RLR ticks of LSI/4·2^PR.'},
+  'RM0090 §22.3':{d:'RM0090',p:716,s:'WWDG: the windowed watchdog — kicking too EARLY resets too. Catches runaway loops that kick blindly, which the IWDG forgives.'},
+  'RM0090 §26.6.10':{d:'RM0090',p:829,s:'RTC_WPR: write 0xCA then 0x53, in that order, or every RTC register write bounces — on top of needing PWR_CR.DBP first.'},
+  'RM0090 §26.6.17':{d:'RM0090',p:834,s:'RTC_TAFCR: tamper pins. TAMP1E arms PC13; a tamper event wipes all 20 backup registers in hardware before any code can react.'},
+  'RM0090 §26.6.20':{d:'RM0090',p:838,s:'RTC backup registers: 20 words that survive reset and VDD loss (on VBAT) — wiped only by tamper detection or backup-domain reset.'},
+  'RM0090 §30.3.4':{d:'RM0090',p:982,s:'Fractional baud rate: USARTDIV = f_PCLK/(16·baud), mantissa in BRR[15:4], sixteenths in BRR[3:0]. 16 MHz → 115200 wants 8.6875 = (8<<4)|11.'},
+  'RM0090 §30.6.1':{d:'RM0090',p:1011,s:'USART_SR: TXE = DR empty (write the next byte), TC = all done, RXNE = byte waiting, ORE = you were too slow — cleared by SR-then-DR reads.'},
+  'RM0090 §38.6.1':{d:'RM0090',p:1689,s:'MCU device ID code (DBGMCU_IDCODE @ 0xE0042000): DEV_ID 0x419 for F42x/43x, REV_ID tells the silicon revision — check it against the errata sheet.'},
+  'RM0090 §39.1':{d:'RM0090',p:1715,s:'Unique device ID: 96 factory-programmed bits (wafer, lot, X-Y die position) at 0x1FFF7A10 — serial numbers and crypto seeds for free.'},
+  'RM0090 §39.2':{d:'RM0090',p:1716,s:'Flash size register: the real KB count at 0x1FFF7A22 — read it instead of trusting the part number printed on the package.'},
+  'PM0214 §2.1.2':{d:'PM0214',p:16,s:'Stacks: full-descending, SP pre-decrements on push. MSP for handlers (and usually main), PSP for threads — the split an RTOS lives on.'},
+  'PM0214 §2.1.3':{d:'PM0214',p:17,s:'Core registers: R0-R12, SP (MSP/PSP), LR, PC, xPSR + the special ones (PRIMASK, BASEPRI, CONTROL) reachable only via MSR/MRS.'},
+  'PM0214 §2.2.5':{d:'PM0214',p:31,s:'Bit-banding: each bit of the first 1 MB of SRAM/peripheral space has an alias word — writing the alias is an atomic single-bit write.'},
+  'PM0214 §2.3.4':{d:'PM0214',p:39,s:'Vector table: initial MSP at word 0, reset handler at word 1, then exceptions and IRQs; relocatable via SCB_VTOR (512-byte aligned).'},
+  'PM0214 §2.3.6':{d:'PM0214',p:40,s:'Interrupt priority grouping: AIRCR.PRIGROUP splits each priority byte into preempt vs sub bits — only the GROUP part decides who interrupts whom.'},
+  'PM0214 §2.3.7':{d:'PM0214',p:41,s:'Exception entry/return: hardware stacks R0-R3, R12, LR, PC, xPSR (8 words), loads EXC_RETURN into LR — ~12 cycles in, tail-chaining skips the pop/push pair.'},
+  'PM0214 §3.4.8':{d:'PM0214',p:78,s:'LDREX/STREX: exclusive load and conditional store — STREX fails (returns 1) if anything disturbed the reservation; loop until clean for lock-free atomics.'},
+  'PM0214 §4.2.9':{d:'PM0214',p:189,s:'MPU_RASR: region size as 2^(SIZE+1), AP access bits, XN execute-never — the register that turns address 0 dereferences into instant MemManage faults.'},
+  'PM0214 §4.3.7':{d:'PM0214',p:200,s:'NVIC_IPRx: one priority byte per IRQ, but STM32F4 implements only the top nibble — 16 levels, lower value wins. Raw 0x05 silently becomes priority 0.'},
+  'PM0214 §4.4.10':{d:'PM0214',p:221,s:'CFSR: the fault detective — UFSR (undefined instruction, unaligned), BFSR (bus errors, BFAR valid), MMFSR (MPU hits). First read after any HardFault.'},
+  'PM0214 §4.5':{d:'PM0214',p:230,s:'SysTick: 24-bit down-counter — LOAD, VAL (write clears), CTRL with ENABLE/TICKINT/CLKSOURCE and the read-to-clear COUNTFLAG.'},
+  'PM0214 §4.6.1':{d:'PM0214',p:237,s:'CPACR: coprocessor access control — CP10/CP11 full-access bits must be set before the first FPU instruction or it escalates to a UsageFault.'},
+  'UM1974 §6.3':{d:'UM1974',p:16,s:'Embedded ST-LINK/V2-1: the second MCU on the board — SWD debugger, virtual COM port and mass-storage drag-and-drop flashing over one USB cable.'},
+  'UM1974 §6.5':{d:'UM1974',p:24,s:'LEDs: LD1 green on PB0, LD2 blue on PB7, LD3 red on PB14 — active high, already wired with resistors.'},
+  'UM1974 §6.6':{d:'UM1974',p:24,s:'Push-buttons: B1 user button on PC13 (reads 1 pressed), B2 black button straight into NRST — B2 is a hardware reset, not a GPIO.'},
+  'UM1974 §6.8.1':{d:'UM1974',p:25,s:'OSC clock supply: by default the 8 MHz on the Nucleo comes from the ST-LINK MCU\'s MCO — a driven clock, so HSEBYP (bypass), not a crystal.'},
+  'UM1974 §6.9':{d:'UM1974',p:26,s:'USART communication: USART3 on PD8/PD9 rides the ST-LINK virtual COM port — the /dev/ttyACM0 you see is this path.'},
+  'UM1974 Table 12':{d:'UM1974',p:29,s:'Solder bridges: the tiny ON/OFF jumpers that reroute board signals — check here before concluding a pin is dead.'},
+  'DS9484 §6.3.1':{d:'DS9484',p:95,s:'General operating conditions: VDD 1.7-3.6 V, 180 MHz ceiling (168 without over-drive), temperature grades — the envelope everything else assumes.'},
+  'DS9484 §6.3.5':{d:'DS9484',p:99,s:'Reset and power control characteristics: POR/PDR/BOR thresholds and the supervisor behavior during power ramps.'},
+  'DS9484 §6.3.6':{d:'DS9484',p:100,s:'Over-drive switching characteristics: how long ODEN and ODSW take to report ready — the waits the 180 MHz liturgy polls for.'},
+  'DS9484 §6.3.22':{d:'DS9484',p:165,s:'Temperature sensor characteristics: TS_CAL1 (30 °C) and TS_CAL2 (110 °C) factory points at 0x1FFF7A2C/2E, ~2.5 mV/°C — two-point beats typical.'},
+  'DS9484 Table 12':{d:'DS9484',p:75,s:'Alternate function mapping: the pin-by-pin AF0-AF15 matrix — where you learn PB0 reaches TIM3_CH3 on AF2.'},
+  'AN2606 Table 76':{d:'AN2606',s:'F42x/43x bootloader (pattern 5): listens on USART1 PA9/10, USART3 PB10/11 and PC10/11, CAN2 and USB DFU — 8-even-1 framing on USARTs.'},
+  'AN3155 §2':{d:'AN3155',s:'Bootloader USART protocol: 0x7F autobauds, then two-byte commands with XOR checksums — GET, READ, WRITE, ERASE, GO.'},
+  'ES0206 Rev 23 Table 2':{d:'ES0206',s:'Errata applicability: maps REV_ID codes (0x2003 = revs 4/5/B) to which silicon bugs apply — always read next to §38.6.1.'},
+  'DDI0439B §10.1':{d:'DDI0439',s:'Cortex-M4 TRM instruction timings: cycle counts per instruction class — where the ISR-entry and FPU-stacking budgets come from.'},
 };
 
 const MEMMAP = [
@@ -660,9 +769,10 @@ const RANKS = [
   [1130,'kernel up — PendSV scheduling'],
 ];
 /* XP_MAX = every quiz question (first try) + every widget award + every
-   challenge + all wiring-lab tasks + first-run of each bench preset.
+   challenge + all wiring-lab tasks + first-run of each bench preset
+   + every bench goal (15 each).
    Recomputed by the data-check harness — keep in sync when adding awards. */
-const XP_MAX = 1225;
+const XP_MAX = 1315;
 function paintXP(){
   document.getElementById('xpval').textContent = S.xp;
   const max = XP_MAX;
@@ -681,7 +791,19 @@ function award(key, pts){
   S.chDone[key]=1; S.xp+=pts; save(); return true;
 }
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-function ref(txt){return `<span class="ref">${txt}</span>`;}
+function citeKey(txt){
+  if (CITES[txt]) return txt;
+  if (txt.startsWith('§')){                                 /* bare §x.y.z: RM0090 unless PM0214 owns it */
+    if (CITES['RM0090 '+txt]) return 'RM0090 '+txt;
+    if (CITES['PM0214 '+txt]) return 'PM0214 '+txt;
+  }
+  return null;
+}
+function ref(txt){
+  const k=citeKey(txt);
+  return k ? `<span class="ref cite" data-cite="${esc(k)}" tabindex="0">${txt}</span>`
+           : `<span class="ref">${txt}</span>`;
+}
 function hex(v,w=8){return '0x'+(v>>>0).toString(16).toUpperCase().padStart(w,'0');}
 function el(html){const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstChild;}
 
@@ -819,6 +941,7 @@ function bindQuiz(mid, questions, root){
           opt.classList.add('wrong');
           qel.dataset.tried=1;
           qel.querySelector('.expl').classList.add('show');
+          drillAdd('q:'+key);           /* a miss becomes a spaced-repetition card */
           return;                       /* retry allowed, but XP drops */
         }
         qel.dataset.locked=1;
@@ -839,6 +962,133 @@ function checkMissionComplete(mid, nq){
   let all=true;
   for(let i=0;i<nq;i++) if(!S.chDone[`${mid}_q${i}`]) all=false;
   if (all && !S.missionDone[mid]){ S.missionDone[mid]=1; save(); }
+}
+
+/* ---- daily drill: SM-2-lite spaced repetition over missed quiz questions ('q:' keys)
+   and hovered glossary terms ('g:' keys). Deliberately NO XP — XP_MAX stays finite;
+   the streak is the scoreboard. ---- */
+function today(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function dayPlus(n){ const d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function drillState(){ S.drill=S.drill||{items:{},streak:0,best:0,last:''}; S.drill.items=S.drill.items||{}; return S.drill; }
+function drillAdd(key){
+  const D=drillState();
+  if (!D.items[key]){ D.items[key]={e:250,due:today(),reps:0,ivl:0,lapses:0}; save(); }
+}
+function drillGrade(key, good){
+  const D=drillState(), it=D.items[key]; if(!it) return;
+  if (good){
+    it.reps++;
+    it.ivl = it.reps===1?1 : it.reps===2?3 : Math.max(4,Math.round(it.ivl*it.e/100));
+    it.e=Math.min(300,it.e+15);
+  } else {
+    it.reps=0; it.lapses++; it.ivl=1;
+    it.e=Math.max(130,it.e-20);
+  }
+  it.due=dayPlus(it.ivl);
+  save();
+}
+function drillDue(){
+  const D=drillState(), t=today();
+  return Object.keys(D.items).filter(k=>D.items[k].due<=t);
+}
+function drillSessionDone(){                                /* streak bookkeeping, once per day */
+  const D=drillState();
+  if (D.last!==today()){
+    D.streak=(D.last===dayPlus(-1))?D.streak+1:1;
+    D.best=Math.max(D.best,D.streak);
+    D.last=today(); save();
+  }
+  return D;
+}
+let QINDEX=null;
+function quizIndex(){
+  if (!QINDEX){
+    QINDEX={};
+    for (const m of MISSIONS) (m.quiz||[]).forEach((q,i)=>{ QINDEX[m.id+'_q'+i]={mid:m.id,q}; });
+  }
+  return QINDEX;
+}
+/* deterministic per-day shuffle: same session order across re-renders */
+function drillPick(arr,n,seed){
+  const a=arr.slice(), out=[]; let x=seed>>>0||7;
+  while (a.length&&out.length<n){ x=(x*1664525+1013904223)>>>0; out.push(a.splice(x%a.length,1)[0]); }
+  return out;
+}
+function drillQuestion(key){
+  if (key.startsWith('q:')){
+    const e=quizIndex()[key.slice(2)]; if(!e) return null;
+    const m=MISSIONS.find(x=>x.id===e.mid);
+    return {q:e.q.q, opts:e.q.o.map((s,i)=>({s,ok:i===e.q.a})), expl:e.q.e||'', tag:m?('mission '+m.num):'quiz'};
+  }
+  const gk=key.slice(2), g=GLOSSARY[gk]; if(!g||!g.short) return null;
+  const seed=[...(key+today())].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+  const same=Object.keys(GLOSSARY).filter(k=>k!==gk&&GLOSSARY[k].short&&GLOSSARY[k].cat===g.cat);
+  const other=Object.keys(GLOSSARY).filter(k=>k!==gk&&GLOSSARY[k].short&&GLOSSARY[k].cat!==g.cat);
+  const ds=drillPick(same,3,seed).concat(drillPick(other,3,seed^0xABCD)).slice(0,3);
+  return {q:'Which one is <b>'+esc(g.t)+'</b>?', opts:[{s:g.short,ok:true}].concat(ds.map(k=>({s:GLOSSARY[k].short,ok:false}))), expl:'', tag:'glossary'};
+}
+function renderDrill(c){
+  const D=drillState();
+  const due=drillDue();
+  const fresh=Object.keys(S.gseen||{}).map(k=>'g:'+k).filter(k=>!D.items[k]&&GLOSSARY[k.slice(2)]);
+  const seed=[...today()].reduce((a,ch)=>(a*33+ch.charCodeAt(0))>>>0,5);
+  const session=drillPick(due,5,seed).concat(drillPick(fresh,Math.max(0,5-due.length),seed^99)).slice(0,5);
+  c.innerHTML=`
+    <div class="eyebrow">Daily drill · spaced repetition — misses and hovered terms come back until they stick</div>
+    <h1>Daily drill</h1>
+    <p class="lede">Quiz questions you got wrong and glossary terms you hovered become cards. Answer right and a card retreats further into the future; miss and it returns tomorrow. Five a day — the spacing does the remembering.</p>
+    <div class="hm-stats" style="margin:14px 0">
+      <div class="hm-stat"><b>${D.streak}${D.streak>=3?' 🔥':''}</b><span>day streak</span></div>
+      <div class="hm-stat"><b>${D.best}</b><span>best streak</span></div>
+      <div class="hm-stat"><b>${due.length}</b><span>due today</span></div>
+      <div class="hm-stat"><b>${Object.keys(D.items).length}</b><span>cards in rotation</span></div>
+    </div>
+    <div id="drillbox"></div>`;
+  const box=c.querySelector('#drillbox');
+  if (!session.length){
+    box.innerHTML=`<div class="callout"><b>Nothing due.</b> The drill feeds itself two ways: quiz answers you get <i>wrong</i> come back on a schedule, and glossary terms you hover (with <i>Explain terms</i> on) become flash cards. ${D.last===today()?'Today&#39;s session is done — the streak is safe.':'Nothing to review yet — go learn something the hard way.'}</div>`;
+    return;
+  }
+  let i=0, misses=0;
+  const showCard=()=>{
+    if (i>=session.length){
+      drillSessionDone();
+      box.innerHTML=`<div class="callout gold"><b>Session done${misses?` — ${misses} coming back tomorrow`:' — perfect'}.</b> Streak: <b>${D.streak}</b> day${D.streak===1?'':'s'}${D.streak>=3?' 🔥':''}. Come back tomorrow — the spacing is the whole trick.</div>`;
+      return;
+    }
+    const key=session[i];
+    if (!D.items[key]) drillAdd(key);                       /* new glossary card enters the scheduler */
+    const qd=drillQuestion(key);
+    if (!qd){ i++; showCard(); return; }
+    const opts=drillPick(qd.opts,qd.opts.length,seed^(i+1));
+    box.innerHTML=`
+      <div class="widget"><div class="widget-title">card ${i+1} of ${session.length} · ${qd.tag}</div>
+        <p style="margin:10px 0">${qd.q}</p>
+        <div class="quiz-opts">${opts.map(o=>`<div class="opt" role="button" tabindex="0" data-ok="${o.ok?1:''}">${o.s}</div>`).join('')}</div>
+        <div class="drill-fb" aria-live="polite" style="margin-top:8px;min-height:20px"></div>
+      </div>`;
+    let answered=false;
+    const answer=(b)=>{
+      if (answered) return; answered=true;
+      const ok=!!b.dataset.ok;
+      if (!ok) misses++;
+      drillGrade(key, ok);
+      b.classList.add(ok?'correct':'wrong');
+      if (!ok){ const co=box.querySelector('[data-ok="1"]'); if(co) co.classList.add('correct'); }
+      box.querySelector('.drill-fb').innerHTML=
+        (ok?'<span style="color:var(--good)">✓ scheduled further out</span>':'<span style="color:var(--bad)">✗ back tomorrow</span>')+
+        ` <button class="btn primary" id="drillnext" style="margin-left:10px">next</button>`+
+        (qd.expl?`<div class="bw-note" style="margin-top:6px">${qd.expl}</div>`:'');
+      const nb=box.querySelector('#drillnext');
+      nb.focus();
+      nb.addEventListener('click',()=>{ i++; showCard(); });
+    };
+    box.querySelectorAll('.opt').forEach(b=>{
+      b.addEventListener('click',()=>answer(b));
+      b.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); answer(b); } });
+    });
+  };
+  showCard();
 }
 /* widget challenge input: hex/number answer with check */
 function challenge(key, prompt, placeholder, checkFn, successMsg, pts=15){
@@ -865,6 +1115,59 @@ function parseNum(v){
   if (v.startsWith('0x')) return parseInt(v,16);
   if (/^[0-9a-f]+$/.test(v) && /[a-f]/.test(v)) return parseInt(v,16);
   return parseInt(v,10);
+}
+/* ---- tiny LZW (variable-width 9..16-bit codes) + base64url: shareable code permalinks
+   (#bench@c=<blob>), no deps. Encoder widens just before emit when the dictionary no longer
+   fits the current width; the decoder mirrors that one entry behind (dict.length+1). ---- */
+function lzwEnc(str){
+  if (!str) return '';
+  const bytes=unescape(encodeURIComponent(str));            /* UTF-8 as a byte string */
+  const dict=new Map();
+  for (let i=0;i<256;i++) dict.set(String.fromCharCode(i),i);
+  let w='', bin='', acc=0, bits=0, width=9;
+  const emit=(c)=>{
+    while (dict.size>(1<<width)&&width<16) width++;
+    acc=(acc<<width)|c; bits+=width;
+    while (bits>=8){ bits-=8; bin+=String.fromCharCode((acc>>>bits)&255); }
+  };
+  for (const ch of bytes){
+    const wc=w+ch;
+    if (dict.has(wc)) w=wc;
+    else { emit(dict.get(w)); if (dict.size<65536) dict.set(wc,dict.size); w=ch; }
+  }
+  if (w) emit(dict.get(w));
+  if (bits) bin+=String.fromCharCode((acc<<(8-bits))&255);
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function lzwDec(b64){
+  if (!b64) return '';
+  const bin=atob(b64.replace(/-/g,'+').replace(/_/g,'/'));
+  let pos=0, acc=0, bits=0, width=9;
+  const dict=[];
+  for (let i=0;i<256;i++) dict[i]=String.fromCharCode(i);
+  const read=()=>{
+    while (dict.length+1>(1<<width)&&width<16) width++;     /* decoder runs one entry behind */
+    while (bits<width){
+      if (pos>=bin.length) return -1;
+      acc=((acc<<8)|bin.charCodeAt(pos++)); bits+=8;
+    }
+    bits-=width;
+    return (acc>>>bits)&((1<<width)-1);
+  };
+  const c0=read();
+  if (c0<0) return '';
+  if (c0>=256) throw new Error('bad blob');
+  let w=dict[c0], res=w;
+  for (;;){
+    const k=read();
+    if (k<0) break;
+    const e=k<dict.length?dict[k]:(k===dict.length?w+w[0]:null);
+    if (e==null) throw new Error('bad blob');
+    res+=e;
+    if (dict.length<65536) dict.push(w+e[0]);
+    w=e;
+  }
+  return decodeURIComponent(escape(res));
 }
 
 /* ================================================================
@@ -1140,6 +1443,43 @@ function clockWidget(){
             q48:Math.abs(q48-48)<0.001, p1:p1<=45, p2:p2<=90}});
       out.innerHTML=rows.map(([k,v,ok,note])=>
         `<tr><td>${k}</td><td class="mono"><b>${v}</b></td><td class="${ok?'tag-ok':'tag-bad'}">${ok?'OK':'VIOLATION'}</td><td style="color:var(--muted)">${note}</td></tr>`).join('');
+      /* explorable: SYSCLK vs N, with the ceilings drawn in */
+      const nr=g('nrange'); if (nr && +nr.value!==N) nr.value=N;
+      const chart=box.querySelector('.clkchart');
+      if (chart){
+        const NS='http://www.w3.org/2000/svg';
+        chart.innerHTML='';
+        const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);chart.appendChild(e);return e;};
+        const W=560,x0=36,y0=112,plotW=W-x0-10,plotH=96,yMax=260;
+        const xOf=n=>x0+(n-50)/(432-50)*plotW;
+        const yOf=f=>y0-Math.min(yMax,Math.max(0,f))/yMax*plotH;
+        /* VCO lock range shading: N outside [100/vin, 432/vin] can't lock */
+        const nLo=Math.min(432,Math.max(50,Math.ceil(100/vin))), nHi=Math.max(50,Math.min(432,Math.floor(432/vin)));
+        if (nLo>50) mk('rect',{x:x0,y:y0-plotH,width:Math.max(0,xOf(nLo)-x0),height:plotH,fill:'rgba(224,64,48,.10)'});
+        if (nHi<432) mk('rect',{x:xOf(nHi),y:y0-plotH,width:Math.max(0,x0+plotW-xOf(nHi)),height:plotH,fill:'rgba(224,64,48,.10)'});
+        for (const f of [50,100,150,200,250]){
+          mk('line',{x1:x0,y1:yOf(f),x2:x0+plotW,y2:yOf(f),stroke:'var(--line)','stroke-width':.5});
+          mk('text',{x:x0-4,y:yOf(f)+3,fill:'var(--muted)','font-size':9,'text-anchor':'end','font-family':'monospace'}).textContent=f;
+        }
+        for (const n of [50,150,250,350,432])
+          mk('text',{x:xOf(n),y:y0+11,fill:'var(--muted)','font-size':9,'text-anchor':'middle','font-family':'monospace'}).textContent='N='+n;
+        mk('line',{x1:x0,y1:yOf(maxsys),x2:x0+plotW,y2:yOf(maxsys),stroke:'var(--bad)','stroke-width':1.5,'stroke-dasharray':'6 3'});
+        mk('text',{x:x0+plotW,y:yOf(maxsys)-4,fill:'var(--bad)','font-size':9,'text-anchor':'end','font-family':'monospace'}).textContent=maxsys+' MHz ceiling'+(od?' (over-drive)':'');
+        let dOk='', dBad='', prevLegal=null;
+        for (let n=50;n<=432;n+=2){
+          const s=vin*n/P;
+          const legal=s<=maxsys && vin*n>=100 && vin*n<=432;
+          const pt=xOf(n).toFixed(1)+' '+yOf(s).toFixed(1);
+          if (legal) dOk+=(prevLegal===true?' L ':' M ')+pt;
+          else dBad+=(prevLegal===false?' L ':' M ')+pt;
+          prevLegal=legal;
+        }
+        if (dOk) mk('path',{d:dOk.trim(),fill:'none',stroke:'var(--accent)','stroke-width':2});
+        if (dBad) mk('path',{d:dBad.trim(),fill:'none',stroke:'var(--bad)','stroke-width':1.2,'stroke-dasharray':'2 3',opacity:.8});
+        const legal=sys<=maxsys && vco>=100 && vco<=432;
+        mk('circle',{cx:xOf(N),cy:yOf(sys),r:4.5,fill:legal?'var(--good)':'var(--bad)',stroke:'var(--surface2)','stroke-width':1.5});
+        mk('text',{x:Math.min(x0+plotW-60,xOf(N)+8),y:Math.max(12,yOf(sys)-8),fill:legal?'var(--good)':'var(--bad)','font-size':10,'font-family':'monospace'}).textContent=sys.toFixed(0)+' MHz'+(legal?'':' ✗');
+      }
       // challenges
       if (vin>=1&&vin<=2&&vco>=100&&vco<=432){
         if (sys===180&&od&&p1<=45&&p2<=90&&hclk===180){
@@ -1152,7 +1492,8 @@ function clockWidget(){
         }
       }
     };
-    box.querySelectorAll('select,input').forEach(e=>e.addEventListener('input',calc));
+    g('nrange').addEventListener('input',()=>{ g('n').value=g('nrange').value; calc(); });
+    box.querySelectorAll('select,input').forEach(e=>{ if(e.name!=='nrange') e.addEventListener('input',calc); });
     calc();
   });
   const sel=(n,opts,def)=>`<select name="${n}">${opts.map(o=>`<option ${o===def?'selected':''}>${o}</option>`).join('')}</select>`;
@@ -1168,6 +1509,10 @@ function clockWidget(){
       <label>APB2 PPRE2<br>${sel('ppre2',[1,2,4,8,16],2)}</label>
       <label style="align-self:end"><input type="checkbox" name="od"> over-drive<br>(VOS=11, ODEN, ODSWEN)</label>
     </div>
+    <label class="mono" style="display:block;margin-top:12px;font-size:12px">drag N — feel where the ceilings are
+      <input type="range" name="nrange" min="50" max="432" value="192" step="1" style="width:100%" aria-label="sweep PLLN multiplier"></label>
+    <svg class="clkchart" viewBox="0 0 560 130" style="width:100%;background:var(--surface2);border-radius:8px" role="img" aria-label="SYSCLK versus PLLN with limits"></svg>
+    <p style="font-size:11.5px;color:var(--muted);margin:4px 0 0">SYSCLK as N sweeps 50–432 with your current source, M and P. Dashed red = the ${'168/180'} MHz ceiling; shaded = VCO outside 100–432 MHz (the PLL will not lock); the dot is your N.</p>
     <div class="ctdbox" style="margin-top:12px"></div>
     <p style="font-size:11.5px;color:var(--muted);margin-top:4px">Live tree — dot speed tracks each node's frequency (log scale); red numbers violate a constraint.</p>
     <div class="scrollx"><table class="pins"><thead><tr><th>node</th><th>value</th><th>check</th><th>constraint ${ref('RM0090 §6.3.2')} ${ref('DS9484 §6.3.1')}</th></tr></thead>
@@ -1200,7 +1545,16 @@ function timerWidget(){
       const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e;};
       for(let c=0;c<=3;c++) mk('line',{x1:c*per,y1:10,x2:c*per,y2:100,stroke:'var(--line)','stroke-dasharray':'3 3'});
       mk('path',{d,fill:'none',stroke:'var(--accent)','stroke-width':2.5,'stroke-linejoin':'round'});
+      if (ccr>arr+1){                                        /* CCR beyond the period: compare never fires */
+        mk('rect',{x:0,y:10,width:W,height:14,fill:'rgba(224,64,48,.12)'});
+        mk('text',{x:W/2,y:21,fill:'var(--bad)','font-size':10,'text-anchor':'middle','font-family':'monospace'})
+          .textContent='CCR > ARR+1 — the compare NEVER matches: stuck at 100% (the red zone on the CCR slider)';
+      }
       mk('text',{x:6,y:112,fill:'var(--muted)','font-size':10,'font-family':'monospace'}).textContent='one period = (PSC+1)(ARR+1)/90MHz — PWM mode 1, OCxM=110, up-counting';
+      /* keep the sliders in step with the numbers */
+      [['psc','pscr'],['arr','arrr'],['ccr','ccrr']].forEach(([n,r])=>{ const el=g(r); if(el&&+el.value!==+g(n).value) el.value=g(n).value; });
+      const cr=g('ccrr');
+      if (cr){ const pct=Math.min(100,(arr+1)/2000*100); cr.style.background=`linear-gradient(90deg, var(--surface2) ${pct}%, rgba(224,64,48,.25) ${pct}%)`; }
       const dot=box.querySelector('.pwmdot');
       if (dot){ dot.style.opacity=(0.12+0.88*duty).toFixed(2);
         dot.style.boxShadow=`0 0 ${Math.round(14*duty)}px ${Math.round(4*duty)}px rgba(67,224,124,${(0.75*duty).toFixed(2)})`; }
@@ -1210,14 +1564,18 @@ function timerWidget(){
         box.querySelector('.chtim').innerHTML='<span class="feedback ok">1 kHz @ 25% ✓</span>';
       }
     };
-    box.querySelectorAll('input').forEach(e=>e.addEventListener('input',paint));
+    [['pscr','psc'],['arrr','arr'],['ccrr','ccr']].forEach(([r,n])=>{
+      const el=box.querySelector('[name='+r+']');
+      if (el) el.addEventListener('input',()=>{ box.querySelector('[name='+n+']').value=el.value; paint(); });
+    });
+    box.querySelectorAll('input[type=number]').forEach(e=>e.addEventListener('input',paint));
     paint();
   });
   return `<div class="widget" id="${id}"><div class="widget-title">TIM3_CH3 PWM lab — timer clock 90 MHz (APB1 45 MHz &times; 2) ${ref('RM0090 §6.2')}</div>
     <div style="display:flex;gap:18px;flex-wrap:wrap" class="mono">
-      <label>PSC (prescaler)<br><input type="number" name="psc" value="89" min="0" max="65535"></label>
-      <label>ARR (auto-reload)<br><input type="number" name="arr" value="999" min="1" max="65535"></label>
-      <label>CCR3 (compare)<br><input type="number" name="ccr" value="500" min="0" max="65535"></label>
+      <label>PSC (prescaler)<br><input type="number" name="psc" value="89" min="0" max="65535"><br><input type="range" name="pscr" min="0" max="1999" value="89" aria-label="drag prescaler"></label>
+      <label>ARR (auto-reload)<br><input type="number" name="arr" value="999" min="1" max="65535"><br><input type="range" name="arrr" min="1" max="1999" value="999" aria-label="drag auto-reload"></label>
+      <label>CCR3 (compare)<br><input type="number" name="ccr" value="500" min="0" max="65535"><br><input type="range" name="ccrr" min="0" max="1999" value="500" aria-label="drag compare — the red zone never matches"></label>
     </div>
     <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
       <div class="readout tfreq" style="flex:1;min-width:260px"></div>
@@ -1380,6 +1738,13 @@ function nvicWidget(){
     const g=n=>box.querySelector('[name='+n+']');
     const paint=()=>{
       const pA=+g('pa').value, pB=+g('pb').value;
+      const gb=+g('gb').value;                              /* PRIGROUP: how many of the 4 bits preempt */
+      box.querySelector('.gbv').textContent=gb;
+      const epA=pA>>(4-gb), epB=pB>>(4-gb);                 /* effective GROUP priority — PM0214 §2.3.6 */
+      /* nibble split visual: which bits still decide preemption */
+      const bits=v=>[8,4,2,1].map((m,bi)=>`<span class="nbit ${bi<gb?'pre':'sub'}">${v&m?1:0}</span>`).join('');
+      box.querySelector('.nsplit').innerHTML=
+        `EXTI15_10 nibble ${bits(pA)} &nbsp; TIM3 nibble ${bits(pB)} &nbsp; <span style="color:var(--muted)">— <span class="nbit pre">preempt</span> vs <span class="nbit sub">sub</span>: group value ${epA} vs ${epB}${gb===0?' (NOTHING preempts at PRIGROUP=7)':''}</span>`;
       // EXTI15_10 fires at t=2, TIM3 fires at t=4 while A may still run (A len 5, B len 4)
       const svg=box.querySelector('svg'); svg.innerHTML='';
       const NS='http://www.w3.org/2000/svg';
@@ -1388,15 +1753,16 @@ function nvicWidget(){
       const X=t=>30+t*42;
       // compute schedule
       let segs=[], tl;
-      if (pB<pA){ // B preempts A
+      if (epB<epA){ // B preempts A
         segs=[['main',0,2],['A',2,4],['B',4,8],['A',8,11],['main',11,13]];
-        tl='TIM3 (prio '+pB+') PREEMPTS EXTI15_10 (prio '+pA+'): lower number wins. EXTI resumes after TIM3 returns.';
-      } else if (pB>pA){
+        tl='TIM3 (group '+epB+') PREEMPTS EXTI15_10 (group '+epA+'): lower number wins. EXTI resumes after TIM3 returns.';
+      } else if (epB>epA){
         segs=[['main',0,2],['A',2,7],['B',7,11],['main',11,13]];
-        tl='TIM3 (prio '+pB+') is pended and runs only after EXTI15_10 (prio '+pA+') returns — tail-chained, no pop/push in between (PM0214 exception entry).';
+        tl='TIM3 (group '+epB+') is pended and runs only after EXTI15_10 (group '+epA+') returns — tail-chained, no pop/push in between (PM0214 exception entry).';
       } else {
         segs=[['main',0,2],['A',2,7],['B',7,11],['main',11,13]];
-        tl='Equal preempt-priority: no preemption; hardware arbitrates pending IRQs by exception number (EXTI15_10=40 vs TIM3=29 — TIM3 would go first if BOTH were pending).';
+        tl='Equal GROUP priority'+(pA!==pB?' (the raw values '+pA+' vs '+pB+' differ only in SUB bits — sub-priority orders pending IRQs, it never preempts)':'')+
+           ': no preemption; hardware arbitrates pending IRQs by sub-priority then exception number (EXTI15_10=40 vs TIM3=29).';
       }
       ['main','A','B'].forEach(r=>{
         mk('line',{x1:30,y1:rows[r]+18,x2:576,y2:rows[r]+18,stroke:'var(--line)'});
@@ -1422,18 +1788,20 @@ function nvicWidget(){
         requestAnimationFrame(sweep);
       }
     };
-    box.querySelectorAll('select').forEach(e=>e.addEventListener('input',paint));
+    box.querySelectorAll('select,input[type=range]').forEach(e=>e.addEventListener('input',paint));
     paint();
   });
   const sel=n=>`<select name="${n}">${[0,1,2,3].map(v=>`<option ${v===(n==='pa'?1:2)?'selected':''}>${v}</option>`).join('')}</select>`;
-  return `<div class="widget" id="${id}"><div class="widget-title">Preemption sandbox — two ISRs, 4-bit priority, no sub-priority grouping ${ref('PM0214 §4.2.7')}</div>
-    <div style="display:flex;gap:20px" class="mono">
-      <label>EXTI15_10 preempt prio<br>${sel('pa')}</label>
-      <label>TIM3 preempt prio<br>${sel('pb')}</label>
+  return `<div class="widget" id="${id}"><div class="widget-title">Preemption sandbox — two ISRs, 4-bit priority, drag the grouping split ${ref('PM0214 §4.3.7')} ${ref('PM0214 §2.3.6')}</div>
+    <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:end" class="mono">
+      <label>EXTI15_10 priority<br>${sel('pa')}</label>
+      <label>TIM3 priority<br>${sel('pb')}</label>
+      <label>AIRCR grouping — preempt bits: <span class="gbv">4</span><br><input type="range" name="gb" min="0" max="4" value="4" style="width:160px" aria-label="how many of the 4 priority bits count for preemption"></label>
     </div>
+    <div class="nsplit mono" style="font-size:11.5px;margin-top:8px"></div>
     <svg viewBox="0 0 600 132" style="width:100%;background:var(--surface2);border-radius:8px;margin-top:10px"></svg>
     <div class="readout nout"></div>
-    <p style="font-size:12.5px;color:var(--muted)">B1 press fires EXTI15_10 at t=2; a TIM3 update event lands at t=4 while that ISR is still running. Play with priorities — remember on Cortex-M <b>lower number = higher priority</b>, and STM32F4 implements 4 priority bits (16 levels) in the top nibble of NVIC_IPRx.</p>
+    <p style="font-size:12.5px;color:var(--muted)">B1 press fires EXTI15_10 at t=2; a TIM3 update event lands at t=4 while that ISR is still running. Play with priorities — <b>lower number = higher priority</b> — then drag the grouping slider left and watch preemption die: only the <b>group</b> bits preempt; sub-priority just orders the queue.</p>
   </div>`;
 }
 
@@ -2143,7 +2511,7 @@ quiz:[
   <p>On any exception the core pushes xPSR, PC, LR, R12, R3-R0 onto the current stack, loads a magic <b>EXC_RETURN</b> into LR, and jumps via the vector table ${ref('PM0214 §2.3.6')}. Returning restores everything. Two ISRs back-to-back skip the pop/push pair — <i>tail-chaining</i>. With the hard-float ABI, FPU registers stack lazily only if the ISR touches them.</p>
 
   <h2>Priorities: lower number wins</h2>
-  <p>STM32F4 implements <b>4 priority bits</b> — 16 levels, stored in the <b>upper nibble</b> of each NVIC_IPRx byte ${ref('PM0214 §4.2.7')}. AIRCR priority grouping can split the nibble into preempt vs sub-priority; keep it simple: all 4 bits preempt.</p>
+  <p>STM32F4 implements <b>4 priority bits</b> — 16 levels, stored in the <b>upper nibble</b> of each NVIC_IPRx byte ${ref('PM0214 §4.3.7')}. AIRCR priority grouping can split the nibble into preempt vs sub-priority; keep it simple: all 4 bits preempt.</p>
   <h3>Preempt vs sub-priority — the AIRCR split</h3>
   <p>Those 4 bits do not all have to mean "preemption". <code>SCB->AIRCR.PRIGROUP</code> ${ref('PM0214 §4.4.5')} draws a line inside the nibble: bits above it are <b>preempt priority</b> (can an IRQ interrupt another?), bits below are <b>sub-priority</b> (which pending IRQ of equal preempt goes first — a tie-break, never a preemption). Two IRQs with the same preempt priority but different sub-priority <i>never</i> interrupt each other; they just tail-chain in sub-priority order.</p>
   ${codeblock(`/* 2 preempt bits + 2 sub bits: 4 preempt levels, 4 sub each */
@@ -2218,7 +2586,7 @@ quiz:[
   e:'Equal preempt-priority never preempts. B goes pending; on A\'s return the core tail-chains directly into B without unstack/restack (PM0214 §2.3.7) — that is the fast back-to-back path.'},
  {q:'NVIC_SetPriority(IRQn, 5) on this chip writes which raw byte to NVIC_IPRx?',
   o:['0x05','0x50','0xA0','0x005'],a:1,
-  e:'F4 implements 4 priority bits in the TOP nibble: 5<<4 = 0x50 (PM0214 §4.2.7). Writing 0x05 by hand silently rounds to priority 0 — the highest — a spectacular way to invert your priority scheme. CMSIS does the shift for you.'},
+  e:'F4 implements 4 priority bits in the TOP nibble: 5<<4 = 0x50 (PM0214 §4.3.7). Writing 0x05 by hand silently rounds to priority 0 — the highest — a spectacular way to invert your priority scheme. CMSIS does the shift for you.'},
 ]},
 
 /* ---------------- M8 ---------------- */
@@ -2531,7 +2899,7 @@ EXTI:{name:'EXTI + SYSCFG mux', base:0x40013C00, ref:'RM0090 §12.3 / §9.2', re
 NVIC:{name:'NVIC (Arm core, 0xE000 E100)', base:0xE000E100, ref:'PM0214 §4.2', regs:[
  {n:'ISER1',off:0x04,reset:'0x0000 0000',ref:'PM0214 §4.2.2',d:'Set-enable for IRQ 32-63, bit = IRQn-32. EXTI15_10 = IRQ 40 → ISER[1] bit 8. Write-1 to enable; writes of 0 do nothing (no RMW race).',f:[
   [8,8,'IRQ40','rw','EXTI15_10 enable']]},
- {n:'IPR (byte)',off:0x300,reset:'0x00',ref:'PM0214 §4.2.7',d:'One priority byte per IRQ; STM32F4 implements only bits [7:4] — 16 levels, LOWER value = HIGHER priority. Raw 0x50 = priority 5. Writing 0x05 by hand rounds to 0 = maximum priority: inverted scheme, subtle chaos.',f:[
+ {n:'IPR (byte)',off:0x300,reset:'0x00',ref:'PM0214 §4.3.7',d:'One priority byte per IRQ; STM32F4 implements only bits [7:4] — 16 levels, LOWER value = HIGHER priority. Raw 0x50 = priority 5. Writing 0x05 by hand rounds to 0 = maximum priority: inverted scheme, subtle chaos.',f:[
   [7,4,'PRI','rw','implemented nibble'],[3,0,'—','r','reads as zero']]}]},
 SCB:{name:'SCB fault registers (0xE000 ED00)', base:0xE000ED00, ref:'PM0214 §4.4', regs:[
  {n:'VTOR',off:0x08,reset:'0x0000 0000',ref:'PM0214 §4.4.4',d:'Vector table offset — point it at your table (512-byte aligned) after copying the table to RAM, or when booting an app behind a bootloader.',f:[]},
@@ -3214,12 +3582,12 @@ function trSc5(miss){
   pk:[{path:['cpu2mx','mx2art'],label:'fetch',dur:1.4}]},
  miss?
  {t:`ART <b>MISS</b>: the requested line isn't cached. The flash array is read at 5 wait states (180 MHz, 3.3 V) but returns a full <b>128-bit line — four instructions' worth — in one access</b>, and the line is cached (64 I-lines). The CPU stalls ~6 cycles; the next three fetches from this line will be free.`,
-  ref:'RM0090 §3.4.1 / Table 11', time:'6 CPU cycles ≈ 33 ns', us:0.033, hl:['art','flash','w:art2flash'],
+  ref:'RM0090 §3.5.1 Table 11', time:'6 CPU cycles ≈ 33 ns', us:0.033, hl:['art','flash','w:art2flash'],
   pk:[{path:'art2flash',label:'line fill',dur:1.6},{path:'art2flash',label:'128b',dur:1.6}],
   cells:{art0:1,art1:1,art2:1,art3:1}}
  :
  {t:`ART <b>HIT</b>: the 128-bit line is already in one of the 64 cache lines. The instruction returns at <b>0 wait states</b> — the flash array is never touched. This is how 2 MB of 5-WS flash feeds a 180 MHz core at nearly SRAM speed for loops.`,
-  ref:'RM0090 §3.4.1', time:'0 WS', us:0.006, hl:['art'],
+  ref:'RM0090 §3.5.2', time:'0 WS', us:0.006, hl:['art'],
   cells:{art0:1,art1:1,art2:1,art3:1}},
  {t:`DECODE and EXECUTE overlap with the next fetches — the M4's 3-stage pipeline keeps one instruction finishing per cycle in straight-line code. The load's address (r1) is computed and issued on the <b>D-bus/S-bus</b>.`,
   ref:'PM0214 §2.1', time:'pipelined', us:0.006, hl:['cpu'], cells:{pipeD:1,pipeE:1}},
@@ -5651,6 +6019,13 @@ function renderHome(c){
       <div class="hm-stat" style="min-width:180px"><b style="font-size:13px">${rank}</b><span>SYSCLK rank</span></div>
     </div>
   </div>
+  <div class="card hm-drill" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+    <div class="hm-stat" style="border:none;padding:0"><b>${(S.drill&&S.drill.streak)||0}${(S.drill&&S.drill.streak>=3)?' 🔥':''}</b><span>day streak</span></div>
+    <div style="flex:1;min-width:220px;font-size:12.5px;color:var(--muted)">
+      <b style="color:var(--ink)">Daily drill</b> — ${drillDue().length} card${drillDue().length===1?'':'s'} due. Wrong quiz answers and hovered glossary terms come back on a spaced-repetition schedule until they stick.
+    </div>
+    <button class="btn primary" onclick="go('drill')">${(S.drill&&S.drill.last)===today()?'review again':'start today’s drill'}</button>
+  </div>
   <h2>The route — three lines, one machine</h2>
   <div class="widget" id="${id}">
     <div class="scrollx">${svg}</div>
@@ -6643,10 +7018,10 @@ function glossSegment(text){
 }
 
 /* ---- annotator: recursive childNodes walk, replaces text nodes ---- */
-const GSKIP='pre,svg,a,button,label,input,select,textarea,summary,[role=button],[onclick],.term,.ref,.bit,.memseg,.afc,.rmbit,.tr-term,.eyebrow,h1,.mnum,.navlink,.bw-live,.bw-term';
+const GSKIP='pre,svg,a,button,label,input,select,textarea,summary,[role=button],[onclick],.term,.ref,.bit,.memseg,.afc,.rmbit,.tr-term,.eyebrow,h1,.mnum,.navlink,.bw-live,.bw-term,.bw-gutter,.bw-linesum';
 function glossAnnotate(root, skipKey){
   if(!root || !root.childNodes) return;
-  if (root.nodeType===1 && root.matches && root.matches(GSKIP)) return;  /* MO dirty-targets can BE skip containers (e.g. .tr-term, the bench) */
+  if (root.nodeType===1 && root.closest && root.closest(GSKIP)) return;  /* MO dirty-targets can BE (or live INSIDE) skip containers — .tr-term, the bench's live panels */
   const texts=[];
   (function walk(n){
     const kids=Array.from(n.childNodes);
@@ -6708,16 +7083,25 @@ function glossTipEl(){
   }
   return GLOSS_TIP;
 }
-function glossTipShow(el){
-  const e=GLOSSARY[el.dataset && el.dataset.g]; if(!e) return;
+function tipShowAt(el, html){
   const tip=glossTipEl();
-  tip.innerHTML=`<b>${esc(e.t)}</b> — ${e.short} <span class="tiphint">· click for depth</span>`;
+  tip.innerHTML=html;
   tip.style.display='block';
   const r=el.getBoundingClientRect(), tw=tip.offsetWidth, th=tip.offsetHeight;
   let top=r.top-th-8; if (top<4) top=r.bottom+8;                    /* top-edge flip */
   const left=Math.max(4, Math.min(r.left, (window.innerWidth||800)-tw-8));
   tip.style.top=top+'px'; tip.style.left=left+'px';
   el.setAttribute('aria-describedby','glosstip');
+}
+function glossTipShow(el){
+  const e=GLOSSARY[el.dataset && el.dataset.g]; if(!e) return;
+  if (!S.gseen) S.gseen={};
+  if (!S.gseen[el.dataset.g]){ S.gseen[el.dataset.g]=1; save(); }  /* hovered terms feed the drill */
+  tipShowAt(el, `<b>${esc(e.t)}</b> — ${e.short} <span class="tiphint">· click for depth</span>`);
+}
+function citeTipShow(el){
+  const c=CITES[el.dataset && el.dataset.cite]; if(!c) return;
+  tipShowAt(el, `<b>${esc(el.dataset.cite)}</b> — ${esc(c.s)}<br><span class="tiphint">${esc(DOCS[c.d]||c.d)}${c.p?' · p.'+c.p:''}</span>`);
 }
 function glossTipHide(){ if (GLOSS_TIP) GLOSS_TIP.style.display='none'; }
 
@@ -6764,18 +7148,18 @@ function glossClose(){
 
 /* ---- document-level delegation (mouseenter/focus don't bubble; these do) ---- */
 document.addEventListener?.('pointerover',e=>{
-  const t=e.target && e.target.closest && e.target.closest('.term');
-  if (t && e.pointerType!=='touch') glossTipShow(t);
+  const t=e.target && e.target.closest && e.target.closest('.term,[data-cite]');
+  if (t && e.pointerType!=='touch') (t.dataset.cite?citeTipShow:glossTipShow)(t);
 });
 document.addEventListener?.('pointerout',e=>{
-  if (e.target && e.target.closest && e.target.closest('.term')) glossTipHide();
+  if (e.target && e.target.closest && e.target.closest('.term,[data-cite]')) glossTipHide();
 });
 document.addEventListener?.('focusin',e=>{
-  const t=e.target && e.target.closest && e.target.closest('.term');
-  if (t) glossTipShow(t);
+  const t=e.target && e.target.closest && e.target.closest('.term,[data-cite]');
+  if (t) (t.dataset.cite?citeTipShow:glossTipShow)(t);
 });
 document.addEventListener?.('focusout',e=>{
-  if (e.target && e.target.closest && e.target.closest('.term')) glossTipHide();
+  if (e.target && e.target.closest && e.target.closest('.term,[data-cite]')) glossTipHide();
 });
 document.addEventListener?.('click',e=>{
   const t=e.target && e.target.closest && e.target.closest('.term');
@@ -6985,12 +7369,38 @@ function benchMachine(){
     pins:{}, watchPins:['PB0','PB7','PB14'],
     vec:{}, irqActive:[],
     listeners:{},
+    curLine:0, bpLines:new Set(), bpRegs:new Map(), bpHit:null, uartLog:[],
   };
   M.on=(ev,fn)=>{(M.listeners[ev]=M.listeners[ev]||[]).push(fn);return fn;};
   M.off=(ev,fn)=>{const a=M.listeners[ev]||[];const i=a.indexOf(fn);if(i>=0)a.splice(i,1);};
   M.emit=(ev,a)=>{for(const fn of M.listeners[ev]||[]) fn(a);};
   M.advise=(msg)=>{ if(M.advisories.length<40 && M.advisories[M.advisories.length-1]!==msg) {M.advisories.push(msg); M.emit('status');} };
   M.rand=()=>{ M.rngSeed=(M.rngSeed*1664525+1013904223)>>>0; return M.rngSeed/4294967296; };
+
+  /* --- line↔register provenance trace (typed-array ring: no GC churn at MAX speed) --- */
+  M.trace={n:0,i:0,line:new Int32Array(2048),addr:new Uint32Array(2048),val:new Uint32Array(2048),rw:new Uint8Array(2048),t:new Float64Array(2048)};
+  M.heat=new Map();                                         /* line -> {r,w} op counts */
+  M.lastWriter=new Map();                                   /* addr -> last user source line that wrote it */
+  M.lineRegs=new Map();                                     /* line -> Set(addr) touched */
+  M.opCount=0;                                              /* monotonic op counter (cheap repaint signature) */
+  M.traceOp=(addr,rw,val)=>{                                /* rw: 0=read 1=write; curLine -1 = hardware */
+    M.opCount++;
+    const T=M.trace,i=T.i;
+    T.line[i]=M.curLine; T.addr[i]=addr; T.val[i]=val; T.rw[i]=rw; T.t[i]=M.t;
+    T.i=(i+1)&2047; if (T.n<2048) T.n++;
+    let h=M.heat.get(M.curLine); if(!h) M.heat.set(M.curLine,h={r:0,w:0});
+    rw ? h.w++ : h.r++;
+    if (M.curLine>0){
+      if (rw) M.lastWriter.set(addr,M.curLine);
+      let ls=M.lineRegs.get(M.curLine); if(!ls) M.lineRegs.set(M.curLine,ls=new Set());
+      ls.add(addr);
+    }
+    const bp=M.bpRegs.get(addr);
+    if (bp&&(bp==='rw'||bp===(rw?'w':'r'))&&!M.paused){
+      M.paused=true; M.bpHit={addr,rw:rw?'w':'r',line:M.curLine}; M.emit('status');
+    }
+  };
+  M.traceClear=()=>{ M.trace.n=0; M.trace.i=0; M.heat.clear(); M.lastWriter.clear(); M.lineRegs.clear(); M.bpHit=null; M.curLine=0; M.uartLog.length=0; M.opCount++; };
 
   /* --- event queue (virtual ns) --- */
   const EV=[];
@@ -6999,7 +7409,12 @@ function benchMachine(){
   M.nextEventT=()=>EV.length?EV[0].t:Infinity;
   M.advance=(ns)=>{
     const target=M.t+ns;
-    while (EV.length && EV[0].t<=target){ const e=EV.shift(); M.t=e.t; e.fn(); }
+    while (EV.length && EV[0].t<=target){
+      const e=EV.shift(); M.t=e.t;
+      const cl=M.curLine; M.curLine=-1;                     /* peripheral-driven ops attribute to "hw" */
+      e.fn();
+      M.curLine=cl;
+    }
     M.t=target;
   };
 
@@ -7044,9 +7459,10 @@ function benchMachine(){
       if (g && !gateOn(g)){ M.advise('read of unclocked '+g.per+' returned 0 — enable it in RCC_'+g.reg+' bit '+g.bit+' (RM0090 §6.3.10)'); return 0; }
       const s=B.map.get(addr>>>2);
       if (!s){ M.busFault(addr,'read'); return 0; }
-      if (M.listeners.bus) M.emit('bus',{addr});
-      if (s.onRead) return s.onRead()>>>0;
-      return s.val>>>0;
+      const rv=(s.onRead?s.onRead():s.val)>>>0;
+      M.traceOp(addr,0,rv);
+      if (M.listeners.bus) M.emit('bus',{addr,rw:'r',val:rv,line:M.curLine});
+      return rv;
     },
     write32(addr,val){
       addr>>>=0; val>>>=0;
@@ -7055,7 +7471,8 @@ function benchMachine(){
       if (g && !gateOn(g)){ M.advise('write to unclocked '+g.per+' vanished — enable it in RCC_'+g.reg+' bit '+g.bit+' (RM0090 §6.3.10)'); return; }
       const s=B.map.get(addr>>>2);
       if (!s){ M.busFault(addr,'write'); return; }
-      if (M.listeners.bus) M.emit('bus',{addr});
+      M.traceOp(addr,1,val);
+      if (M.listeners.bus) M.emit('bus',{addr,rw:'w',val,line:M.curLine});
       const old=s.val;
       if (s.onWrite) s.onWrite(val,old); else s.val=val;
       M.emit('reg',s);
@@ -7077,7 +7494,8 @@ function benchMachine(){
     const p=M.pin(name);
     if (p.level===level && p.duty===(duty??null)) return;
     p.level=level; p.duty=duty??null;
-    p.edges.push({t:M.t,l:level});
+    const e={t:M.t,l:level}; if (p.duty!=null) e.d=p.duty;  /* duty rides on the edge for VCD export */
+    p.edges.push(e);
     if (p.edges.length>4096) p.edges.splice(0,2048);
     M.emit('pin',name);
   };
@@ -7097,6 +7515,7 @@ function benchMachine(){
     M.t=warm?M.t+20000:0;                                   /* 20 µs restart gap */
     if (!warm) M.ram.fill(0);
     M.fault=null; M.resetPending=null; M.irqActive=[]; M.rngSeed=0x1234ABCD;
+    M.traceClear();                                         /* provenance dies with the program; bpLines/bpRegs survive */
     if (M.pended) M.pended.clear();
     for (const k in M.pins){ M.pins[k].level=0; M.pins[k].duty=null; }
     M.clk=benchClockCalc(M);
@@ -7308,6 +7727,8 @@ function benchUSART3(M){
     if (!(U.SR.val>>>7&1)){ M.advise('USART3 DR written while TXE=0 — previous byte overwritten (poll SR.TXE — §30.6.1)'); }
     U.SR.val&=~((1<<7)|(1<<6));                                               /* TXE, TC clear */
     const b=v&0xFF, bd=baud()||1;
+    M.uartLog.push({t:M.t,b});                                                /* frame start, for the analyzer byte lane */
+    if (M.uartLog.length>512) M.uartLog.splice(0,256);
     M.at(M.t+10e9/bd,'u3tx',()=>{
       U.SR.val|=(1<<7)|(1<<6);
       const err=Math.abs(bd-115200)/115200;
@@ -7384,11 +7805,11 @@ function benchIWDG(M){
     v&=0xFFFF;
     if (v===0x5555) unlocked=true;
     else if (v===0xAAAA){ if(started) arm(); }                              /* the kick */
-    else if (v===0xCCCC){ started=true; M.per.RCC.regs.CSR.val|=1; arm(); M.advise('IWDG started — it can never be stopped again (RM0090 §21.3). Kick with 0xAAAA or reboot forever.'); }
+    else if (v===0xCCCC){ started=true; M.iwdgOn=true; M.iwdgOnAt=M.t; M.per.RCC.regs.CSR.val|=1; arm(); M.advise('IWDG started — it can never be stopped again (RM0090 §21.3). Kick with 0xAAAA or reboot forever.'); }
   };
   W.PR.onWrite=(v)=>{ if(unlocked) W.PR.val=v&7; else M.advise('IWDG_PR write ignored: unlock with KR=0x5555 first (§21.4.2)'); };
   W.RLR.onWrite=(v)=>{ if(unlocked) W.RLR.val=v&0xFFF; else M.advise('IWDG_RLR write ignored: unlock with KR=0x5555 first'); };
-  M.on('reset',()=>{ unlocked=false; started=false; M.cancel('iwdg'); });   /* reset stops the sim watchdog (hardware: option-byte dependent) */
+  M.on('reset',()=>{ unlocked=false; started=false; M.iwdgOn=false; M.cancel('iwdg'); });   /* reset stops the sim watchdog (hardware: option-byte dependent) */
 }
 function benchRTC(M){
   const R=M.per.RTC.regs, BK=M.per.RTC_BKP.regs;
@@ -7545,8 +7966,16 @@ function benchTransform(src){
   const T=benchTokens(src);
   const err=(line,msg)=>({err:'line '+line+': '+msg});
   if (/\bimport\b/.test(src)) return err(1,'import is not available on the bench');
-  for (const t of T) if (t.kind==='id'&&(t.s==='eval'||t.s==='Function'))
-    return err(t.line, t.s+' is not available on the bench');
+  for (let i=0;i<T.length;i++){
+    const t=T[i];
+    if (t.kind!=='id') continue;
+    if (t.s==='eval'||t.s==='Function') return err(t.line, t.s+' is not available on the bench');
+    if (t.s==='__y'||t.s==='__L'||t.s==='__collect') return err(t.line, t.s+' is reserved by the bench runtime');
+    if (t.s==='class'){
+      let p=i-1; while(p>=0&&(T[p].kind==='ws'||T[p].kind==='nl'||T[p].kind==='cm'))p--;
+      if (p<0||T[p].s!=='.') return err(t.line,'class is not supported on the bench — use plain functions');
+    }
+  }
   /* pass 1: user function declaration names */
   const fns=new Set();
   for (let i=0;i<T.length;i++){
@@ -7557,14 +7986,43 @@ function benchTransform(src){
   }
   const AWAITABLE=new Set([...fns,'delay_ms','delay_us','print','wfi']);
   /* pass 2: emit with injections */
-  let out='', arrowDepth=[], depth=0;
+  let out='', arrowDepth=[], depth=0, pd=0;
   const nextCode=(j)=>{ while(j<T.length&&(T[j].kind==='ws'||T[j].kind==='nl'||T[j].kind==='cm'))j++; return j; };
   const prevCode=(j)=>{ while(j>=0&&(T[j].kind==='ws'||T[j].kind==='nl'||T[j].kind==='cm'))j--; return j; };
+  /* __L(line) marker skip-set: never inject where a statement can't start */
+  const LSKIP=new Set(['else','while','catch','finally','case','default','}']);
+  /* switch bodies: `){` is a body brace but its head holds case labels, not statements */
+  const switchBraces=new Set(), doTail=new Set();
+  for (let i=0;i<T.length;i++){
+    if (T[i].kind==='id'&&T[i].s==='switch'){
+      let j=nextCode(i+1);
+      if (T[j]&&T[j].s==='('){
+        let d2=0;
+        for (;j<T.length;j++){ if(T[j].s==='(')d2++; if(T[j].s===')'){d2--; if(!d2)break;} }
+        j=nextCode(j+1);
+        if (T[j]&&T[j].s==='{') switchBraces.add(j);
+      }
+    }
+  }
   for (let i=0;i<T.length;i++){
     const t=T[i];
     if (t.kind==='p'){
+      if (t.s==='(') pd++;
+      if (t.s===')') pd--;
       if (t.s==='{') depth++;
       if (t.s==='}'){ depth--; if(arrowDepth.length&&arrowDepth[arrowDepth.length-1]===depth) arrowDepth.pop(); }
+      /* line markers for provenance: after each top-level `;`, and at block heads */
+      if (t.s===';'&&pd===0){
+        const n=nextCode(i+1);
+        if (T[n]&&!LSKIP.has(T[n].s)){ out+=';__L('+T[n].line+');'; continue; }
+      }
+      if (t.s==='{'&&!switchBraces.has(i)){
+        const p=prevCode(i-1), ps=p>=0?T[p].s:'';
+        if (ps===')'||ps==='else'||ps==='try'||ps==='finally'||ps==='do'){
+          const n=nextCode(i+1);
+          if (T[n]&&T[n].s!=='case'&&T[n].s!=='default'&&T[n].s!=='}'){ out+='{__L('+T[n].line+');'; continue; }
+        }
+      }
     }
     if (t.s==='=>'){ const j=nextCode(i+1); if (T[j]&&T[j].s==='{') arrowDepth.push(depth); else arrowDepth.push(-9); out+=t.s; continue; }
     if (t.kind==='id'&&t.s==='function'){
@@ -7573,6 +8031,7 @@ function benchTransform(src){
       out+='async function'; continue;
     }
     if (t.kind==='id'&&(t.s==='while'||t.s==='for'||t.s==='do')){
+      if (t.s==='while'&&doTail.has(i)){ out+=t.s; continue; }   /* do{...}while(cond) tail — no body follows */
       if (arrowDepth.length) return err(t.line,'loops inside arrow functions are not supported on the bench — use a named function');
       /* find the { that opens the body */
       let j=i+1;
@@ -7585,9 +8044,18 @@ function benchTransform(src){
       }
       j=nextCode(j);
       if (!T[j]||T[j].s!=='{') return err(t.line,'the bench requires { } around '+t.s+' bodies');
+      if (t.s==='do'){                                      /* mark the matching while(...) as a tail, not a new loop */
+        let bd=0;
+        for (let k=j;k<T.length;k++){
+          if (T[k].s==='{') bd++;
+          if (T[k].s==='}'){ bd--; if(!bd){ const w=nextCode(k+1); if(T[w]&&T[w].s==='while') doTail.add(w); break; } }
+        }
+      }
       /* emit up to and including the { with the guard injected */
       for (let k=i;k<=j;k++){ out+=T[k].s; if(T[k].s==='{')depth++; if(T[k].s==='}')depth--; }
       out+='await __y('+t.line+');';
+      const nb=nextCode(j+1);
+      if (T[nb]&&T[nb].s!=='}') out+='__L('+T[nb].line+');';
       i=j; continue;
     }
     if (t.kind==='id'&&AWAITABLE.has(t.s)){
@@ -7602,12 +8070,15 @@ function benchTransform(src){
   /* function-entry guards: cheap textual pass on the emitted source */
   out=out.replace(/async function\s+([A-Za-z_$][\w$]*)\s*\(([^)]*)\)\s*\{/g,
                   (m0,name,args)=>m0+'await __y(0);');
+  /* opening line marker so the very first statement attributes correctly */
+  const f0=nextCode(0);
+  out='__L('+(T[f0]?T[f0].line:1)+');'+out;
   return {body:out, fns:[...fns]};
 }
 
 /* ---- 6. Runner: sandbox, pacing, interrupts ---- */
 function benchAttachIrq(M){
-  M.vec={}; M.irqActive=[];
+  M.vec={}; M.irqActive=[]; M.irqN={};
   M.pendExc=(name)=>{
     const v=BENCH_VECTORS.find(x=>x[0]===name); if(!v) return;
     M.pended=M.pended||new Set(); M.pended.add(name);
@@ -7638,11 +8109,12 @@ function benchAttachIrq(M){
     }
     if (!best) return null;
     const act=M.irqActive[M.irqActive.length-1];
-    if (act && bestP[0]>=act.p[0]) return null;             /* equal preempt priority never preempts — PM0214 §4.2.7 */
+    if (act && bestP[0]>=act.p[0]) return null;             /* equal preempt priority never preempts — PM0214 §2.3.6 */
     return {name:best,p:bestP};
   };
   M.irqDispatch=async(due)=>{
     M.pended.delete(due.name);
+    M.irqN=M.irqN||{}; M.irqN[due.name]=(M.irqN[due.name]||0)+1;
     const v=BENCH_VECTORS.find(x=>x[0]===due.name);
     if (v[2]>=0){ const r=M.per.NVIC.regs['ISPR'+(v[2]>>5)]; if(r) r.val&=~(1<<(v[2]&31)); }
     M.irqActive.push(due);
@@ -7660,6 +8132,7 @@ function benchRun(M, src, ui){
   benchAttachIrq(M);
   const myRun=++M.runId;
   M.running=true; M.paused=false; M.stepping=0;
+  M.traceClear();                                           /* fresh provenance per run */
   M.wall0=(typeof performance!=='undefined'?performance.now():0); M.virt0=M.t;
   let yn=0, slice0=M.wall0;
   const chan=(typeof MessageChannel!=='undefined')?new MessageChannel():null;
@@ -7671,6 +8144,11 @@ function benchRun(M, src, ui){
   M.resume=()=>{ if(resume){const r=resume;resume=null;r();} };
   const park=()=>new Promise(res=>{resume=res; M.emit('status');});
   const QCYC=40;
+  /* sync line marker — cheap; parks happen at the next __y, same granularity as pause */
+  const __L=(n)=>{
+    M.curLine=n;
+    if (M.bpLines.size&&M.bpLines.has(n)&&!M.paused){ M.paused=true; M.bpHit={line:n}; M.emit('status'); }
+  };
   const __y=async(line)=>{
     if (M.runId!==myRun) throw BENCH_ABORT;
     M.advance(QCYC*1000/(M.clk.hclk||16));
@@ -7728,14 +8206,14 @@ function benchRun(M, src, ui){
   const head='__collect({'+BENCH_VECTORS.map(v=>`${v[0]}:typeof ${v[0]}==='function'?${v[0]}:null`).join(',')+'});\n';
   let fn;
   try {
-    fn=new Function('__y','__collect','bus','delay_ms','delay_us','print','wfi','attachISR','millis','micros','t_ns','ram_str','peek8','poke8',
+    fn=new Function('__y','__L','__collect','bus','delay_ms','delay_us','print','wfi','attachISR','millis','micros','t_ns','ram_str','peek8','poke8',
       ...proxyNames, ...aliasNames, ...SHADOW,
       `"use strict"; return (async()=>{\n${head}${tr.body}\n})();`);
   } catch(e){ ui.err('compile error: '+e.message); return null; }
   const collect=(h)=>{ for(const k in h) if(h[k]) M.vec[k]=h[k]; };
   const launch=()=>{
     if (M.runId!==myRun) return;
-    const p=fn(__y, collect, M.bus, builtins.delay_ms, builtins.delay_us, builtins.print, builtins.wfi, builtins.attachISR,
+    const p=fn(__y, __L, collect, M.bus, builtins.delay_ms, builtins.delay_us, builtins.print, builtins.wfi, builtins.attachISR,
       builtins.millis, builtins.micros, builtins.t_ns, builtins.ram_str, builtins.peek8, builtins.poke8,
       ...proxies, ...aliases, ...SHADOW.map(()=>undefined));
     Promise.resolve(p).then(()=>{
@@ -7776,9 +8254,9 @@ function benchRun(M, src, ui){
   launch();
   return {
     pause:()=>{ M.paused=true; M.emit('status'); },
-    run:()=>{ M.paused=false; M.wall0=nowMs(); M.virt0=M.t; M.resume(); M.emit('status'); },
-    step:()=>{ M.stepping=1; M.resume(); M.emit('status'); },
-    stepMs:()=>{ M.stepping=Math.ceil(1e6/(QCYC*1000/(M.clk.hclk||16))); M.resume(); M.emit('status'); },
+    run:()=>{ M.paused=false; M.bpHit=null; M.wall0=nowMs(); M.virt0=M.t; M.resume(); M.emit('status'); },
+    step:()=>{ M.bpHit=null; M.stepping=1; M.resume(); M.emit('status'); },
+    stepMs:()=>{ M.bpHit=null; M.stepping=Math.ceil(1e6/(QCYC*1000/(M.clk.hclk||16))); M.resume(); M.emit('status'); },
   };
 }
 
@@ -7985,10 +8463,382 @@ while (1) {
   print("BKP0R = 0x" + RTC_BKP.BKP0R.toString(16) + "  (RTC seconds: " + (RTC.TR & 0x7F).toString(16) + ")");
 }`},
 };
+/* ---- 7b. Fault scenarios: break it on purpose, with the forensics narrated ---- */
+const FAULT_SCENARIOS={
+ f_iwdg:{title:'Watchdog reboot loop', mission:'m13',
+  note:`The IWDG is armed and <b>nobody kicks it</b> — the classic stalled-main-loop field failure. Watch the reset counter climb in the status bar, and the boot banner read <b>IWDGRSTF</b> out of RCC_CSR each time (RM0090 §21.3, §6.3.21). Fix it by adding <code>IWDG.KR = 0xAAAA;</code> inside the loop. It cannot be stopped once started — that is the point of it.`,
+  code:
+`// The field failure: watchdog armed, then the main loop stalls.
+const csr = RCC.CSR;
+print("boot. reset flags: 0x" + (csr >>> 24).toString(16) + (csr & (1<<29) ? "  <- IWDGRSTF: the dog bit us" : "  (clean)"));
+
+IWDG.KR  = 0x5555;                 // unlock PR/RLR — RM0090 §21.4.2
+IWDG.PR  = 2;                      // LSI/16 -> 2 kHz tick
+IWDG.RLR = 400;                    // ~200 ms timeout
+IWDG.KR  = 0xCCCC;                 // start. No way to stop it — §21.3
+
+print("IWDG armed: ~200 ms. The loop below never kicks it...");
+while (1) {
+  delay_ms(1000);                  // the fix: IWDG.KR = 0xAAAA; somewhere in here
+}`},
+ f_latency:{title:'Flash latency HardFault', mission:'m4',
+  note:`This is the pll180 preset with one line deleted: <b>FLASH.ACR stays at 0 wait states</b> while SYSCLK jumps to 180 MHz. RM0090 §3.5.1's table says 180 MHz at 3.3 V needs 5 WS — below that, fetches return garbage. On the bench that is a dice roll per quantum: you get seconds of false confidence, then a <b>HardFault with CFSR decoded</b> below. Real silicon does exactly this: works on the desk, dies in the field.`,
+  code:
+`// 180 MHz with LATENCY=0 — reading RM0090 §3.5.1's warning the hard way.
+RCC.APB1ENR |= 1<<28;                    // PWR clock
+PWR.CR |= 3<<14;                         // VOS scale 1
+// FLASH.ACR = (FLASH.ACR & ~15) | 5;    // <- the missing line (5 WS at 180 MHz)
+
+RCC.CR |= (1<<18) | (1<<16);             // HSE bypass, on
+while (!(RCC.CR & (1<<17))) { }
+RCC.PLLCFGR = 4 | (180<<6) | (0<<16) | (1<<22) | (8<<24);  // 8/4*180/2 = 180 MHz
+RCC.CR |= 1<<24;
+while (!(RCC.CR & (1<<25))) { }
+PWR.CR |= 1<<16;                         // over-drive
+while (!(PWR.CSR & (1<<16))) { }
+PWR.CR |= 1<<17;
+while (!(PWR.CSR & (1<<17))) { }
+RCC.CFGR = (RCC.CFGR & ~0xFCF3) | (4<<13) | (5<<10) | 2;
+while (((RCC.CFGR >> 2) & 3) != 2) { }
+
+print("180 MHz on 0 wait states. Count the seconds.");
+let s = 0;
+while (1) { delay_ms(1000); s++; print(s + " s and still alive (LATENCY still 0...)"); }`},
+ f_tamper:{title:'Tamper pin zeroizes the vault', mission:'m17',
+  note:`A secret sits in the battery-backed <b>BKP0R</b>, and PC13 is armed as the hardware tamper pin (RM0090 §26.6.17). <b>Click B1</b> — the same physical pin — and the hardware wipes all 20 backup registers before any code runs. That is the anti-evil-maid feature working as designed: the secret dies the moment the case opens.`,
+  code:BENCH_PRESETS.rtc.code},
+ f_forensics:{title:'Reset forensics — who rebooted us?', mission:'m13',
+  note:`RCC_CSR latches <b>why</b> the last reset happened until you write RMVF (RM0090 §6.3.21). <b>Press B2</b> (the black button) — that is a pin reset, and the boot banner shows <b>PINRSTF</b>. Run again without power-cycling and the flag is still there: flags accumulate until cleared, which is why mission 13 makes the boot banner a habit. <b>Power cycle</b> clears everything (that is PORRSTF's story).`,
+  code:
+`// Reboot forensics: RCC_CSR remembers WHY — until you RMVF (§6.3.21).
+const csr = RCC.CSR;
+print("RCC_CSR = 0x" + csr.toString(16));
+if (csr & (1<<26)) print("  PINRSTF: someone pressed reset (B2)");
+if (csr & (1<<27)) print("  PORRSTF: power-on reset");
+if (csr & (1<<28)) print("  SFTRSTF: software requested it");
+if (csr & (1<<29)) print("  IWDGRSTF: the watchdog bit");
+print("press B2 and watch this banner change. Uncomment RMVF to clean the slate:");
+// RCC.CSR = csr | (1<<24);        // RMVF: clear all reset flags
+
+while (1) { delay_ms(1000); }`},
+};
+/* ---- 7c. Goals: bench-verified challenges. check(M,code) -> {pass,detail}; may be async
+   (the EXTI goal presses B1 itself). Score = code size; each first pass pays 15 XP. ---- */
+const BENCH_GOALS={
+ g_blink2hz:{title:'Blink LD2 at exactly 2 Hz', xp:15,
+  brief:'Make PB7 blink at 2 Hz ±10% — steady, at least 4 clean rising edges. Any technique counts; the analyzer is the judge.',
+  hint:'2 Hz = 500 ms period = 250 ms high, 250 ms low. The blink preset is 90% there. Stretch: do it with TIM3 and no delay_ms at all.',
+  check:(M)=>{
+    const p=M.pins.PB7;
+    const rises=(p?p.edges:[]).filter(e=>e.l===1);
+    if (rises.length<4) return {pass:false,detail:'need ≥4 rising edges on PB7 (saw '+rises.length+') — let it run a few seconds'};
+    const rs=rises.slice(-8), per=[];
+    for (let i=1;i<rs.length;i++) per.push(rs[i].t-rs[i-1].t);
+    const mean=per.reduce((a,b)=>a+b,0)/per.length, hz=1e9/mean;
+    if (Math.abs(hz-2)>0.2) return {pass:false,detail:'measured '+hz.toFixed(2)+' Hz — target 2 Hz ±10% (500 ms period)'};
+    if (per.some(x=>Math.abs(x-mean)>mean*0.1)) return {pass:false,detail:'period jitter >10% — measured '+hz.toFixed(2)+' Hz on average'};
+    return {pass:true,detail:'measured '+hz.toFixed(2)+' Hz over '+per.length+' periods'};
+  }},
+ g_pll180:{title:'Reach 180 MHz — legally', xp:15,
+  brief:'SYSCLK at 180 MHz with wait states that satisfy RM0090 §3.5.1, over-drive engaged, and zero faults.',
+  hint:'The order is the exam: PWR clock → VOS → LATENCY → HSE → PLL → over-drive → switch. The pll180 preset is the liturgy written out.',
+  check:(M)=>{
+    if (M.fault) return {pass:false,detail:'the machine faulted — that is not 180 MHz, that is a crime scene'};
+    if (Math.round(M.clk.sys)!==180) return {pass:false,detail:'SYSCLK is '+M.clk.sys.toFixed(0)+' MHz — target 180'};
+    if (M.clk.latViol) return {pass:false,detail:'180 MHz reached but LATENCY is under the §3.5.1 table — the corrupt-fetch dice are rolling'};
+    return {pass:true,detail:'180 MHz, legal wait states, no faults'};
+  }},
+ g_uart_hello:{title:'Say "hello" at 115200', xp:15,
+  brief:'Transmit the word hello on USART3 with real-world baud error under 1.5% — the terminal must not garble.',
+  hint:'PCLK1=16 MHz → USARTDIV=8.6875 → BRR=(8<<4)|11. Poll SR.TXE before each DR write (§30.6.1).',
+  check:(M)=>{
+    const s=M.uartLog.map(e=>String.fromCharCode(e.b)).join('');
+    if (!/hello/i.test(s)) return {pass:false,detail:'USART3 has not transmitted "hello" yet ('+M.uartLog.length+' bytes logged)'};
+    const U=M.per.USART3.regs;
+    const div=(U.BRR.val>>>4)+(U.BRR.val&15)/16;
+    const bd=div>0?(M.clk.p1*1e6)/(16*div):0;
+    const err=Math.abs(bd-115200)/115200;
+    if (err>0.015) return {pass:false,detail:'"hello" went out at '+bd.toFixed(0)+' baud — '+(err*100).toFixed(1)+'% off 115200, the terminal garbles'};
+    return {pass:true,detail:'"hello" at '+bd.toFixed(0)+' baud ('+(err*100).toFixed(2)+'% error)'};
+  }},
+ g_exti_once:{title:'One press, one interrupt', xp:15,
+  brief:'Wire B1 (PC13) to EXTI15_10 so the verifier can press it FOR you — and the ISR must run exactly once per press.',
+  hint:'SYSCFG_EXTICR4 routes line 13 to port C; unmask IMR, pick an edge in RTSR, enable IRQ 40 in NVIC_ISER1 — and clear PR inside the ISR or it storms.',
+  check:async(M)=>{
+    if (!M.running||M.paused) return {pass:false,detail:'the program must be running (not paused) — the verifier presses B1 live'};
+    if (!M.vec.EXTI15_10_IRQHandler) return {pass:false,detail:'no EXTI15_10_IRQHandler in your program — attach one as a named function'};
+    const n0=(M.irqN&&M.irqN.EXTI15_10_IRQHandler)||0;
+    M.setInput('PC13',1);
+    await new Promise(r=>setTimeout(r,250));
+    M.setInput('PC13',0);
+    await new Promise(r=>setTimeout(r,250));
+    const n=((M.irqN&&M.irqN.EXTI15_10_IRQHandler)||0)-n0;
+    if (n===0) return {pass:false,detail:'pressed B1 for you — the ISR never ran. Check EXTICR4 (port C), IMR/RTSR bit 13, NVIC ISER1 bit 8'};
+    if (n>3) return {pass:false,detail:'one press, '+n+' ISR entries — EXTI_PR bit 13 is not being cleared (write 1 to it)'};
+    return {pass:true,detail:'one press, '+n+' ISR '+(n===1?'entry':'entries')+' — PR discipline holds'};
+  }},
+ g_iwdg_tamed:{title:'Live with the watchdog for 3 seconds', xp:15,
+  brief:'Arm the IWDG with a timeout of one second or less, then survive 3+ virtual seconds without a single reset.',
+  hint:'0x5555 unlocks, PR/RLR set the timeout, 0xCCCC starts, 0xAAAA is the kick — and the kick must come faster than the timeout, forever.',
+  check:(M)=>{
+    if (!M.iwdgOn) return {pass:false,detail:'the IWDG is not armed (KR=0xCCCC starts it)'};
+    const W=M.per.IWDG.regs;
+    const toS=((W.RLR.val&0xFFF)||1)*(4<<(W.PR.val&7))/32000;
+    if (toS>1.001) return {pass:false,detail:'timeout is '+toS.toFixed(2)+' s — cap it at 1 s or the goal is free'};
+    if (M.resetCount>0) return {pass:false,detail:'the dog bit '+M.resetCount+' time(s) — kick faster than '+toS.toFixed(2)+' s'};
+    const lived=(M.t-(M.iwdgOnAt||0))/1e9;
+    if (lived<3) return {pass:false,detail:'armed for '+lived.toFixed(1)+' s so far — survive 3 s'};
+    return {pass:true,detail:'armed '+lived.toFixed(1)+' s, timeout '+toS.toFixed(2)+' s, zero resets'};
+  }},
+ g_pwm25:{title:'Hold LD1 at 25% brightness', xp:15,
+  brief:'TIM3 channel 3 PWM on PB0 with a steady 25% ±2 duty — the LED glow and the analyzer band are the proof.',
+  hint:'Duty = CCR3/(ARR+1). The pwm preset sweeps; you want it parked: CCR3 = (ARR+1)/4, PWM mode 1, CC3E, CEN, AF2 on PB0.',
+  check:(M)=>{
+    const d=M.pins.PB0?M.pins.PB0.duty:null;
+    if (d==null) return {pass:false,detail:'PB0 is not producing PWM — TIM3 CH3 PWM mode 1 via AF2, CC3E + CEN set'};
+    if (Math.abs(d-0.25)>0.02) return {pass:false,detail:'duty is '+(d*100).toFixed(1)+'% — target 25% ±2'};
+    return {pass:true,detail:'PB0 holding '+(d*100).toFixed(1)+'% from CCR3/ARR'};
+  }},
+};
+/* ---- 7d. Rosetta: the same program in bench JS, LL C and HAL C. sync rows are
+   [jsA,jsB, llA,llB, halA,halB] inclusive 1-based line ranges, most specific first. ---- */
+const BENCH_ROSETTA={
+ blink:{
+  ll:
+`// LL: static inline wrappers over the SAME registers (stm32f4xx_ll_gpio.h)
+LL_AHB1_GRP1_EnableClock(LL_AHB1_GRP1_PERIPH_GPIOB);  // RCC->AHB1ENR |= 1<<1
+LL_GPIO_SetPinMode(GPIOB, LL_GPIO_PIN_7, LL_GPIO_MODE_OUTPUT);
+
+while (1) {
+  LL_GPIO_SetOutputPin(GPIOB, LL_GPIO_PIN_7);         // GPIOB->BSRR = 1<<7
+  LL_mDelay(100);
+  LL_GPIO_ResetOutputPin(GPIOB, LL_GPIO_PIN_7);       // GPIOB->BSRR = 1<<23
+  LL_mDelay(100);
+}`,
+  hal:
+`// HAL: one struct + one call hide four register writes
+__HAL_RCC_GPIOB_CLK_ENABLE();                // still RCC->AHB1ENR underneath
+GPIO_InitTypeDef g = {0};
+g.Pin   = GPIO_PIN_7;
+g.Mode  = GPIO_MODE_OUTPUT_PP;               // MODER=01, OTYPER=0
+g.Pull  = GPIO_NOPULL;                       // PUPDR=00
+g.Speed = GPIO_SPEED_FREQ_LOW;               // OSPEEDR=00
+HAL_GPIO_Init(GPIOB, &g);                    // ...all four written HERE
+
+while (1) {
+  HAL_GPIO_WritePin(GPIOB, GPIO_PIN_7, GPIO_PIN_SET);
+  HAL_Delay(100);                            // SysTick IRQ ticks a counter
+  HAL_GPIO_WritePin(GPIOB, GPIO_PIN_7, GPIO_PIN_RESET);
+  HAL_Delay(100);
+}`,
+  sync:[[6,6,6,6,11,11],[7,7,7,7,12,12],[8,8,8,8,13,13],[9,9,9,9,14,14],
+        [5,5,5,5,10,10],[10,10,10,10,15,15],[2,2,2,2,2,2],[3,3,3,3,3,8],[1,1,1,1,1,1]]},
+ pll180:{
+  ll:
+`// LL: each liturgy step is one named call — same order, same §
+LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_PWR);
+LL_PWR_SetRegulVoltageScaling(LL_PWR_REGU_VOLTAGE_SCALE1);
+LL_FLASH_SetLatency(LL_FLASH_LATENCY_5);              // BEFORE the speed-up
+
+LL_RCC_HSE_EnableBypass(); LL_RCC_HSE_Enable();
+while (!LL_RCC_HSE_IsReady()) { }
+
+LL_RCC_PLL_ConfigDomain_SYS(LL_RCC_PLLSOURCE_HSE,
+      LL_RCC_PLLM_DIV_4, 180, LL_RCC_PLLP_DIV_2);     // 8/4*180/2 = 180
+LL_RCC_PLL_Enable();
+while (!LL_RCC_PLL_IsReady()) { }
+
+LL_PWR_EnableOverDriveMode();
+while (!LL_PWR_IsActiveFlag_OD()) { }
+LL_PWR_EnableOverDriveSwitching();
+while (!LL_PWR_IsActiveFlag_ODSW()) { }
+
+LL_RCC_SetAHBPrescaler(LL_RCC_SYSCLK_DIV_1);
+LL_RCC_SetAPB1Prescaler(LL_RCC_APB1_DIV_4);
+LL_RCC_SetAPB2Prescaler(LL_RCC_APB2_DIV_2);
+LL_RCC_SetSysClkSource(LL_RCC_SYS_CLKSOURCE_PLL);
+while (LL_RCC_GetSysClkSource() != LL_RCC_SYS_CLKSOURCE_STATUS_PLL) { }`,
+  hal:
+`// HAL: two config structs — the same order lives INSIDE the calls
+__HAL_RCC_PWR_CLK_ENABLE();
+__HAL_PWR_VOLTAGESCALING_CONFIG(PWR_REGULATOR_VOLTAGE_SCALE1);
+
+RCC_OscInitTypeDef osc = {0};
+osc.OscillatorType = RCC_OSCILLATORTYPE_HSE;
+osc.HSEState       = RCC_HSE_BYPASS;          // ST-LINK MCO drives it
+osc.PLL.PLLState   = RCC_PLL_ON;
+osc.PLL.PLLSource  = RCC_PLLSOURCE_HSE;
+osc.PLL.PLLM = 4;  osc.PLL.PLLN = 180;
+osc.PLL.PLLP = RCC_PLLP_DIV2;  osc.PLL.PLLQ = 8;
+HAL_RCC_OscConfig(&osc);                      // HSE on, PLL on, both waits
+
+HAL_PWREx_EnableOverDrive();                  // ODEN + ODSW + both waits
+
+RCC_ClkInitTypeDef clk = {0};
+clk.ClockType = RCC_CLOCKTYPE_SYSCLK | RCC_CLOCKTYPE_HCLK
+              | RCC_CLOCKTYPE_PCLK1  | RCC_CLOCKTYPE_PCLK2;
+clk.SYSCLKSource   = RCC_SYSCLKSOURCE_PLLCLK;
+clk.AHBCLKDivider  = RCC_SYSCLK_DIV1;
+clk.APB1CLKDivider = RCC_HCLK_DIV4;           // 45 MHz ceiling — §6.2
+clk.APB2CLKDivider = RCC_HCLK_DIV2;           // 90 MHz ceiling
+HAL_RCC_ClockConfig(&clk, FLASH_LATENCY_5);   // latency handled in-order HERE
+while (0) { }  // (HAL did the SWS wait for you)`,
+  sync:[[4,4,2,2,2,2],[5,5,3,3,3,3],[6,6,4,4,23,23],[8,9,6,7,6,7],[11,14,9,12,8,12],
+        [16,19,14,17,14,14],[21,22,19,23,16,24],[1,3,1,1,1,1]]},
+ pwm:{
+  ll:
+`// LL: the timer contract, call by call
+LL_AHB1_GRP1_EnableClock(LL_AHB1_GRP1_PERIPH_GPIOB);
+LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_TIM3);
+LL_GPIO_SetPinMode(GPIOB, LL_GPIO_PIN_0, LL_GPIO_MODE_ALTERNATE);
+LL_GPIO_SetAFPin_0_7(GPIOB, LL_GPIO_PIN_0, LL_GPIO_AF_2);
+
+LL_TIM_SetPrescaler(TIM3, 16 - 1);            // count at 1 MHz
+LL_TIM_SetAutoReload(TIM3, 1000 - 1);         // 1 kHz PWM
+LL_TIM_OC_SetCompareCH3(TIM3, 0);
+LL_TIM_OC_SetMode(TIM3, LL_TIM_CHANNEL_CH3, LL_TIM_OCMODE_PWM1);
+LL_TIM_OC_EnablePreload(TIM3, LL_TIM_CHANNEL_CH3);
+LL_TIM_CC_EnableChannel(TIM3, LL_TIM_CHANNEL_CH3);
+LL_TIM_EnableCounter(TIM3);
+
+while (1) {
+  for (int d = 0; d <= 1000; d += 25) { LL_TIM_OC_SetCompareCH3(TIM3, d); LL_mDelay(10); }
+  for (int d = 1000; d >= 0; d -= 25) { LL_TIM_OC_SetCompareCH3(TIM3, d); LL_mDelay(10); }
+}`,
+  hal:
+`// HAL: TIM handle + channel config structs
+__HAL_RCC_GPIOB_CLK_ENABLE();
+__HAL_RCC_TIM3_CLK_ENABLE();
+GPIO_InitTypeDef g = {0};
+g.Pin = GPIO_PIN_0;  g.Mode = GPIO_MODE_AF_PP;
+g.Alternate = GPIO_AF2_TIM3;                  // AFR[0] nibble = 2
+HAL_GPIO_Init(GPIOB, &g);
+
+TIM_HandleTypeDef htim3 = {0};
+htim3.Instance = TIM3;
+htim3.Init.Prescaler = 16 - 1;
+htim3.Init.Period    = 1000 - 1;
+HAL_TIM_PWM_Init(&htim3);
+TIM_OC_InitTypeDef oc = {0};
+oc.OCMode = TIM_OCMODE_PWM1;  oc.Pulse = 0;   // CCMR2 mode 110, CCR3
+HAL_TIM_PWM_ConfigChannel(&htim3, &oc, TIM_CHANNEL_3);
+HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_3);     // CC3E + CEN
+
+while (1) {
+  for (int d = 0; d <= 1000; d += 25) { __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_3, d); HAL_Delay(10); }
+  for (int d = 1000; d >= 0; d -= 25) { __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_3, d); HAL_Delay(10); }
+}`,
+  sync:[[3,3,2,2,2,2],[4,4,3,3,3,3],[5,5,4,4,4,7],[6,6,5,5,6,6],
+        [9,9,7,7,11,11],[10,10,8,8,12,12],[11,11,9,9,14,15],[12,12,10,11,14,16],
+        [13,13,12,12,17,17],[14,14,13,13,17,17],[16,19,15,18,19,22],[1,2,1,1,1,1]]},
+ uart:{
+  ll:
+`// LL: BRR maths still yours to see
+LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_USART3);
+LL_USART_SetBaudRate(USART3, 16000000, LL_USART_OVERSAMPLING_16, 115200);
+LL_USART_EnableDirectionTx(USART3);           // TE
+LL_USART_EnableDirectionRx(USART3);           // RE
+LL_USART_Enable(USART3);                      // UE
+
+const char *msg = "hello from the bench\\r\\n";
+while (1) {
+  for (const char *p = msg; *p; p++) {
+    while (!LL_USART_IsActiveFlag_TXE(USART3)) { }
+    LL_USART_TransmitData8(USART3, *p);
+  }
+  LL_mDelay(500);
+}`,
+  hal:
+`// HAL: the whole contract in one struct + one blocking call
+__HAL_RCC_USART3_CLK_ENABLE();
+UART_HandleTypeDef huart3 = {0};
+huart3.Instance        = USART3;
+huart3.Init.BaudRate   = 115200;              // HAL computes BRR for you
+huart3.Init.WordLength = UART_WORDLENGTH_8B;
+huart3.Init.Parity     = UART_PARITY_NONE;
+huart3.Init.Mode       = UART_MODE_TX_RX;     // TE | RE
+HAL_UART_Init(&huart3);                       // UE + everything above
+
+while (1) {
+  HAL_UART_Transmit(&huart3, (uint8_t*)"hello from the bench\\r\\n", 22, 100);
+  HAL_Delay(500);                             // the TXE polling lives inside
+}`,
+  sync:[[3,3,2,2,2,2],[4,4,3,3,5,5],[5,5,4,6,8,9],[7,7,8,8,12,12],
+        [9,12,10,13,12,12],[13,13,14,14,13,13],[8,14,9,15,11,14],[1,2,1,1,1,1]]},
+ exti:{
+  ll:
+`// LL: the four-step EXTI wiring, named
+LL_AHB1_GRP1_EnableClock(LL_AHB1_GRP1_PERIPH_GPIOB
+                       | LL_AHB1_GRP1_PERIPH_GPIOC);
+LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_SYSCFG);
+LL_GPIO_SetPinMode(GPIOB, LL_GPIO_PIN_14, LL_GPIO_MODE_OUTPUT);
+
+LL_SYSCFG_SetEXTISource(LL_SYSCFG_EXTI_PORTC, LL_SYSCFG_EXTI_LINE13);
+LL_EXTI_EnableIT_0_31(LL_EXTI_LINE_13);       // IMR
+LL_EXTI_EnableRisingTrig_0_31(LL_EXTI_LINE_13);
+NVIC_EnableIRQ(EXTI15_10_IRQn);               // CMSIS, not LL — IRQ 40
+
+void EXTI15_10_IRQHandler(void) {
+  if (LL_EXTI_IsActiveFlag_0_31(LL_EXTI_LINE_13)) {
+    LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_13);  // PR: write 1 to clear
+    LL_GPIO_TogglePin(GPIOB, LL_GPIO_PIN_14);
+  }
+}`,
+  hal:
+`// HAL: "IT mode" hides SYSCFG+EXTI inside HAL_GPIO_Init
+__HAL_RCC_GPIOB_CLK_ENABLE();
+__HAL_RCC_GPIOC_CLK_ENABLE();                 // SYSCFG enabled inside Init
+GPIO_InitTypeDef g = {0};
+g.Pin = GPIO_PIN_14;  g.Mode = GPIO_MODE_OUTPUT_PP;
+HAL_GPIO_Init(GPIOB, &g);
+
+g.Pin = GPIO_PIN_13;  g.Mode = GPIO_MODE_IT_RISING;   // EXTICR+IMR+RTSR
+HAL_GPIO_Init(GPIOC, &g);
+HAL_NVIC_SetPriority(EXTI15_10_IRQn, 5, 0);
+HAL_NVIC_EnableIRQ(EXTI15_10_IRQn);
+
+void EXTI15_10_IRQHandler(void) {
+  HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_13);      // clears PR, then calls back:
+}
+void HAL_GPIO_EXTI_Callback(uint16_t pin) {
+  if (pin == GPIO_PIN_13) HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_14);
+}`,
+  sync:[[2,3,2,4,2,3],[4,4,5,5,4,6],[6,6,7,7,8,9],[7,8,8,9,8,9],
+        [9,9,10,10,10,11],[13,13,13,14,14,14],[12,17,12,17,13,18],[1,1,1,1,1,1]]},
+ iwdg:{
+  ll:
+`// LL: the key protocol, named
+LL_IWDG_Enable(IWDG);                         // KR = 0xCCCC
+LL_IWDG_EnableWriteAccess(IWDG);              // KR = 0x5555
+LL_IWDG_SetPrescaler(IWDG, LL_IWDG_PRESCALER_16);
+LL_IWDG_SetReloadCounter(IWDG, 400);
+while (!LL_IWDG_IsReady(IWDG)) { }            // SR update flags
+
+for (int i = 1; i <= 5; i++) {
+  LL_mDelay(100);
+  LL_IWDG_ReloadCounter(IWDG);                // KR = 0xAAAA — the kick
+}
+while (1) { LL_mDelay(1000); }                // no more kicks -> reboot`,
+  hal:
+`// HAL: Init does unlock+PR+RLR+start in one call
+IWDG_HandleTypeDef hiwdg = {0};
+hiwdg.Instance       = IWDG;
+hiwdg.Init.Prescaler = IWDG_PRESCALER_16;     // PR = 2
+hiwdg.Init.Reload    = 400;                   // RLR
+HAL_IWDG_Init(&hiwdg);                        // 0x5555, PR, RLR, 0xCCCC
+
+for (int i = 1; i <= 5; i++) {
+  HAL_Delay(100);
+  HAL_IWDG_Refresh(&hiwdg);                   // KR = 0xAAAA
+}
+while (1) { HAL_Delay(1000); }                // the dog will bite`,
+  sync:[[10,10,3,3,6,6],[11,11,4,4,4,4],[12,12,5,5,5,5],[13,14,2,2,6,6],
+        [16,20,8,11,8,11],[21,22,12,12,12,12],[1,8,1,1,1,2]]},
+};
 function benchRunBtn(pid){
   return `<button class="btn" onclick="BENCH_OPEN('${pid}')" style="font-size:11px" title="load this as runnable code on the virtual bench">&#9654; run on the virtual bench</button>`;
 }
-let BENCH_M=null, BENCH_CTL=null, BENCH_PENDING=null;
+let BENCH_M=null, BENCH_CTL=null, BENCH_PENDING=null, BENCH_CODE_PENDING=null;
 function BENCH_OPEN(pid){ BENCH_PENDING=pid; go('bench'); }
 
 /* ---- 8. Bench UI ---- */
@@ -8033,6 +8883,17 @@ function benchDieScene(M,mount){
     mk('text',{x:b.x+b.w/2,y:b.y+16,'text-anchor':'middle',class:'tr-t'},g).textContent=b.t;
     if (b.sub) mk('text',{x:b.x+b.w/2,y:b.y+29,'text-anchor':'middle',class:'tr-sub'},g).textContent=b.sub;
   }
+  /* per-wire value labels + a static last-op caption (the REDUCED fallback) */
+  const wlabels={};
+  for (const [k,p] of Object.entries(BENCH_DWIRES)){
+    const el=wires[k];
+    let mx=0,my=0;
+    if (el.getPointAtLength&&el.getTotalLength){ const pt=el.getPointAtLength(el.getTotalLength()/2); mx=pt.x; my=pt.y-5; }
+    wlabels[k]=mk('text',{x:mx,y:my,class:'tr-sub','text-anchor':'middle',opacity:0,'pointer-events':'none'});
+  }
+  const lastLbl=mk('text',{x:10,y:222,class:'tr-sub','text-anchor':'start'});
+  const NAMEOF=new Map();
+  for (const [pn,P] of Object.entries(M.per)) for (const r of Object.values(P.regs)) NAMEOF.set(r.addr,pn+'.'+r.n);
   mount.appendChild(svg);
   const treeMount=document.createElement('div');
   treeMount.style.marginTop='10px';
@@ -8040,26 +8901,34 @@ function benchDieScene(M,mount){
   const upd=initClockDiagram(treeMount);
   const feed=()=>{ const c=M.clk; upd({...c, src:c.src.startsWith('hse')?'hse':'hsi'}); };
   const clockFn=M.on('clock',feed); feed();
-  /* bus pulses: one in flight per wire, 80 ms cooldown, none when REDUCED */
+  /* bus pulses: one in flight per wire, 80 ms cooldown, dots off when REDUCED */
   const cool={};
-  const pulse=(key)=>{
+  let lastCap=0;
+  const pulse=(key,rw,val,addr)=>{
+    const now=performance.now();
+    if (now-lastCap>120){                                   /* caption always updates — the reduced-motion story */
+      lastCap=now;
+      lastLbl.textContent='last: '+(NAMEOF.get(addr)||hex(addr))+(rw==='w'?' ← ':' → ')+'0x'+(val>>>0).toString(16).toUpperCase();
+    }
     if (REDUCED) return;
     const p=wires[key]; if(!p) return;
-    const now=performance.now();
     if (cool[key]&&now-cool[key]<80) return;
     cool[key]=now;
-    const dot=mk('circle',{r:3,fill:'var(--accent)'});
+    const dot=mk('circle',{r:3,fill:rw==='w'?'#e0a030':'var(--accent)'});
+    const lbl=wlabels[key];
+    lbl.textContent='0x'+(val>>>0).toString(16).toUpperCase();
     const len=p.getTotalLength?p.getTotalLength():0;
     const t0=now;
     const step=(ts)=>{
       if (!svg.isConnected){ dot.remove(); return; }
       const k=Math.min(1,(ts-t0)/240);
       if (p.getPointAtLength){ const pt=p.getPointAtLength(k*len); dot.setAttribute('cx',pt.x); dot.setAttribute('cy',pt.y); }
+      lbl.setAttribute('opacity',(1-k).toFixed(2));
       if (k<1) requestAnimationFrame(step); else dot.remove();
     };
     requestAnimationFrame(step);
   };
-  const busFn=M.on('bus',({addr})=>{ const w=benchWireOf(addr); if(w) pulse(w); });
+  const busFn=M.on('bus',({addr,rw,val})=>{ const w=benchWireOf(addr); if(w) pulse(w,rw,val,addr); });
   return ()=>{ M.off('clock',clockFn); M.off('bus',busFn); };
 }
 /* logic analyzer: edge-event step traces + duty bands on a canvas */
@@ -8078,9 +8947,24 @@ function benchWavePanel(M,mount){
     g.stroke();
     g.fillStyle='#5a646e'; g.font='9px monospace';
     g.fillText('1 s window · 100 ms/div',6,148);
-    const rh=Math.floor(140/chans.length);
+    /* UART TX byte lane (decoded at the DR write, not from edges) */
+    const laneH=14;
+    const xOfL=t=>46+(t-t0)/win*(720-52);
+    let anyByte=false;
+    for (const e of M.uartLog){
+      if (e.t<t0||e.t>t1) continue;
+      anyByte=true;
+      const x=Math.max(46,xOfL(e.t));
+      g.fillStyle='rgba(159,232,169,.16)'; g.fillRect(x,2,17,11);
+      g.fillStyle='#9fe8a9';
+      const ch=e.b>=33&&e.b<127?String.fromCharCode(e.b):'·';
+      g.fillText(ch+e.b.toString(16).padStart(2,'0').toUpperCase(),x+1,11);
+    }
+    g.fillStyle='#5a646e';
+    g.fillText(anyByte?'USART3 TX':'',6,11);
+    const rh=Math.floor((140-laneH)/chans.length);
     chans.forEach((name,ci)=>{
-      const yBase=8+ci*rh+rh-10, yHi=8+ci*rh+2;
+      const yBase=laneH+8+ci*rh+rh-10, yHi=laneH+8+ci*rh+2;
       const p=M.pins[name];
       g.fillStyle=COLS[name]||'#9aa'; g.fillText(name,6,yHi+8);
       if (!p) return;
@@ -8116,6 +9000,90 @@ function benchWavePanel(M,mount){
     });
   };
   return paint;
+}
+/* goals pane: verify against the live machine, score by code size */
+function benchGoalsPane(M,mount,getCode){
+  mount.innerHTML=`<p class="bw-note" style="margin-top:0">Goals verify against the <b>live machine</b> — write code, run it, then hit verify (one even presses B1 for you). Score = code size in chars, smaller is better; first pass pays <b>15 XP</b>.</p>`+
+    Object.entries(BENCH_GOALS).map(([id,g])=>`
+      <div class="bw-goal" data-g="${id}">
+        <div class="bw-goalhead">
+          <b>${esc(g.title)}</b>
+          <span class="bw-gtag">${S.chDone['goal_'+id]?'✓ solved':''}${S.goalBest&&S.goalBest[id]?' · best '+S.goalBest[id]+' chars':''}</span>
+          <button class="btn bw-verify" style="margin-left:auto;font-size:11px">verify</button>
+        </div>
+        <div class="bw-note">${g.brief}</div>
+        <details><summary class="bw-note" style="cursor:pointer">hint</summary><div class="bw-note">${g.hint}</div></details>
+        <div class="bw-gres" aria-live="polite"></div>
+      </div>`).join('');
+  mount.querySelectorAll('.bw-goal').forEach(card=>{
+    const id=card.dataset.g, g=BENCH_GOALS[id];
+    const res=card.querySelector('.bw-gres'), btn=card.querySelector('.bw-verify'), tag=card.querySelector('.bw-gtag');
+    btn.addEventListener('click',async()=>{
+      if (!M.running&&M.t===0){ res.innerHTML='<span style="color:var(--bad)">the machine is cold — run something first</span>'; return; }
+      btn.disabled=true; res.textContent='verifying…';
+      let r;
+      try{ r=await g.check(M,getCode()); }
+      catch(e){ r={pass:false,detail:'verifier error: '+e.message}; }
+      btn.disabled=false;
+      if (r.pass){
+        const len=getCode().length;
+        S.goalBest=S.goalBest||{};
+        const newBest=!S.goalBest[id]||len<S.goalBest[id];
+        if (newBest) S.goalBest[id]=len;
+        const first=award('goal_'+id,g.xp);
+        save();
+        tag.textContent='✓ solved · best '+S.goalBest[id]+' chars';
+        res.innerHTML=`<span style="color:var(--good)">✓ ${esc(r.detail)}</span> · ${len} chars${newBest?' — personal best':''}${first?' · <b>+'+g.xp+' XP</b>':''}`;
+      } else {
+        res.innerHTML=`<span style="color:var(--bad)">✗ ${esc(r.detail)}</span>`;
+      }
+    });
+  });
+}
+/* rosetta pane: the same program three ways, hover-synced by line ranges */
+function benchRosettaLines(src,col){
+  return src.split('\n').map((ln,i)=>{
+    let cm='';
+    const ci=ln.indexOf('//');
+    if (ci>=0){ cm=ln.slice(ci); ln=ln.slice(0,ci); }
+    let h=esc(ln)
+      .replace(/\b(0x[0-9A-Fa-f]+|\d+)\b/g,'<span class="cn">$1</span>')
+      .replace(/\b(void|int|char|const|uint8_t|uint16_t|uint32_t|while|for|if|else|return|volatile|static|struct|let|function)\b/g,'<span class="ck">$1</span>');
+    if (cm) h+='<span class="cm">'+esc(cm)+'</span>';
+    return `<span class="rl" data-col="${col}" data-line="${i+1}">${h||'​'}</span>`;
+  }).join('');                                             /* .rl is display:block — no extra \n */
+}
+function benchRosettaPane(mount,pid,loadFn){
+  const r=BENCH_ROSETTA[pid], p=BENCH_PRESETS[pid];
+  if (!r||!p){
+    mount.innerHTML=`<p class="bw-note">No Rosetta for this ${FAULT_SCENARIOS[pid]?'scenario':'preset'} yet — pick <b>blink, pll180, pwm, uart, exti or iwdg</b> in the toolbar. Three columns, same program: the bench's register JS, ST's LL (thin inline wrappers), and HAL (structs that hide the registers). Hover any line to see its siblings.</p>`;
+    return;
+  }
+  const col=(name,src,cls)=>`<div class="bw-rcol"><div class="bw-rhead">${name}</div><pre class="bw-rpre" data-lang="${cls}"><code>${benchRosettaLines(src,cls)}</code></pre></div>`;
+  mount.innerHTML=`
+    <p class="bw-note" style="margin-top:0"><b>${esc(p.title)}</b> — three dialects, one register map. Hover a line: its translation lights up in the other columns. HAL is what CubeMX generates; LL is what HAL calls; the JS is what the silicon sees.</p>
+    <div class="bw-rgrid">
+      ${col('bench JS (runnable)',p.code,'js')}
+      ${col('LL — stm32f4xx_ll_*',r.ll,'ll')}
+      ${col('HAL — stm32f4xx_hal_*',r.hal,'hal')}
+    </div>
+    <button class="btn bw-rload" style="margin-top:8px;font-size:11px">⤺ load the JS into the editor</button>`;
+  const IDX={js:0,ll:1,hal:2};
+  mount.querySelector('.bw-rload').addEventListener('click',()=>loadFn(p.code));
+  mount.addEventListener('mouseover',e=>{
+    const el=e.target.closest('.rl'); if(!el) return;
+    const c=IDX[el.dataset.col], n=+el.dataset.line;
+    const row=r.sync.find(s=>n>=s[c*2]&&n<=s[c*2+1]);
+    mount.querySelectorAll('.rl-hi').forEach(x=>x.classList.remove('rl-hi'));
+    if (!row) return;
+    for (const [colName,ci] of Object.entries(IDX)){
+      for (let l=row[ci*2];l<=row[ci*2+1];l++){
+        const t=mount.querySelector(`.rl[data-col="${colName}"][data-line="${l}"]`);
+        if (t) t.classList.add('rl-hi');
+      }
+    }
+  });
+  mount.addEventListener('mouseleave',()=>{ mount.querySelectorAll('.rl-hi').forEach(x=>x.classList.remove('rl-hi')); });
 }
 function benchBoardScene(M,mount){
   mount.innerHTML='';
@@ -8177,24 +9145,175 @@ function renderBench(c){
   const M=BENCH_M;
   const preset=BENCH_PENDING && BENCH_PRESETS[BENCH_PENDING] ? BENCH_PENDING : null;
   BENCH_PENDING=null;
+  const bootCode=BENCH_CODE_PENDING;
+  BENCH_CODE_PENDING=null;
   setTimeout(()=>{
     const root=document.getElementById(id); if(!root) return;
     const q=s=>root.querySelector(s);
     const code=q('.bw-code'), errEl=q('.bw-err'), term=q('.bw-term');
-    /* code source: preset > saved > default */
-    code.value = preset ? BENCH_PRESETS[preset].code : (S.benchCode || BENCH_PRESETS.blink.code);
+    let codeUndo=null;                                       /* previous editor text, restored by the undo button */
+    /* code source: shared-link blob > preset > saved > default */
+    code.value = bootCode!=null ? bootCode : preset ? BENCH_PRESETS[preset].code : (S.benchCode || BENCH_PRESETS.blink.code);
     if (preset) q('[name=bpreset]').value=preset;
     let saveTmr=0;
     code.addEventListener('input',()=>{ clearTimeout(saveTmr); saveTmr=setTimeout(()=>{S.benchCode=code.value; save();},600); });
     code.addEventListener('keydown',e=>{ if(e.key==='Tab'){ e.preventDefault();
       const s=code.selectionStart; code.setRangeText('  ',s,code.selectionEnd,'end'); } });
-    q('[name=bpreset]').addEventListener('change',e=>{
-      const p=BENCH_PRESETS[e.target.value]; if(p){ code.value=p.code; S.benchCode=p.code; save(); }
+    /* addr -> "PER.REG" resolver (provenance labels) */
+    const NAMEOF=new Map();
+    for (const [pn,P] of Object.entries(M.per)) for (const r of Object.values(P.regs)) NAMEOF.set(r.addr,pn+'.'+r.n);
+    /* --- provenance gutter: line numbers, heat, breakpoints --- */
+    const gut=q('.bw-gutter'), lsum=q('.bw-linesum');
+    let gutSig='';
+    const paintGutter=()=>{
+      const lines=code.value.split('\n').length;
+      const sig=lines+':'+M.opCount+':'+M.bpLines.size+':'+(M.bpHit?M.bpHit.line:'');
+      if (sig===gutSig) return;
+      gutSig=sig;
+      let maxH=1;
+      M.heat.forEach((h,l)=>{ if(l>0) maxH=Math.max(maxH,h.r+h.w); });
+      let html='';
+      for (let l=1;l<=lines;l++){
+        const h=M.heat.get(l), tot=h?h.r+h.w:0;
+        const k=tot?Math.log(1+tot)/Math.log(1+maxH):0;
+        const bp=M.bpLines.has(l), hit=M.bpHit&&M.bpHit.line===l;
+        html+=`<div class="bw-gutline${bp?' bp':''}${hit?' hit':''}" data-l="${l}" role="button" tabindex="0"${k?` style="background:rgba(224,160,48,${(k*0.38).toFixed(3)})"`:''}>${l}</div>`;
+      }
+      gut.innerHTML=html;
+      gut.scrollTop=code.scrollTop;
+    };
+    code.addEventListener('scroll',()=>{ gut.scrollTop=code.scrollTop; });
+    gut.addEventListener('click',e=>{
+      const el=e.target.closest('.bw-gutline'); if(!el) return;
+      const l=+el.dataset.l;
+      if (M.bpLines.has(l)) M.bpLines.delete(l); else M.bpLines.add(l);
+      gutSig=''; paintGutter();
     });
-    /* tabs */
+    gut.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); e.target.click&&e.target.click(); } });
+    /* hover a line -> what it did to the hardware (recent ops from the trace ring) */
+    const litRows=[];
+    const lineSummary=(l)=>{
+      const regs=M.lineRegs.get(l);
+      if (!regs||!regs.size){ lsum.textContent='line '+l+': no register traffic recorded'+(M.bpLines.has(l)?' · breakpoint set':''); return; }
+      const cnt=new Map(), T=M.trace;
+      for (let i=0;i<T.n;i++) if (T.line[i]===l) { const k=T.addr[i]*2+T.rw[i]; cnt.set(k,(cnt.get(k)||0)+1); }
+      const parts=[];
+      for (const a of regs){
+        const w=cnt.get(a*2+1)||0, r=cnt.get(a*2)||0;
+        parts.push((NAMEOF.get(a)||hex(a))+(w?' <b>w×'+w+'</b>':'')+(r?' r×'+r:''));
+        const row=rows.querySelector('[data-a="'+a+'"]'); if(row){ row.classList.add('lit'); litRows.push(row); }
+      }
+      lsum.innerHTML='line '+l+' (recent): '+parts.join(' · ');
+    };
+    gut.addEventListener('mouseover',e=>{
+      const el=e.target.closest('.bw-gutline'); if(!el) return;
+      lineSummary(+el.dataset.l);
+    });
+    gut.addEventListener('mouseout',()=>{ litRows.splice(0).forEach(r=>r.classList.remove('lit')); });
+    q('.bw-bpclear').addEventListener('click',()=>{
+      M.bpLines.clear(); M.bpRegs.clear(); M.bpHit=null;
+      gutSig=''; paintGutter(); paintRegs();
+      lsum.textContent='all breakpoints and watchpoints cleared';
+    });
+    /* undo the last preset/scenario overwrite */
+    const undoBtn=q('.bw-undo');
+    const undoWatch=setInterval(()=>{ if(!root.isConnected){clearInterval(undoWatch);return;} undoBtn.style.display=codeUndo!=null?'':'none'; },400);
+    undoBtn.addEventListener('click',()=>{
+      if (codeUndo==null) return;
+      const cur=code.value;
+      code.value=codeUndo; codeUndo=cur;                    /* swap: undo is redo */
+      S.benchCode=code.value; save();
+      gutSig=''; paintGutter();
+      lsum.textContent='editor restored — press undo again to swap back';
+    });
+    /* jump to the line that last wrote a register (reverse provenance) */
+    const jumpLine=(l)=>{
+      root.querySelector('[data-tab=code]').click();
+      const ls=code.value.split('\n');
+      let pos=0; for (let i=0;i<l-1&&i<ls.length;i++) pos+=ls[i].length+1;
+      code.focus(); code.setSelectionRange(pos,pos+(ls[l-1]||'').length);
+      const lh=parseFloat(getComputedStyle(code).lineHeight)||19;
+      code.scrollTop=Math.max(0,(l-4)*lh);
+      gutSig=''; paintGutter();
+      const gl=gut.querySelector('[data-l="'+l+'"]');
+      if (gl){ gl.classList.add('hit'); setTimeout(()=>gl.classList.remove('hit'),900); }
+    };
+    q('[name=bpreset]').addEventListener('change',e=>{
+      const v=e.target.value;
+      const p=BENCH_PRESETS[v]||FAULT_SCENARIOS[v];
+      if (p){ codeUndo=code.value; code.value=p.code; S.benchCode=p.code; save(); gutSig=''; paintGutter(); }
+      q('.bw-scenote').innerHTML = FAULT_SCENARIOS[v]
+        ? `<div class="callout warn" style="margin-top:10px"><b>${esc(p.title)}.</b> ${p.note}<br><span class="bw-note">Nothing here can hurt anything — power cycle always restores a factory-fresh chip.</span></div>` : '';
+      benchRosettaPane(q('[data-pane=rosetta]'),v,loadIntoEditor);
+    });
+    /* share: the URL blob reconstructs this exact code (explicit action only — go() owns the hash) */
+    q('.bw-share').addEventListener('click',()=>{
+      const blob=lzwEnc(code.value);
+      const say=s=>{ lsum.textContent=s; };
+      if (blob.length>6000){ say('code too long to share as a link ('+blob.length+' chars encoded) — trim it first'); return; }
+      const url=location.href.split('#')[0]+'#bench@c='+blob;
+      const done=()=>say('link copied ('+url.length+' chars) — it reconstructs this exact code, no server involved');
+      const fallback=()=>{
+        const t=document.createElement('textarea');
+        t.value=url; t.style.position='fixed'; t.style.opacity='0';
+        document.body.appendChild(t); t.select();
+        let okc=false; try{ okc=document.execCommand('copy'); }catch(err){}
+        t.remove();
+        if (okc) done(); else prompt('copy this link:',url);
+      };
+      if (navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done,fallback);
+      else fallback();
+    });
+    /* VCD export: the analyzer's edge memory, in the format PulseView/GTKWave read */
+    q('.bw-vcd').addEventListener('click',()=>{
+      const pins=[...new Set(M.watchPins.concat(['PC13']))];
+      const ids=pins.map((_,i)=>String.fromCharCode(33+i));
+      const dids=pins.map((_,i)=>String.fromCharCode(97+i));
+      let head='$comment NUCLEO-F439ZI virtual bench capture (t in virtual ns) $end\n$timescale 1ns $end\n$scope module bench $end\n';
+      const evs=[];
+      pins.forEach((p,i)=>{
+        const pin=M.pins[p];
+        head+='$var wire 1 '+ids[i]+' '+p+' $end\n';
+        if (pin&&pin.edges.some(e=>e.d!=null)) head+='$var real 32 '+dids[i]+' duty_'+p+' $end\n';
+        (pin?pin.edges:[]).forEach(e=>{
+          evs.push({t:e.t,s:(e.l?'1':'0')+ids[i]});
+          if (e.d!=null) evs.push({t:e.t,s:'r'+e.d+' '+dids[i]});
+        });
+      });
+      head+='$upscope $end\n$enddefinitions $end\n$dumpvars\n'+pins.map((p,i)=>'x'+ids[i]).join('\n')+'\n$end\n';
+      evs.sort((a,b)=>a.t-b.t);
+      let body='', lastT=-1;
+      for (const e of evs){
+        const ti=Math.round(e.t);
+        if (ti!==lastT){ body+='#'+ti+'\n'; lastT=ti; }
+        body+=e.s+'\n';
+      }
+      const blob=new Blob([head+body],{type:'text/plain'});
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob); a.download='bench-capture.vcd';
+      document.body.appendChild(a); a.click();
+      setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
+      M.emit('term',{host:true,s:'wrote bench-capture.vcd ('+evs.length+' edge records) — open it in PulseView or GTKWave\n'});
+    });
+    /* tabs — proper tablist semantics + arrow-key navigation */
+    root.querySelectorAll('.bench-tabs').forEach(grp=>{
+      grp.setAttribute('role','tablist');
+      grp.querySelectorAll('button').forEach(b=>{
+        b.setAttribute('role','tab');
+        b.setAttribute('aria-selected',b.classList.contains('on')?'true':'false');
+      });
+      grp.addEventListener('keydown',e=>{
+        if (e.key!=='ArrowRight'&&e.key!=='ArrowLeft') return;
+        const bs=[...grp.querySelectorAll('button')];
+        const i=bs.indexOf(document.activeElement); if(i<0) return;
+        e.preventDefault();
+        const nb=bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length];
+        nb.focus(); nb.click();
+      });
+    });
     root.querySelectorAll('.bench-tabs button').forEach(b=>b.addEventListener('click',()=>{
       const grp=b.parentElement;
-      grp.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+      grp.querySelectorAll('button').forEach(x=>{ x.classList.toggle('on',x===b); x.setAttribute('aria-selected',x===b?'true':'false'); });
       const paneRoot=grp.nextElementSibling;
       paneRoot.querySelectorAll(':scope > [data-pane]').forEach(p=>{ p.style.display=p.dataset.pane===b.dataset.tab?'':'none'; });
     }));
@@ -8206,6 +9325,17 @@ function renderBench(c){
     root.querySelector('[data-tab=die]').addEventListener('click',()=>{
       if (!dieBuilt){ dieBuilt=true; benchDieScene(M,q('[data-pane=die]')); }
     });
+    /* goals + rosetta panes */
+    benchGoalsPane(M,q('[data-pane=goals]'),()=>code.value);
+    const loadIntoEditor=(src)=>{
+      codeUndo=code.value;
+      code.value=src; S.benchCode=src; save();
+      gutSig=''; paintGutter();
+      root.querySelector('[data-tab=code]').click();
+    };
+    const paintRosetta=()=>benchRosettaPane(q('[data-pane=rosetta]'),q('[name=bpreset]').value,loadIntoEditor);
+    paintRosetta();
+    root.querySelector('[data-tab=rosetta]').addEventListener('click',paintRosetta);
     /* waveforms */
     const paintWave=benchWavePanel(M,q('.bw-wavewrap'));
     /* terminal input -> USART3 RX */
@@ -8230,8 +9360,23 @@ function renderBench(c){
       rows.innerHTML=Object.values(P.regs).map(r=>{
         const chg=prevVals[r.addr]!==undefined&&prevVals[r.addr]!==r.val;
         prevVals[r.addr]=r.val;
-        return `<div class="bw-regrow${chg?' chg':''}" data-a="${r.addr}"><span>${r.n}</span><span class="rv">${hex(r.val)}</span></div>`;
+        const lw=M.lastWriter.get(r.addr);
+        const wm=M.bpRegs.get(r.addr);
+        return `<div class="bw-regrow${chg?' chg':''}" data-a="${r.addr}"><span>${r.n}</span>`+
+          `<button class="bw-wchip${wm?' on':''}" data-a="${r.addr}" title="${wm?'watchpoint: break on '+({w:'write',r:'read',rw:'read/write'})[wm]+' — click to cycle':'watchpoint: click to break when this register is written'}">⏸${wm||''}</button>`+
+          (lw?`<button class="bw-lchip" data-l="${lw}" title="last written by line ${lw} — click to jump to it">↩ L${lw}</button>`:'')+
+          `<span class="rv">${hex(r.val)}</span></div>`;
       }).join('');
+      rows.querySelectorAll('.bw-lchip').forEach(el=>el.addEventListener('click',e=>{
+        e.stopPropagation(); jumpLine(+el.dataset.l);
+      }));
+      rows.querySelectorAll('.bw-wchip').forEach(el=>el.addEventListener('click',e=>{
+        e.stopPropagation();
+        const a=+el.dataset.a, cur=M.bpRegs.get(a);
+        const next={undefined:'w',w:'r',r:'rw',rw:undefined}[cur];
+        if (next) M.bpRegs.set(a,next); else M.bpRegs.delete(a);
+        paintRegs();
+      }));
       rows.querySelectorAll('.bw-regrow').forEach(el=>el.addEventListener('click',()=>{
         const slot=[...Object.values(P.regs)].find(r=>r.addr===+el.dataset.a); if(!slot) return;
         dec.innerHTML=`<b class="mono">${psel.value}.${slot.n}</b> @ ${hex(slot.addr)} = <b class="mono">${hex(slot.val)}</b>`+
@@ -8251,14 +9396,18 @@ function renderBench(c){
       }
       st.sys.innerHTML=`SYSCLK <b>${M.clk.sys.toFixed(0)} MHz</b> · HCLK <b>${M.clk.hclk.toFixed(0)}</b> · APB1 <b>${M.clk.p1.toFixed(1)}</b> · APB2 <b>${M.clk.p2.toFixed(1)}</b>${M.clk.latViol?' · <span class="bwfault">LATENCY LOW</span>':''}`;
       st.up.innerHTML=`t = <b>${fmtUs(M.t/1000)}</b>${M.resetCount?` · resets <b>${M.resetCount}</b>`:''}`;
+      const bh=M.bpHit;
       st.state.innerHTML=M.fault?`<span class="bwfault">${M.fault.kind}: ${esc(M.fault.detail)}</span>`
-        : M.running ? (M.paused?'<b>paused</b>':'<b style="color:var(--good)">running</b>') : 'idle';
+        : M.running ? (M.paused
+            ? (bh?`<b style="color:var(--warn,#e0a030)">⏸ break: ${bh.addr!=null?(NAMEOF.get(bh.addr)||hex(bh.addr))+' '+bh.rw+(bh.line>0?' at line '+bh.line:bh.line===-1?' by hardware':''):'line '+bh.line}</b>`:'<b>paused</b>')
+            :'<b style="color:var(--good)">running</b>') : 'idle';
       st.adv.textContent=M.advisories.length?('⚠ '+M.advisories[M.advisories.length-1]):'';
+      q('.bw-pause').textContent=(M.running&&M.paused)?'resume':'pause';
     };
     let lastP=0;
     const loop=(ts)=>{
       if (!root.isConnected){ M.off('term',termFn); return; }
-      if (ts-lastP>(REDUCED?500:120)){ lastP=ts; paintStatus(); paintRegs(); paintWave(); }
+      if (ts-lastP>(REDUCED?500:120)){ lastP=ts; paintStatus(); paintRegs(); paintWave(); paintGutter(); }
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
@@ -8287,7 +9436,7 @@ function renderBench(c){
       const bits=cfsrF.filter(x=>f.cfsr>>>x[1]&1).map(x=>`<b class="mono">${x[2]}</b> — ${x[4]}`);
       q('.bw-faultbox').innerHTML=`<div class="callout warn" style="margin-top:10px"><b>${f.kind}.</b> ${esc(f.detail)}${f.addr!=null?' · address '+hex(f.addr):''}<br>
         CFSR = <span class="mono">${hex(f.cfsr)}</span><br>${bits.join('<br>')}
-        <br><span class="bw-note">the machine is halted — press run (fresh start) or power cycle. Mission 02 teaches this triage.</span></div>`;
+        <br><span class="bw-note">the machine is halted — press run (fresh start) or power cycle. Nothing is ever bricked here: this fault is a lesson, not a loss. Mission 02 teaches the triage.</span></div>`;
     });
     q('.bw-pause').addEventListener('click',()=>{
       if (!BENCH_CTL) return;
@@ -8299,7 +9448,7 @@ function renderBench(c){
     q('.bw-pwr').addEventListener('click',()=>{ M.runId++; M.running=false; BENCH_CTL=null; M.reset(false); M.resetCount=0; term.textContent=''; errEl.textContent=''; M.advisories.length=0; paintStatus(); paintRegs(); });
     q('[name=bspeed]').addEventListener('change',e=>{ M.speed={'0.1':0.1,'1':1,'10':10,'max':Infinity}[e.target.value]; M.wall0=performance.now(); M.virt0=M.t; });
     M.on('status',paintStatus);
-    paintStatus(); paintRegs();
+    paintStatus(); paintRegs(); paintGutter();
     if (preset){ q('.bw-run').click(); }
   });
   c.innerHTML=`
@@ -8308,7 +9457,10 @@ function renderBench(c){
   <p class="lede">A live F439 you can't brick: write CMSIS-shaped code against the real register map, run it, and watch the board, the registers and the clock tree react. Every rule it enforces cites the manual — including the ways it lets you fail.</p>
   <div id="${id}" class="bw-live">
     <div class="bench-toolbar">
-      <select name="bpreset" title="preset programs">${Object.entries(BENCH_PRESETS).map(([k,p])=>`<option value="${k}">${esc(p.title)}</option>`).join('')}</select>
+      <select name="bpreset" title="preset programs">
+        <optgroup label="presets">${Object.entries(BENCH_PRESETS).map(([k,p])=>`<option value="${k}">${esc(p.title)}</option>`).join('')}</optgroup>
+        <optgroup label="⚠ break it on purpose">${Object.entries(FAULT_SCENARIOS).map(([k,p])=>`<option value="${k}">${esc(p.title)}</option>`).join('')}</optgroup>
+      </select>
       <span class="bsep"></span>
       <button class="btn primary bw-run">&#9654; run</button>
       <button class="btn bw-pause">pause</button>
@@ -8317,21 +9469,28 @@ function renderBench(c){
       <span class="bsep"></span>
       <button class="btn bw-pwr" title="cold reset: clears RCC_CSR flags and the backup domain">power cycle</button>
       <select name="bspeed" title="virtual time vs wall time"><option value="0.1">0.1×</option><option value="1" selected>1×</option><option value="10">10×</option><option value="max">MAX</option></select>
+      <button class="btn bw-share" title="copy a link that reconstructs this exact code — no server, the code lives in the URL">share link</button>
       <label style="font-size:11px;margin-left:auto"><input type="checkbox" name="blatch"> latch B1</label>
     </div>
+    <div class="bw-scenote"></div>
     <div class="bench-grid" style="margin-top:12px">
       <div>
-        <div class="bench-tabs"><button class="on" data-tab="board">Board</button><button data-tab="die">Die</button></div>
+        <div class="bench-tabs"><button class="on" data-tab="board">Board</button><button data-tab="die">Die</button><button data-tab="goals">Goals</button></div>
         <div>
           <div class="bench-pane" data-pane="board"></div>
           <div class="bench-pane" data-pane="die" style="display:none"><p class="bw-note">The die view (live buses + clock tree) arrives with the signal phase.</p></div>
+          <div class="bench-pane" data-pane="goals" style="display:none"></div>
         </div>
       </div>
       <div>
-        <div class="bench-tabs"><button class="on" data-tab="code">Code</button><button data-tab="io">Terminal</button><button data-tab="regs">Registers</button></div>
+        <div class="bench-tabs"><button class="on" data-tab="code">Code</button><button data-tab="io">Terminal</button><button data-tab="regs">Registers</button><button data-tab="rosetta">Rosetta</button></div>
         <div>
           <div class="bench-pane" data-pane="code">
-            <textarea class="bw-code" spellcheck="false" aria-label="bench firmware source"></textarea>
+            <div class="bw-codewrap">
+              <div class="bw-gutter" aria-hidden="true"></div>
+              <textarea class="bw-code" spellcheck="false" aria-label="bench firmware source"></textarea>
+            </div>
+            <div class="bw-coderow"><span class="bw-linesum">gutter: heat = register traffic per line · click a number to set a breakpoint</span><button class="btn bw-undo" style="font-size:11px;display:none" title="bring back what was in the editor before the last preset/scenario load">undo load</button><button class="btn bw-bpclear" style="font-size:11px">clear breakpoints</button></div>
             <div class="bw-err"></div>
             <p class="bw-note">CMSIS-shaped JS: <code>RCC.AHB1ENR |= 1&lt;&lt;1</code>, <code>GPIOB.BSRR = 1&lt;&lt;7</code>, <code>delay_ms(n)</code>, <code>print(...)</code>, and ISRs as named functions (<code>function SysTick_Handler(){...}</code>). Loops need <code>{ }</code>. The register names are exactly the Registers tab's.</p>
           </div>
@@ -8339,13 +9498,18 @@ function renderBench(c){
             <div class="bw-term" aria-live="polite"></div>
             <input type="text" name="btin" placeholder="type + Enter → USART3 RX (needs UE+RE in CR1)" style="width:100%;margin-top:8px" aria-label="serial input to USART3">
             <div class="bw-wavewrap"></div>
-            <p class="bw-note" style="margin-top:8px">» lines are host-side <code>print()</code>; plain text is USART3 TX at your BRR (the terminal itself expects 115200 8N1 — wrong BRR garbles). Waveforms: PB0/PB7/PB14/PC13, 1 s window; PWM renders as a duty band.</p>
+            <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
+              <button class="btn bw-vcd" style="font-size:11px" title="Value Change Dump — the format real logic analyzers speak">download .vcd</button>
+              <span class="bw-note">open the capture in PulseView or GTKWave — the same tools you'd point at real pins</span>
+            </div>
+            <p class="bw-note" style="margin-top:8px">» lines are host-side <code>print()</code>; plain text is USART3 TX at your BRR (the terminal itself expects 115200 8N1 — wrong BRR garbles). Waveforms: PB0/PB7/PB14/PC13, 1 s window; PWM renders as a duty band; the top lane decodes USART3 TX bytes.</p>
           </div>
           <div class="bench-pane" data-pane="regs" style="display:none">
             <select name="bper" style="margin-bottom:8px"></select>
             <div class="bw-regs" style="max-height:260px;overflow-y:auto"></div>
             <div class="bw-dec" style="margin-top:10px;font-size:12.5px"></div>
           </div>
+          <div class="bench-pane" data-pane="rosetta" style="display:none"></div>
         </div>
       </div>
     </div>
@@ -8366,6 +9530,7 @@ VIEWS.push({id:'wiring', nav:'Wiring lab', render:renderWiring});
 VIEWS.push({id:'tracer', nav:'Signal tracer', render:renderTracer});
 VIEWS.push({id:'gloss', nav:'Glossary', render:renderGlossary});
 VIEWS.push({id:'bench', nav:'Virtual bench', render:renderBench});
+VIEWS.push({id:'drill', nav:null, render:renderDrill});     /* no sidebar slot — home card + #drill */
 for (const m of MISSIONS){
   VIEWS.push({id:m.id, nav:m.title, render:(c)=>{
     m.render(c);
@@ -8394,13 +9559,16 @@ if (glosschk){
   if (S.gloss) glossWatch(true);
 }
 paintXP();
-/* boot: route the hash; #view@g=key opens a glossary term, #bench@p=id (or #p=id) preloads a bench preset */
+/* boot: route the hash; #view@g=key opens a glossary term, #bench@p=id (or #p=id) preloads a
+   bench preset, #bench@c=<blob> reconstructs shared code (lzw+base64url, consumed once) */
 {
   const h=(location.hash||'').slice(1);
   const gm=h.match(/(?:^|@)g=([\w-]+)/);
   const pm=h.match(/(?:^|@)p=([\w-]+)/);
+  const cm=h.match(/(?:^|@)c=([\w-]+)/);
+  if (cm){ try{ BENCH_CODE_PENDING=lzwDec(cm[1]); }catch(e){ BENCH_CODE_PENDING=null; } }
   let view=h.includes('@') ? h.slice(0,h.indexOf('@')) : (h.includes('=') ? '' : h);
-  if (!view) view = pm ? 'bench' : 'home';
+  if (!view) view = (pm||BENCH_CODE_PENDING!=null) ? 'bench' : 'home';
   if (pm) BENCH_PENDING=pm[1];
   go(view || 'home');
   if (gm) glossOpen(gm[1]);
