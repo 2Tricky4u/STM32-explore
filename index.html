@@ -411,6 +411,7 @@ canvas.bw-wave{display:block;width:100%;height:150px}
 .bw-wchip.on{color:#ff5040;border-color:#ff5040}
 .bw-wchip:hover{color:#ff5040}
 .bw-regrow.lit{background:rgba(224,160,48,.18)}
+.bw-lastop{fill:var(--accent);font-size:11px;font-family:ui-monospace,Menlo,monospace;font-weight:700}
 
 /* ---- bench phase 4: goals + rosetta ---- */
 .bw-goal{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px}
@@ -425,11 +426,20 @@ canvas.bw-wave{display:block;width:100%;height:150px}
 .rl{display:block;padding:0 4px;border-radius:3px}
 .rl.rl-hi{background:rgba(80,160,255,.16);outline:1px solid rgba(80,160,255,.35)}
 
-/* ---- phase 5: priority-nibble split, drill options ---- */
+/* ---- phase 5: priority-nibble split, drill options, range sliders ---- */
 .nbit{display:inline-block;width:16px;text-align:center;border:1px solid var(--line);border-radius:3px;margin:0 1px;font-family:ui-monospace,Menlo,monospace}
 .nbit.pre{color:var(--accent);border-color:var(--accent)}
 .nbit.sub{color:var(--muted);border-style:dashed}
-.quiz-opts .opt{margin:6px 0}
+.quiz-opts .opt{display:block;padding:8px 12px;border-radius:6px;cursor:pointer;border:1px solid var(--line);margin:6px 0;font-size:14px}
+.quiz-opts .opt:hover{background:var(--surface);border-color:var(--accent)}
+.quiz-opts .opt.correct{border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,var(--surface))}
+.quiz-opts .opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--surface))}
+input[type=range]{-webkit-appearance:none;appearance:none;height:18px;background:transparent;cursor:ew-resize;padding:0}
+input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--line) var(--rstop,100%),rgba(224,64,48,.5) var(--rstop,100%))}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--line) var(--rstop,100%),rgba(224,64,48,.5) var(--rstop,100%))}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid var(--accent);border-radius:50%;background:var(--surface,#fff)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;margin-top:-5px;width:14px;height:14px;border:2px solid var(--accent);border-radius:50%;background:var(--surface,#fff)}
+input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 
 @media (prefers-reduced-motion: reduce){
   *{transition:none!important;animation:none!important}
@@ -1546,15 +1556,15 @@ function timerWidget(){
       for(let c=0;c<=3;c++) mk('line',{x1:c*per,y1:10,x2:c*per,y2:100,stroke:'var(--line)','stroke-dasharray':'3 3'});
       mk('path',{d,fill:'none',stroke:'var(--accent)','stroke-width':2.5,'stroke-linejoin':'round'});
       if (ccr>arr+1){                                        /* CCR beyond the period: compare never fires */
-        mk('rect',{x:0,y:10,width:W,height:14,fill:'rgba(224,64,48,.12)'});
-        mk('text',{x:W/2,y:21,fill:'var(--bad)','font-size':10,'text-anchor':'middle','font-family':'monospace'})
+        mk('rect',{x:0,y:44,width:W,height:20,fill:'rgba(224,64,48,.16)'});
+        mk('text',{x:W/2,y:58,fill:'var(--bad)','font-size':10,'text-anchor':'middle','font-family':'monospace'})
           .textContent='CCR > ARR+1 — the compare NEVER matches: stuck at 100% (the red zone on the CCR slider)';
       }
       mk('text',{x:6,y:112,fill:'var(--muted)','font-size':10,'font-family':'monospace'}).textContent='one period = (PSC+1)(ARR+1)/90MHz — PWM mode 1, OCxM=110, up-counting';
       /* keep the sliders in step with the numbers */
       [['psc','pscr'],['arr','arrr'],['ccr','ccrr']].forEach(([n,r])=>{ const el=g(r); if(el&&+el.value!==+g(n).value) el.value=g(n).value; });
       const cr=g('ccrr');
-      if (cr){ const pct=Math.min(100,(arr+1)/2000*100); cr.style.background=`linear-gradient(90deg, var(--surface2) ${pct}%, rgba(224,64,48,.25) ${pct}%)`; }
+      if (cr) cr.style.setProperty('--rstop',Math.min(100,(arr+1)/2000*100).toFixed(1)+'%');   /* red = CCR values that never match */
       const dot=box.querySelector('.pwmdot');
       if (dot){ dot.style.opacity=(0.12+0.88*duty).toFixed(2);
         dot.style.boxShadow=`0 0 ${Math.round(14*duty)}px ${Math.round(4*duty)}px rgba(67,224,124,${(0.75*duty).toFixed(2)})`; }
@@ -8873,7 +8883,7 @@ function benchDieScene(M,mount){
   mount.innerHTML='';
   const NS='http://www.w3.org/2000/svg';
   const svg=document.createElementNS(NS,'svg');
-  svg.setAttribute('viewBox','0 0 560 226'); svg.style.width='100%';
+  svg.setAttribute('viewBox','0 0 560 242'); svg.style.width='100%';  /* bottom strip = live bus readout */
   const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;};
   const wires={};
   for (const [k,d] of Object.entries(BENCH_DWIRES)) wires[k]=mk('path',{d,class:'tr-wire','data-w':k});
@@ -8891,7 +8901,7 @@ function benchDieScene(M,mount){
     if (el.getPointAtLength&&el.getTotalLength){ const pt=el.getPointAtLength(el.getTotalLength()/2); mx=pt.x; my=pt.y-5; }
     wlabels[k]=mk('text',{x:mx,y:my,class:'tr-sub','text-anchor':'middle',opacity:0,'pointer-events':'none'});
   }
-  const lastLbl=mk('text',{x:10,y:222,class:'tr-sub','text-anchor':'start'});
+  const lastLbl=mk('text',{x:12,y:237,class:'bw-lastop','text-anchor':'start'});
   const NAMEOF=new Map();
   for (const [pn,P] of Object.entries(M.per)) for (const r of Object.values(P.regs)) NAMEOF.set(r.addr,pn+'.'+r.n);
   mount.appendChild(svg);
@@ -8934,14 +8944,21 @@ function benchDieScene(M,mount){
 /* logic analyzer: edge-event step traces + duty bands on a canvas */
 function benchWavePanel(M,mount){
   const cv=document.createElement('canvas');
-  cv.className='bw-wave'; cv.width=720; cv.height=150;
+  cv.className='bw-wave'; cv.width=1440; cv.height=300;    /* 2× backing store — crisp when stretched */
   mount.appendChild(cv);
   const g=cv.getContext('2d');
   const COLS={PB0:'#43e07c',PB7:'#4aa8ff',PB14:'#ff5040',PC13:'#d9a13c'};
   const paint=()=>{
     const chans=M.watchPins.concat(['PC13']);
     const win=1e9, t1=M.t, t0=t1-win;
+    g.setTransform(2,0,0,2,0,0);                           /* draw in 720×150 logical coords */
     g.fillStyle='#0b0e12'; g.fillRect(0,0,720,150);
+    if (M.t===0){                                          /* cold machine: say so instead of a void */
+      g.fillStyle='#5a646e'; g.font='11px monospace'; g.textAlign='center';
+      g.fillText('logic analyzer — run something and PB0 / PB7 / PB14 / PC13 trace here',360,78);
+      g.textAlign='left';
+      return;
+    }
     g.strokeStyle='#22282f'; g.beginPath();
     for (let i=1;i<10;i++){ const x=i*72; g.moveTo(x,0); g.lineTo(x,150); }
     g.stroke();
@@ -9403,6 +9420,7 @@ function renderBench(c){
             :'<b style="color:var(--good)">running</b>') : 'idle';
       st.adv.textContent=M.advisories.length?('⚠ '+M.advisories[M.advisories.length-1]):'';
       q('.bw-pause').textContent=(M.running&&M.paused)?'resume':'pause';
+      if (M.paused||!M.running) paintWave();               /* end states get a guaranteed crisp trace */
     };
     let lastP=0;
     const loop=(ts)=>{
