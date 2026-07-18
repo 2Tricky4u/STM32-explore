@@ -782,7 +782,7 @@ const RANKS = [
    challenge + all wiring-lab tasks + first-run of each bench preset
    + every bench goal (15 each).
    Recomputed by the data-check harness — keep in sync when adding awards. */
-const XP_MAX = 1315;
+const XP_MAX = 1555;
 function paintXP(){
   document.getElementById('xpval').textContent = S.xp;
   const max = XP_MAX;
@@ -7985,13 +7985,17 @@ function benchADC(M){
   };
   A.DR.onRead=()=>{ A.SR.val&=~(1<<1); return A.DR.val; };                  /* read clears EOC — §13.13.14 */
 }
+/* one 32-bit word through the F4 CRC unit's exact step (poly 0x04C11DB7 — RM0090 §4.3).
+   Shared by the peripheral model, the goal verifiers and the hash-chain widget: one
+   function, three callers, provably the same CRC. */
+function crc32w(word,acc){
+  let crc=(acc^word)>>>0;
+  for (let i=0;i<32;i++) crc=((crc&0x80000000)?((crc<<1)^0x04C11DB7):(crc<<1))>>>0;
+  return crc>>>0;
+}
 function benchCRC(M){
   const C=M.per.CRC.regs;
-  C.DR.onWrite=(v)=>{
-    let crc=(C.DR.val^v)>>>0;
-    for (let i=0;i<32;i++) crc=((crc&0x80000000)?((crc<<1)^0x04C11DB7):(crc<<1))>>>0;  /* fixed poly — RM0090 §4.3 */
-    C.DR.val=crc>>>0;
-  };
+  C.DR.onWrite=(v)=>{ C.DR.val=crc32w(v,C.DR.val); };
   C.CR.onWrite=(v)=>{ if(v&1) C.DR.val=0xFFFFFFFF; };
 }
 function benchRNG(M){
@@ -8468,10 +8472,11 @@ function benchTransform(src){
 
 /* ---- 6. Runner: sandbox, pacing, interrupts ---- */
 function benchAttachIrq(M){
-  M.vec={}; M.irqActive=[]; M.irqN={};
+  M.vec={}; M.irqActive=[]; M.irqN={}; M.irqLat=[]; M.pendT={};
   M.pendExc=(name)=>{
     const v=BENCH_VECTORS.find(x=>x[0]===name); if(!v) return;
     M.pended=M.pended||new Set(); M.pended.add(name);
+    if (!(name in M.pendT)) M.pendT[name]=M.t;              /* first-pend time, for latency stats */
     if (v[2]>=0){                                           /* reflect in ISPR for register truth */
       const r=M.per.NVIC.regs['ISPR'+(v[2]>>5)]; if(r) r.val|=(1<<(v[2]&31));
     }
@@ -8505,6 +8510,11 @@ function benchAttachIrq(M){
   M.irqDispatch=async(due)=>{
     M.pended.delete(due.name);
     M.irqN=M.irqN||{}; M.irqN[due.name]=(M.irqN[due.name]||0)+1;
+    if (due.name in M.pendT){                               /* pend→entry latency, ns */
+      M.irqLat.push({name:due.name,t:M.t,lat:M.t-M.pendT[due.name]});
+      if (M.irqLat.length>512) M.irqLat.splice(0,256);
+      delete M.pendT[due.name];
+    }
     const v=BENCH_VECTORS.find(x=>x[0]===due.name);
     if (v[2]>=0){ const r=M.per.NVIC.regs['ISPR'+(v[2]>>5)]; if(r) r.val&=~(1<<(v[2]&31)); }
     M.irqActive.push(due);
@@ -8852,6 +8862,493 @@ while (1) {
   delay_ms(1000);
   print("BKP0R = 0x" + RTC_BKP.BKP0R.toString(16) + "  (RTC seconds: " + (RTC.TR & 0x7F).toString(16) + ")");
 }`},
+
+ /* ---- flight-recorder project presets (stages FR-01..FR-12) ---- */
+ fr_boot:{title:'FR-01 · preflight: 180 MHz + boot report + CRC self-test', mission:'p1', code:
+`// FR-01 · preflight. The full 180 MHz liturgy (m4), then prove the plumbing
+// the recorder will live on: the wire, the reset forensics, the CRC unit.
+RCC.APB1ENR |= 1<<28;                    // PWR clock
+PWR.CR |= 3<<14;                         // VOS scale 1
+FLASH.ACR = (FLASH.ACR & ~15) | 5;       // 5 WS BEFORE the speed — RM0090 §3.5.1
+RCC.CR |= (1<<18) | (1<<16);             // HSE bypass+on (8 MHz from ST-LINK)
+while (!(RCC.CR & (1<<17))) { }
+RCC.PLLCFGR = 4 | (180<<6) | (0<<16) | (1<<22) | (8<<24);   // 8/4*180/2 = 180 MHz
+RCC.CR |= 1<<24;
+while (!(RCC.CR & (1<<25))) { }
+PWR.CR |= 1<<16;  while (!(PWR.CSR & (1<<16))) { }          // over-drive
+PWR.CR |= 1<<17;  while (!(PWR.CSR & (1<<17))) { }
+RCC.CFGR = (RCC.CFGR & ~0xFCF3) | (4<<13) | (5<<10) | 2;    // APB1 /4, APB2 /2
+while (((RCC.CFGR >> 2) & 3) != 2) { }
+
+// The boot report goes on the WIRE, not just a debugger: PCLK1 is now 45 MHz,
+// so USARTDIV = 45e6/(16*115200) = 24.414 -> mantissa 24, fraction 7.
+RCC.APB1ENR |= 1<<18;
+USART3.BRR = (24<<4) | 7;
+USART3.CR1 = (1<<13) | (1<<3) | (1<<2);
+function putc(c){ while (!(USART3.SR & (1<<7))) { } USART3.DR = c.charCodeAt(0); }
+function puts(s){ for (const ch of s) { putc(ch); } putc('\\r'); putc('\\n'); }
+
+// Who killed us last time? RCC_CSR remembers (m13).
+const csr = RCC.CSR;
+let why = "";
+if (csr & (1<<26)) { why += " PIN"; }
+if (csr & (1<<27)) { why += " POR"; }
+if (csr & (1<<28)) { why += " SFT"; }
+if (csr & (1<<29)) { why += " IWDG"; }
+puts("FR-01 BOOT sys=180MHz ws=5 rst=" + (why || "none"));
+
+// CRC self-test: the journal (FR-07/08) lives or dies by this unit.
+RCC.AHB1ENR |= 1<<12;
+CRC.CR = 1;                              // reset the remainder to 0xFFFFFFFF
+CRC.DR = 0x46523031;                     // "FR01"
+puts("crc=" + (CRC.DR >>> 0).toString(16));
+print("preflight complete — banner and self-test are on the terminal tab.");`},
+
+ fr_whoami:{title:'FR-02 · the sensor: WHO_AM_I, defensively', mission:'p2', code:
+`// FR-02 · first contact with the VS-3X accelerometer on SPI1.
+// Rule one of sensor drivers: before trusting a single sample, ask the chip
+// WHO it is — and survive the answer never coming.
+RCC.AHB1ENR |= (1<<0) | (1<<3);          // GPIOA (SCK/MISO/MOSI), GPIOD (CS)
+RCC.APB2ENR |= 1<<12;                    // SPI1
+GPIOA.MODER = (GPIOA.MODER & ~((3<<10)|(3<<12)|(3<<14))) | (2<<10)|(2<<12)|(2<<14);   // PA5/6/7 AF
+GPIOA.AFRL  = (GPIOA.AFRL & ~(0xFFF<<20)) | (5<<20)|(5<<24)|(5<<28);                  // AF5 = SPI1
+GPIOD.MODER = (GPIOD.MODER & ~(3<<28)) | (1<<28);   // PD14: plain-GPIO chip select (mspi)
+GPIOD.BSRR = 1<<14;                      // CS idles HIGH — nobody selected
+SPI1.CR1 = (1<<9) | (1<<8) | (1<<6) | (1<<2) | (3<<3);   // SSM|SSI|SPE|MSTR, /16 — §28.3.10!
+
+function cs(sel){ GPIOD.BSRR = sel ? (1<<30) : (1<<14); }
+function xfer(b){                        // every SPI "read" is a write (mspi)
+  SPI1.DR = b;
+  let guard = 5000;
+  while (!(SPI1.SR & 1)) {               // RXNE — the exchange completed
+    if (!guard--) { return -1; }         // timeout: dead bus must not hang the recorder
+  }
+  return SPI1.DR;
+}
+
+cs(1);
+xfer(0x8F);                              // cmd byte: bit7 READ | addr 0x0F (WHO_AM_I)
+const id = xfer(0x00);                   // clock out the answer
+cs(0);
+if (id == 0x3F) {
+  print("VS-3X answered WHO_AM_I = 0x3f — the bus is alive, the driver may proceed.");
+} else if (id == 0xFF) {
+  print("read 0xFF — a floating bus. Check CS (PD14 low during the transfer?) and wiring.");
+} else {
+  print("WHO_AM_I = 0x" + (id & 0xFF).toString(16) + " — wrong chip? wrong address?");
+}
+// next: enable sampling (write 0x01 to CTRL1 @0x20) and poll STATUS @0x27 —
+// FR-03 does exactly that, on a timer.`},
+
+ fr_cyccnt:{title:'FR-03 · timestamps: CYCCNT + a 100 Hz metronome', mission:'p3', code:
+`// FR-03 · time you can defend. CYCCNT (m12) is the recorder's clock;
+// TIM3 is its metronome. Every sample gets a cycle-exact timestamp.
+DWT.DEMCR |= 1<<24;                      // TRCENA: light the trace island first
+DWT.CTRL  |= 1;                          // CYCCNTENA
+DWT.CYCCNT = 0;
+
+RCC.AHB1ENR |= (1<<0) | (1<<3);          // SPI bring-up — FR-02's moves, condensed
+RCC.APB2ENR |= 1<<12;
+GPIOA.MODER = (GPIOA.MODER & ~((3<<10)|(3<<12)|(3<<14))) | (2<<10)|(2<<12)|(2<<14);
+GPIOA.AFRL  = (GPIOA.AFRL & ~(0xFFF<<20)) | (5<<20)|(5<<24)|(5<<28);
+GPIOD.MODER = (GPIOD.MODER & ~(3<<28)) | (1<<28);
+GPIOD.BSRR = 1<<14;
+SPI1.CR1 = (1<<9) | (1<<8) | (1<<6) | (1<<2);
+function cs(sel){ GPIOD.BSRR = sel ? (1<<30) : (1<<14); }
+function xfer(b){ SPI1.DR = b; while (!(SPI1.SR & 1)) { } return SPI1.DR; }
+cs(1); xfer(0x20); xfer(0x01); cs(0);    // CTRL1=1: the VS-3X samples at 100 Hz
+
+RCC.APB1ENR |= 1<<1;                     // TIM3 at 100 Hz: 16 MHz /(15+1)/(9999+1)
+TIM3.PSC = 15; TIM3.ARR = 9999; TIM3.DIER = 1; TIM3.CR1 = 1;
+NVIC.ISER0 = 1<<29;                      // IRQ 29
+
+let n = 0, last = 0, sum = 0, min = 1e9, max = 0;
+function TIM3_IRQHandler(){
+  TIM3.SR = 0;
+  const t = DWT.CYCCNT;                  // stamp FIRST — before the slow SPI work
+  cs(1); xfer(0xE8);                     // READ | auto-increment from OUT_X_L (0x28)
+  xfer(0); xfer(0); xfer(0); xfer(0); const zl = xfer(0), zh = xfer(0);
+  cs(0);
+  if (n > 0) {
+    const dt = (t - last) >>> 0;         // UNSIGNED delta: correct across one wrap (m12)
+    sum += dt; if (dt < min) { min = dt; } if (dt > max) { max = dt; }
+  }
+  last = t; n++;
+}
+while (n < 30) { wfi(); }
+TIM3.CR1 = 0;
+const mean = sum / (n - 1);
+print("30 samples. mean interval " + Math.round(mean) + " cycles = " + (mean/16000).toFixed(2) + " ms at 16 MHz");
+print("jitter min/max: " + min + " / " + max + " cycles. THAT is a timestamp you can defend.");
+print("wrap check: 2^32 cycles at 180 MHz = 23.86 s — unsigned subtraction survives one wrap.");`},
+
+ fr_ring:{title:'FR-04 · the ring buffer: ISR feeds, main drains', mission:'p4', code:
+`// FR-04 · the ring. The ISR produces at a fixed 100 Hz; the consumer is slow
+// and bursty. The ring absorbs the mismatch — IF the discipline holds:
+// power-of-two size, & (N-1) wrapping, ISR owns head, main owns tail.
+const N = 64;                            // MUST be a power of two: & (N-1) wraps for free
+const ring = new Array(N);
+let head = 0, tail = 0, produced = 0, consumed = 0, lost = 0;
+
+RCC.APB1ENR |= 1<<1;
+TIM3.PSC = 15; TIM3.ARR = 9999; TIM3.DIER = 1; TIM3.CR1 = 1;   // 100 Hz
+NVIC.ISER0 = 1<<29;
+
+function TIM3_IRQHandler(){              // PRODUCER — touches head only
+  TIM3.SR = 0;
+  const next = (head + 1) & (N - 1);
+  if (next == tail) {                    // full. A recorder overwrites the OLDEST:
+    tail = (tail + 1) & (N - 1);         // the crash you are recording is at the END.
+    lost++;                              // (drop-newest keeps old data — wrong tool here)
+  }
+  ring[head] = t_ns();                   // the "sample": a timestamp for now
+  head = next;
+  produced++;
+}
+
+while (consumed < 100) {                 // CONSUMER — slow on purpose
+  delay_ms(70);                          // ~7 samples pile up per nap
+  while (tail != head) {
+    const s = ring[tail]; tail = (tail + 1) & (N - 1);
+    consumed++;
+  }
+}
+TIM3.CR1 = 0;
+bus.write32(0x200003F0, consumed);       // mailbox: the FR-04 goal reads these
+bus.write32(0x200003F4, lost);
+print("produced " + produced + " · consumed " + consumed + " · lost " + lost);
+print("experiment: N = 4 makes 'lost' climb — then defend overwrite-oldest to yourself.");`},
+
+ fr_dma:{title:'FR-05 · DMA acquisition: the CPU never reads DR', mission:'p5', code:
+`// FR-05 · hands off. DMA2 moves the sensor burst while the CPU does nothing.
+// RM0090 Table 43 is LAW: SPI1_RX = DMA2 Stream0/channel 3, SPI1_TX = Stream3/channel 3.
+RCC.AHB1ENR |= (1<<0) | (1<<3) | (1<<22);   // + DMA2
+RCC.APB2ENR |= 1<<12;
+GPIOA.MODER = (GPIOA.MODER & ~((3<<10)|(3<<12)|(3<<14))) | (2<<10)|(2<<12)|(2<<14);
+GPIOA.AFRL  = (GPIOA.AFRL & ~(0xFFF<<20)) | (5<<20)|(5<<24)|(5<<28);
+GPIOD.MODER = (GPIOD.MODER & ~(3<<28)) | (1<<28);
+GPIOD.BSRR = 1<<14;
+SPI1.CR1 = (1<<9) | (1<<8) | (1<<6) | (1<<2);
+function cs(sel){ GPIOD.BSRR = sel ? (1<<30) : (1<<14); }
+function xfer(b){ SPI1.DR = b; while (!(SPI1.SR & 1)) { } return SPI1.DR; }
+cs(1); xfer(0x20); xfer(0x01); cs(0);    // sensor on (100 Hz)
+
+// the command burst lives in SRAM: READ|auto-inc @0x28, then 6 don't-cares
+bus.write8(0x20000000, 0xE8);
+for (let i = 1; i < 7; i++) { bus.write8(0x20000000 + i, 0); }
+SPI1.CR2 = 3;                            // RXDMAEN | TXDMAEN — §28.5.2
+
+function burst(dst){
+  DMA2.LIFCR = (1<<5) | (1<<27);         // clear stale TCIFs FIRST — the m8 classic
+  DMA2.S0PAR = 0x4001300C; DMA2.S0M0AR = dst;        DMA2.S0NDTR = 7;
+  DMA2.S3PAR = 0x4001300C; DMA2.S3M0AR = 0x20000000; DMA2.S3NDTR = 7;
+  DMA2.S0CR = (3<<25) | (1<<10) | 1;     // ch3 | MINC | EN — arm the RECEIVER first
+  cs(1);
+  DMA2.S3CR = (3<<25) | (1<<10) | 1;     // TX stream feeds the clock
+  while (!(DMA2.LISR & (1<<5))) { }      // TCIF0: all 7 answers landed in SRAM
+  cs(0);
+}
+
+let bursts = 0;
+while (bursts < 10) {
+  burst(0x20000100 + bursts * 8);
+  bursts++;
+  delay_ms(10);                          // one fresh sample per burst
+}
+const z = peek8(0x20000105) | (peek8(0x20000106) << 8);
+print("10 bursts, zero CPU reads of SPI1->DR. first Z = " + ((z << 16) >> 16) + " counts (1 g = 1000).");
+print("open the provenance gutter: DR was read by HARDWARE (line \\u2014), not by any line of yours.");`},
+
+ fr_sched:{title:'FR-06 · a scheduler you can read (+ budgets)', mission:'p6', code:
+`// FR-06 · the scheduler, demystified: cooperative round-robin with cycle
+// budgets. Zephyr gives you k_thread and a preemptive tick; THIS is the
+// truth underneath. (m18 builds the preemptive PendSV version.)
+DWT.DEMCR |= 1<<24; DWT.CTRL |= 1;       // budgets are measured in cycles
+
+RCC.AHB1ENR |= (1<<0) | (1<<3);
+RCC.APB2ENR |= 1<<12;
+GPIOA.MODER = (GPIOA.MODER & ~((3<<10)|(3<<12)|(3<<14))) | (2<<10)|(2<<12)|(2<<14);
+GPIOA.AFRL  = (GPIOA.AFRL & ~(0xFFF<<20)) | (5<<20)|(5<<24)|(5<<28);
+GPIOD.MODER = (GPIOD.MODER & ~(3<<28)) | (1<<28);
+GPIOD.BSRR = 1<<14;
+SPI1.CR1 = (1<<9) | (1<<8) | (1<<6) | (1<<2);
+function cs(sel){ GPIOD.BSRR = sel ? (1<<30) : (1<<14); }
+function xfer(b){ SPI1.DR = b; while (!(SPI1.SR & 1)) { } return SPI1.DR; }
+cs(1); xfer(0x20); xfer(0x01); cs(0);
+
+let samples = 0, logged = 0, beats = 0;
+function t_sampler(){                    // poll DRDY, read XYZ when fresh
+  cs(1); xfer(0xA7); const drdy = xfer(0) & 1; cs(0);
+  if (drdy) {
+    cs(1); xfer(0xE8); xfer(0); xfer(0); xfer(0); xfer(0); xfer(0); xfer(0); cs(0);
+    samples++;
+  }
+}
+function t_logger(){
+  logged++;
+  if (logged % 200 == 0) { delay_us(1500); }   // every 200th run: a "compression stall"
+}
+function t_cli(){ beats++; }             // placeholder heartbeat
+
+const tasks = [
+  { name: "sampler", budget: 20000, runs: 0, over: 0, worst: 0 },
+  { name: "logger",  budget:  8000, runs: 0, over: 0, worst: 0 },
+  { name: "cli",     budget:  2000, runs: 0, over: 0, worst: 0 },
+];
+while (samples < 12) {                   // THE SCHEDULER. Yes, all of it.
+  for (const t of tasks) {
+    const c0 = DWT.CYCCNT;
+    if (t.name == "sampler") { t_sampler(); }        // (real ones jump via function
+    else if (t.name == "logger") { t_logger(); }     //  pointers — same idea)
+    else { t_cli(); }
+    const dc = (DWT.CYCCNT - c0) >>> 0;
+    t.runs++;
+    if (dc > t.worst) { t.worst = dc; }
+    if (dc > t.budget) { t.over++; }     // budget enforcement: detection, not prevention
+  }
+}
+for (const t of tasks) {
+  print(t.name + ": " + t.runs + " runs · worst " + t.worst + " cy · budget " + t.budget + (t.over ? "  EXCEEDED " + t.over + "x" : "  ok"));
+}
+bus.write32(0x200003E0, tasks[0].runs);  // mailboxes for the FR-06 goal
+bus.write32(0x200003E4, tasks[1].runs);
+bus.write32(0x200003E8, tasks[2].runs);
+bus.write32(0x200003EC, tasks[1].over);
+print("cooperative truth: when t_logger stalled, EVERYONE stalled. That is why m18 exists.");`},
+
+ fr_journal:{title:'FR-07 · the flash journal: append-only, CRC-sealed', mission:'p7', code:
+`// FR-07 · persistence. Records live in flash sector 22 (0x081C 0000 — RM0090 §3.4)
+// as [seq, t_ms, z<<16|x, crc]. Flash rules: unlock (§3.6.1), erase before
+// rewrite (§3.6.3), poll BSY (§3.6.4) — and programming only clears bits.
+RCC.AHB1ENR |= (1<<0) | (1<<3) | (1<<12);   // + CRC
+RCC.APB2ENR |= 1<<12;
+GPIOA.MODER = (GPIOA.MODER & ~((3<<10)|(3<<12)|(3<<14))) | (2<<10)|(2<<12)|(2<<14);
+GPIOA.AFRL  = (GPIOA.AFRL & ~(0xFFF<<20)) | (5<<20)|(5<<24)|(5<<28);
+GPIOD.MODER = (GPIOD.MODER & ~(3<<28)) | (1<<28);
+GPIOD.BSRR = 1<<14;
+SPI1.CR1 = (1<<9) | (1<<8) | (1<<6) | (1<<2);
+function cs(sel){ GPIOD.BSRR = sel ? (1<<30) : (1<<14); }
+function xfer(b){ SPI1.DR = b; while (!(SPI1.SR & 1)) { } return SPI1.DR; }
+cs(1); xfer(0x20); xfer(0x01); cs(0);
+
+FLASH.KEYR = 0x45670123;                 // the two keys — §3.6.1. Typo either one:
+FLASH.KEYR = 0xCDEF89AB;                 // bus error + CR locked until reset.
+function crc3(a, b, c){ CRC.CR = 1; CRC.DR = a; CRC.DR = b; CRC.DR = c; return CRC.DR >>> 0; }
+function fwait(){ while (FLASH.SR & (1<<16)) { } }          // BSY — §3.6.4 step 4
+function fword(a, v){ FLASH.CR = (2<<8) | 1; bus.write32(a, v); fwait(); FLASH.CR = 0; }
+
+const BASE = 0x081C0000, REC = 16;
+let n = 0, valid = 0;                    // boot pass: audit what survived
+while (n < 32 && bus.read32(BASE + n*REC) != 0xFFFFFFFF) {
+  const s = bus.read32(BASE+n*REC), t = bus.read32(BASE+n*REC+4), d = bus.read32(BASE+n*REC+8);
+  if (crc3(s, t, d) == bus.read32(BASE+n*REC+12)) { valid++; }
+  else { print("record " + n + " is TORN (bad CRC) — power died mid-write?"); }
+  n++;
+}
+print("boot: " + n + " records on flash, " + valid + " valid. (they SURVIVED the reset — that is the point)");
+if (n >= 24) {
+  print("journal filling — erasing sector 22 (SNB=26). Real 128 KB erase: ~1.3 s (DS9484).");
+  FLASH.CR = (1<<16) | (26<<3) | 2;      // SER | SNB | STRT — §3.6.3
+  fwait();
+  n = 0;
+}
+let w = 0;                               // append 6 fresh records
+while (w < 6) {
+  delay_ms(12);
+  cs(1); xfer(0xE8);
+  const xl = xfer(0), xh = xfer(0); xfer(0); xfer(0); const zl = xfer(0), zh = xfer(0);
+  cs(0);
+  const data = (((zl | (zh<<8)) << 16) | (xl | (xh<<8))) >>> 0;
+  const a = BASE + n*REC, seq = n, tms = Math.round(millis());
+  fword(a, seq); fword(a+4, tms); fword(a+8, data);
+  fword(a+12, crc3(seq, tms, data));     // seal LAST: a torn record can never look valid
+  n++; w++;
+}
+print("6 records appended (" + n + " total). Power-cycle and run again: they persist.");`},
+
+ fr_chain:{title:'FR-08 · the hash chain: edit one bit, break the tail', mission:'p8', code:
+`// FR-08 · tamper evidence. Each record's seal folds in the PREVIOUS seal —
+// so one flipped bit invalidates everything after it. An attacker must
+// rewrite the whole tail, and the tail never stops growing.
+// (A CRC chain proves STRUCTURE, not authorship — production adds SHA-256/
+// HMAC with a key. The structure is what we build here; the stage text has the rest.)
+RCC.AHB1ENR |= 1<<12;
+FLASH.KEYR = 0x45670123; FLASH.KEYR = 0xCDEF89AB;
+function crc3(a, b, c){ CRC.CR = 1; CRC.DR = a; CRC.DR = b; CRC.DR = c; return CRC.DR >>> 0; }
+function fwait(){ while (FLASH.SR & (1<<16)) { } }
+function fword(a, v){ FLASH.CR = (2<<8) | 1; bus.write32(a, v); fwait(); FLASH.CR = 0; }
+
+const BASE = 0x081E0000, REC = 12;       // sector 23: [seq, data, link]
+print("erasing sector 23 (SNB=27) for a clean chain...");
+FLASH.CR = (1<<16) | (27<<3) | 2; fwait();
+
+let prev = 0xFFFFFFFF;                   // genesis value
+for (let i = 0; i < 8; i++) {
+  const data = (0xACC00000 + i) >>> 0;
+  const link = crc3(i, data, prev);      // <- prev folds the entire history in
+  fword(BASE+i*REC, i); fword(BASE+i*REC+4, data); fword(BASE+i*REC+8, link);
+  prev = link;
+}
+print("8 chained records written. Now the ATTACK: clear one bit of record 3's data.");
+// program-as-AND clears a bit without an erase — the "perfect" silent edit:
+const od = bus.read32(BASE + 3*REC + 4);
+FLASH.CR = (2<<8) | 1; bus.write32(BASE + 3*REC + 4, (od & ~2) >>> 0); fwait(); FLASH.CR = 0;
+
+let broken = -1;                         // the AUDIT: recompute, trust NOTHING stored
+prev = 0xFFFFFFFF;
+for (let i = 0; i < 8; i++) {
+  const s = bus.read32(BASE+i*REC), d = bus.read32(BASE+i*REC+4), l = bus.read32(BASE+i*REC+8);
+  const expect = crc3(s, d, prev);
+  if (expect != l) { if (broken < 0) { broken = i; } print("record " + i + ": chain BROKEN"); }
+  else { print("record " + i + ": ok"); }
+  prev = expect;                         // recompute forward — never chain off a stored link
+}
+bus.write32(0x200003D8, broken >>> 0);   // mailbox for the FR-08 goal
+print("first break: record " + broken + " — and every record after it is now suspect.");
+print("that cascade is the feature. One bit cannot be quietly edited anywhere.");`},
+
+ fr_cli:{title:'FR-09 · the CLI: extraction over UART', mission:'p9', code:
+`// FR-09 · getting the data OUT. A serial CLI over the FR-07 journal.
+// Type into the Terminal tab:  stat · dump · wipe
+RCC.APB1ENR |= 1<<18;
+USART3.BRR = (8<<4) | 11;                // PCLK1=16 MHz -> 115200 (m6)
+USART3.CR1 = (1<<13) | (1<<3) | (1<<2) | (1<<5);   // UE TE RE RXNEIE
+NVIC.ISER1 = 1<<7;                       // USART3 = IRQ 39 -> ISER1 bit 7
+RCC.AHB1ENR |= 1<<12;
+FLASH.KEYR = 0x45670123; FLASH.KEYR = 0xCDEF89AB;
+function putc(c){ while (!(USART3.SR & (1<<7))) { } USART3.DR = c.charCodeAt(0); }
+function puts(s){ for (const ch of s) { putc(ch); } putc('\\r'); putc('\\n'); }
+function crc3(a, b, c){ CRC.CR = 1; CRC.DR = a; CRC.DR = b; CRC.DR = c; return CRC.DR >>> 0; }
+function fwait(){ while (FLASH.SR & (1<<16)) { } }
+
+const BASE = 0x081C0000, REC = 16;
+function stat(){
+  let n = 0, ok = 0;
+  while (n < 32 && bus.read32(BASE + n*REC) != 0xFFFFFFFF) {
+    if (crc3(bus.read32(BASE+n*REC), bus.read32(BASE+n*REC+4), bus.read32(BASE+n*REC+8)) == bus.read32(BASE+n*REC+12)) { ok++; }
+    n++;
+  }
+  puts("records=" + n + " valid=" + ok);
+}
+function dump(){
+  let n = 0;
+  while (n < 32 && bus.read32(BASE + n*REC) != 0xFFFFFFFF) {
+    puts(n + ": t=" + bus.read32(BASE+n*REC+4) + " d=" + (bus.read32(BASE+n*REC+8) >>> 0).toString(16) + " c=" + (bus.read32(BASE+n*REC+12) >>> 0).toString(16));
+    n++;
+  }
+  puts("EOF");
+}
+
+let line = "", pending = "";
+function USART3_IRQHandler(){            // ISR: receive ONLY. Parse in main. (m7 ethos)
+  const ch = String.fromCharCode(USART3.DR & 0xFF);   // DR read clears RXNE
+  if (ch == '\\r' || ch == '\\n') { pending = line; line = ""; }
+  else if (line.length < 16) { line += ch; }          // bounded buffer: parser rule one
+}
+
+puts("FR CLI ready. commands: stat dump wipe");
+while (1) {
+  wfi();
+  if (pending) {
+    const cmd = pending; pending = "";
+    if (cmd == "stat") { stat(); }
+    else if (cmd == "dump") { dump(); }
+    else if (cmd == "wipe") { FLASH.CR = (1<<16) | (26<<3) | 2; fwait(); puts("sector 22 erased"); }
+    else if (cmd.length) { puts("unknown: " + cmd); }
+  }
+}`},
+
+ fr_blackbox:{title:'FR-10 · the black box: die with a story', mission:'p10', code:
+`// FR-10 · crash forensics. Breadcrumbs go to battery-backed registers
+// (they survive reset — m17); the IWDG guarantees we come back; the boot
+// autopsy reads RCC_CSR + the crumbs and NAMES the failure.
+RCC.APB1ENR |= 1<<28;
+PWR.CR |= 1<<8;                          // DBP: open the backup domain
+const csr = RCC.CSR;
+if (csr & (1<<29)) {                     // IWDGRSTF: we died. Autopsy first.
+  print("AUTOPSY: watchdog reset detected.");
+  print("  breadcrumb magic 0x" + (RTC_BKP.BKP0R >>> 0).toString(16) + "  last checkpoint " + RTC_BKP.BKP1R + " (0=init 1=sensor 2=main loop)");
+  print("  verdict: hung inside the 'sensor read' (checkpoint 1) — that driver needs FR-02's timeout.");
+  RCC.CSR = csr | (1<<24);               // RMVF: flags are read-once-then-clear (m13)
+  while (1) { delay_ms(1000); }          // a real recorder would restart, humbler
+}
+
+RTC_BKP.BKP0R = 0xB1AC0B0C;              // "black box" magic: crumbs are live
+RTC_BKP.BKP1R = 0;                       // checkpoint 0: init
+IWDG.KR = 0x5555; IWDG.PR = 2; IWDG.RLR = 1000;   // 1000 * (4<<2) / 32 kHz = 0.5 s
+IWDG.KR = 0xCCCC;                        // armed. Forever. (§21.3)
+print("IWDG armed (~500 ms). Three healthy loops, then the bug...");
+let i = 0;
+while (i < 3) {
+  RTC_BKP.BKP1R = 2;                     // checkpoint: main loop
+  IWDG.KR = 0xAAAA;                      // the kick
+  delay_ms(300);
+  i++;
+}
+print("now a 'sensor read' that never returns. No kick. Tick... tick...");
+RTC_BKP.BKP1R = 1;                       // checkpoint: entering sensor code
+while (1) { }                            // the hang. The dog writes the ending.`},
+
+ fr_update:{title:'FR-11 · A/B update: verify, commit, never roll back', mission:'p11', code:
+`// FR-11 · updating firmware without bricking. Slot A = sector 22 (the "app"),
+// staging = sector 23 (the "download"). Header: [magic, version, words, crc].
+// Three laws: magic goes last, CRC before commit, version counter only ratchets up.
+RCC.AHB1ENR |= 1<<12;
+RCC.APB1ENR |= 1<<28; PWR.CR |= 1<<8;    // backup domain: the anti-rollback counter
+FLASH.KEYR = 0x45670123; FLASH.KEYR = 0xCDEF89AB;
+function fwait(){ while (FLASH.SR & (1<<16)) { } }
+function fword(a, v){ FLASH.CR = (2<<8) | 1; bus.write32(a, v); fwait(); FLASH.CR = 0; }
+function erase(snb){ FLASH.CR = (1<<16) | (snb<<3) | 2; fwait(); }
+function crcPay(base, words){ CRC.CR = 1; for (let i = 0; i < words; i++) { CRC.DR = bus.read32(base + 16 + i*4); } return CRC.DR >>> 0; }
+
+const A = 0x081C0000, STG = 0x081E0000, MAGIC = 0x494D4721;   // "IMG!"
+if (RTC_BKP.BKP2R == 0) { RTC_BKP.BKP2R = 1; }                // rollback floor: v1
+
+function stage(version, seed){           // simulate "downloading" an image
+  erase(27);
+  fword(STG+4, version); fword(STG+8, 4);                     // 4 payload words
+  for (let i = 0; i < 4; i++) { fword(STG + 16 + i*4, (seed + i*0x1111) >>> 0); }
+  fword(STG+12, crcPay(STG, 4));
+  fword(STG, MAGIC);                     // magic LAST: a torn download never looks bootable
+}
+function tryCommit(){                    // the bootloader's decision, in 12 lines
+  if (bus.read32(STG) != MAGIC) { print("  no staged image"); return 0; }
+  const v = bus.read32(STG+4), nw = bus.read32(STG+8);
+  if (crcPay(STG, nw) != bus.read32(STG+12)) { print("  REJECT: payload CRC mismatch — corrupt download"); return 2; }
+  if (v <= RTC_BKP.BKP2R) { print("  REJECT: v" + v + " <= counter " + RTC_BKP.BKP2R + " — rollback attack"); return 4; }
+  erase(26);
+  for (let i = 0; i < nw + 4; i++) { fword(A + i*4, bus.read32(STG + i*4)); }
+  RTC_BKP.BKP2R = v;                     // ratchet AFTER a proven commit
+  print("  COMMIT: v" + v + " in slot A, counter -> " + v);
+  return 1;
+}
+
+let mask = 0;
+print("1) stage a good v2 image:");
+stage(2, 0x600D0000); mask |= tryCommit();
+print("2) stage v3, corrupted in transit:");
+stage(3, 0x3AD00000);
+const good = bus.read32(STG+16);
+FLASH.CR = (2<<8) | 1; bus.write32(STG+16, (good & ~(1<<22)) >>> 0); fwait(); FLASH.CR = 0;   // one set bit dies
+mask |= tryCommit();
+print("3) replay the old v1 'golden' image (the downgrade attack):");
+stage(1, 0x0BAD0000); mask |= tryCommit();
+bus.write32(0x200003D0, mask);           // mailbox: 1|2|4 — 7 means all three lessons landed
+print("result mask = " + mask + " (1 commit + 2 crc-reject + 4 rollback-reject = 7: safe updater)");`},
+
+ fr_mpu:{title:'FR-12 · red team: MPU walls, then the attack', mission:'p12', code:
+`// FR-12 · the last stage attacks everything we built. First wall: the MPU.
+// The journal's RAM cache must be read-only to rogue code — one region does it.
+bus.write32(0x20000200, 0xACCE55ED);     // pretend: the cached journal head
+MPU.RBAR = 0x20000200 | (1<<4) | 0;      // base | VALID | region 0 — PM0214 §4.2.8
+MPU.RASR = (6<<24) | (5<<1) | 1;         // AP=110 read-only | SIZE=5 (2^6=64 B) | ENABLE — §4.2.9
+MPU.CTRL = 5;                            // ENABLE | PRIVDEFENA — KEEP the background map
+print("region 0 armed: 64 B read-only at 0x2000 0200. Reads still fine:");
+print("  head = 0x" + (bus.read32(0x20000200) >>> 0).toString(16));
+print("note what the MPU does NOT stop: DMA. Its checks live in the CPU, not the bus matrix.");
+print("now the attack — a rogue write into the protected cache:");
+bus.write32(0x20000200, 0xDEADBEEF);     // MemManage. MMFAR names this exact address.
+print("this line never runs — the fault panel below is the autopsy. MMARVALID + DACCVIOL.");`},
 };
 /* ---- 7b. Fault scenarios: break it on purpose, with the forensics narrated ---- */
 const FAULT_SCENARIOS={
@@ -8910,6 +9407,103 @@ if (csr & (1<<29)) print("  IWDGRSTF: the watchdog bit");
 print("press B2 and watch this banner change. Uncomment RMVF to clean the slate:");
 // RCC.CSR = csr | (1<<24);        // RMVF: clear all reset flags
 
+while (1) { delay_ms(1000); }`},
+
+ f_sensor_dead:{title:'Dead sensor — the bus that answers 0xFF', mission:'p5',
+  setup:(M)=>{ M.sensorDead=true; },
+  note:`The VS-3X is <b>unpowered</b> in this scenario (broken solder joint, brown-out, harness chafe — pick your field failure). SPI has no ACK: a transfer to a dead chip completes <i>normally</i> and MISO floats high, so every byte reads <b>0xFF</b>. A naive driver logs 0xFF-garbage forever; a flight recorder must <b>detect</b> the death (WHO_AM_I mismatch, DRDY timeout), mark the channel dead, and keep recording everything else. This driver survives; delete its guard and watch what "data" you would have logged.`,
+  code:
+`// The sensor is DEAD (scenario-injected). This driver notices — rule one.
+RCC.AHB1ENR |= (1<<0) | (1<<3);
+RCC.APB2ENR |= 1<<12;
+GPIOA.MODER = (GPIOA.MODER & ~((3<<10)|(3<<12)|(3<<14))) | (2<<10)|(2<<12)|(2<<14);
+GPIOA.AFRL  = (GPIOA.AFRL & ~(0xFFF<<20)) | (5<<20)|(5<<24)|(5<<28);
+GPIOD.MODER = (GPIOD.MODER & ~(3<<28)) | (1<<28);
+GPIOD.BSRR = 1<<14;
+SPI1.CR1 = (1<<9) | (1<<8) | (1<<6) | (1<<2);
+function cs(sel){ GPIOD.BSRR = sel ? (1<<30) : (1<<14); }
+function xfer(b){ SPI1.DR = b; while (!(SPI1.SR & 1)) { } return SPI1.DR; }
+
+cs(1); xfer(0x8F); const id = xfer(0); cs(0);
+if (id == 0x3F) {
+  print("sensor alive.");
+} else {
+  print("WHO_AM_I read 0x" + (id & 0xFF).toString(16) + " — a floating bus reads 0xFF.");
+  print("channel marked DEAD. The recorder keeps flying; it does NOT log garbage.");
+  print("(a second check in the field: DRDY that never asserts within 2 sample periods)");
+}
+while (1) { delay_ms(1000); }`},
+
+ f_pwrcut:{title:'Power cut mid-write — the torn record', mission:'p7',
+  setup:(M)=>{
+    if (M._pwrcut) return; M._pwrcut=1;
+    const arm=()=>M.at(M.t+2.5e8+M.rand()*4e8,'pwrcut',()=>{ M.resetPending='pin'; M.resume&&M.resume(); });
+    M.on('reset',arm); arm();
+  },
+  note:`This scenario yanks the power (a pin reset) at a <b>random moment every ~0.3–0.7 s</b> while the journal is appending. Sooner or later the cut lands <i>between</i> the words of one record — and the boot audit finds a <b>TORN</b> record: fields present, CRC wrong. That is why FR-07 seals every record with a CRC written <b>last</b>: a torn record can fail loudly instead of lying quietly. Watch several reboots accumulate valid records anyway — the journal design absorbs the abuse.`,
+  code:
+`// Journal writer under fire: power dies at random. Watch the boot audits.
+RCC.AHB1ENR |= 1<<12;
+FLASH.KEYR = 0x45670123; FLASH.KEYR = 0xCDEF89AB;
+function crc3(a, b, c){ CRC.CR = 1; CRC.DR = a; CRC.DR = b; CRC.DR = c; return CRC.DR >>> 0; }
+function fwait(){ while (FLASH.SR & (1<<16)) { } }
+function fword(a, v){ FLASH.CR = (2<<8) | 1; bus.write32(a, v); fwait(); FLASH.CR = 0; }
+
+const BASE = 0x081C0000, REC = 16;
+let n = 0, valid = 0, torn = 0;
+while (n < 32 && bus.read32(BASE + n*REC) != 0xFFFFFFFF) {
+  const s = bus.read32(BASE+n*REC), t = bus.read32(BASE+n*REC+4), d = bus.read32(BASE+n*REC+8);
+  if (crc3(s, t, d) == bus.read32(BASE+n*REC+12)) { valid++; } else { torn++; }
+  n++;
+}
+print("boot audit: " + n + " records — " + valid + " valid, " + torn + " torn.");
+if (n >= 28) { print("nearly full: erasing."); FLASH.CR = (1<<16) | (26<<3) | 2; fwait(); n = 0; }
+while (1) {
+  const a = BASE + n*REC, seq = n, tms = Math.round(millis());
+  fword(a, seq);                         // <- the cut can land between ANY of these
+  delay_ms(8);                           // (pauses exaggerate the vulnerable window —
+  fword(a+4, tms);                       //  real word programs are ~16 µs, so a real
+  delay_ms(8);                           //  tear takes thousands of cuts to catch)
+  fword(a+8, 0xDA7A0000 + n);
+  delay_ms(8);
+  fword(a+12, crc3(seq, tms, 0xDA7A0000 + n));   // seal LAST — torn records fail loudly
+  n++;
+  delay_ms(50);
+}`},
+
+ f_badupdate:{title:'The naive updater — commit without verify', mission:'p11',
+  note:`This updater does what half the internet's example code does: sees a magic number in staging and <b>copies it straight into the app slot</b>. No CRC check, no version check. The staged image here is <b>corrupt</b> (one bit died in transit) — and the naive commit happily installs it, after which the "app" fails its own startup checksum forever. On real hardware with no recovery path, that is a <b>brick</b>. FR-11's <code>tryCommit()</code> is the antidote: magic <i>last</i>, CRC <i>before</i> commit, version counter that only ratchets up.`,
+  code:
+`// The naive updater. Everything here is WRONG on purpose — count the sins.
+RCC.AHB1ENR |= 1<<12;
+FLASH.KEYR = 0x45670123; FLASH.KEYR = 0xCDEF89AB;
+function fwait(){ while (FLASH.SR & (1<<16)) { } }
+function fword(a, v){ FLASH.CR = (2<<8) | 1; bus.write32(a, v); fwait(); FLASH.CR = 0; }
+function erase(snb){ FLASH.CR = (1<<16) | (snb<<3) | 2; fwait(); }
+function crcPay(base, words){ CRC.CR = 1; for (let i = 0; i < words; i++) { CRC.DR = bus.read32(base + 16 + i*4); } return CRC.DR >>> 0; }
+
+const A = 0x081C0000, STG = 0x081E0000, MAGIC = 0x494D4721;
+// a "download" arrives... and one bit dies in transit:
+erase(27);
+fword(STG, MAGIC);                       // sin #1: magic written FIRST
+fword(STG+4, 2); fword(STG+8, 4);
+for (let i = 0; i < 4; i++) { fword(STG + 16 + i*4, (0x600D0000 + i*0x1111) >>> 0); }
+fword(STG+12, crcPay(STG, 4));
+const w = bus.read32(STG+20);
+FLASH.CR = (2<<8) | 1; bus.write32(STG+20, (w & ~16) >>> 0); fwait(); FLASH.CR = 0;   // transit damage
+
+// the naive commit: "magic looks fine, ship it"
+if (bus.read32(STG) == MAGIC) {          // sin #2: no CRC check. sin #3: no version check.
+  erase(26);
+  for (let i = 0; i < 8; i++) { fword(A + i*4, bus.read32(STG + i*4)); }
+  print("committed! (the updater is very pleased with itself)");
+}
+// ...and the next boot:
+if (crcPay(A, bus.read32(A+8)) != bus.read32(A+12)) {
+  print("BOOT: app checksum FAILED. The installed image is garbage.");
+  print("no B slot, no rollback, no recovery path = a brick with an LED on it.");
+  print("run the FR-11 preset to see the same download REJECTED in one line.");
+}
 while (1) { delay_ms(1000); }`},
 };
 /* ---- 7c. Goals: bench-verified challenges. check(M,code) -> {pass,detail}; may be async
@@ -8988,6 +9582,178 @@ const BENCH_GOALS={
     if (d==null) return {pass:false,detail:'PB0 is not producing PWM — TIM3 CH3 PWM mode 1 via AF2, CC3E + CEN set'};
     if (Math.abs(d-0.25)>0.02) return {pass:false,detail:'duty is '+(d*100).toFixed(1)+'% — target 25% ±2'};
     return {pass:true,detail:'PB0 holding '+(d*100).toFixed(1)+'% from CCR3/ARR'};
+  }},
+
+ /* ---- flight-recorder stage goals (one per stage; the stage pages link here) ---- */
+ g_fr_boot:{title:'FR-01 · preflight complete', xp:15,
+  brief:'180 MHz with legal wait states, a boot banner containing "FR-01 BOOT" on USART3, and the CRC self-test of 0x46523031 printed as crc=…',
+  hint:'The fr_boot preset is the whole liturgy. The CRC answer comes from the unit itself — reset with CR=1, feed one word, print DR in hex.',
+  check:(M)=>{
+    if (M.fault) return {pass:false,detail:'the machine faulted — preflight means ZERO faults'};
+    if (Math.round(M.clk.sys)!==180) return {pass:false,detail:'SYSCLK is '+M.clk.sys.toFixed(0)+' MHz — target 180'};
+    if (M.clk.latViol) return {pass:false,detail:'LATENCY is under the §3.5.1 table at this speed'};
+    const s=M.uartLog.map(e=>String.fromCharCode(e.b)).join('');
+    if (!/FR-01 BOOT/.test(s)) return {pass:false,detail:'USART3 never carried the "FR-01 BOOT" banner — report on the wire, not just print()'};
+    const exp=crc32w(0x46523031,0xFFFFFFFF).toString(16);
+    if (!new RegExp('crc='+exp).test(s)) return {pass:false,detail:'CRC self-test missing or wrong — feed 0x46523031 to a freshly reset CRC unit and print crc=<hex>'};
+    return {pass:true,detail:'180 MHz legal, banner + crc='+exp+' on the wire'};
+  }},
+ g_fr_whoami:{title:'FR-02 · first contact', xp:15,
+  brief:'Send the VS-3X a WHO_AM_I read (command 0x8F) over SPI1 and actually receive the 0x3F answer.',
+  hint:'CS (PD14) low for the whole 2-byte transaction; SSM|SSI|SPE|MSTR in CR1; poll RXNE per byte. The trace remembers everything.',
+  check:(M)=>{
+    const T=M.trace,DR=0x4001300C;
+    let sawCmd=false,sawId=false;
+    for (let i=0;i<T.n;i++){
+      if (T.addr[i]===DR&&T.rw[i]===1&&(T.val[i]&0xFF)===0x8F) sawCmd=true;
+      if (sawCmd&&T.addr[i]===DR&&T.rw[i]===0&&(T.val[i]&0xFF)===0x3F) sawId=true;
+    }
+    if (!sawCmd) return {pass:false,detail:'no 0x8F command byte ever went out on SPI1 — 0x8F = READ (bit 7) | 0x0F'};
+    if (!sawId) return {pass:false,detail:'0x8F went out but 0x3F never came back — was CS (PD14) low during the transfer?'};
+    return {pass:true,detail:'command 0x8F out, identity 0x3F back — the driver may proceed'};
+  }},
+ g_fr_rate:{title:'FR-03 · a steady 100 Hz pulse', xp:15,
+  brief:'Sample the sensor at 100 Hz ±10% (timer-driven bursts) with CYCCNT enabled and counting.',
+  hint:'TIM3 PSC=15/ARR=9999 at 16 MHz. Stamp with DWT.CYCCNT — after TRCENA and CYCCNTENA, in that order.',
+  check:(M)=>{
+    const D=M.per.DWT.regs;
+    if (!(D.DEMCR.val>>>24&1)||!(D.CTRL.val&1)) return {pass:false,detail:'CYCCNT is not counting — DEMCR.TRCENA then DWT_CTRL.CYCCNTENA'};
+    const T=M.trace,DR=0x4001300C,ts=[];
+    for (let i=0;i<T.n;i++) if (T.addr[i]===DR&&T.rw[i]===1&&(T.val[i]&0xFF)===0xE8) ts.push(T.t[i]);
+    if (ts.length<8) return {pass:false,detail:'need ≥8 burst reads (command 0xE8) — saw '+ts.length+'; let it run'};
+    const last=ts.slice(-8),per=[];
+    for (let i=1;i<last.length;i++) per.push(last[i]-last[i-1]);
+    const mean=per.reduce((a,b)=>a+b,0)/per.length, hz=1e9/mean;
+    if (Math.abs(hz-100)>10) return {pass:false,detail:'sampling at '+hz.toFixed(1)+' Hz — target 100 ±10%'};
+    return {pass:true,detail:hz.toFixed(1)+' Hz over '+per.length+' intervals, CYCCNT live'};
+  }},
+ g_fr_ring:{title:'FR-04 · nothing falls on the floor', xp:15,
+  brief:'Move ≥64 samples through a ring buffer from a 100 Hz ISR to a slow consumer with ZERO lost — and report the counters to the mailbox.',
+  hint:'Consumed count → 0x2000 03F0, lost count → 0x2000 03F4 (bus.write32). A 64-deep ring absorbs a 70 ms consumer nap easily.',
+  check:(M)=>{
+    const got=M.bus.read32(0x200003F0),lost=M.bus.read32(0x200003F4);
+    if (!got) return {pass:false,detail:'mailbox 0x2000 03F0 is empty — write your consumed counter there when done'};
+    if (got<64) return {pass:false,detail:'only '+got+' samples consumed — move at least 64'};
+    if (lost) return {pass:false,detail:got+' consumed but '+lost+' LOST — the ring is too small or the consumer too slow'};
+    return {pass:true,detail:got+' samples through, zero lost'};
+  }},
+ g_fr_dma:{title:'FR-05 · hands off the data register', xp:15,
+  brief:'Land ≥40 sensor bytes in SRAM by DMA — with not one CPU read of SPI1->DR. The provenance trace is the judge.',
+  hint:'DMA2 Stream0/ch3 reads DR for you (Table 43). Any DR read attributed to one of YOUR lines fails the goal.',
+  check:(M)=>{
+    const T=M.trace,DR=0x4001300C,start=T.n===2048?T.i:0;
+    let hw=0,cpu=0;
+    for (let j=0;j<T.n;j++){                                /* chronological walk of the ring */
+      const i=(start+j)&2047;
+      if (T.addr[i]===DR&&T.rw[i]===0){ if(T.line[i]===-1) hw++; else if(hw) cpu++; }
+    }                                                       /* CPU reads BEFORE the first DMA beat = bring-up, allowed */
+    if (cpu) return {pass:false,detail:cpu+' CPU read(s) of SPI1->DR after DMA took over — the whole point is that DMA does the reading'};
+    if (hw<40) return {pass:false,detail:hw+' DMA reads of DR so far — land at least 40 bytes'};
+    const z=(((M.ram[0x105]|(M.ram[0x106]<<8))<<16)>>16);
+    if (!(z>800&&z<1200)) return {pass:false,detail:'DMA ran but the landed Z ('+z+') is not ~1 g — is the burst reading OUT_X_L..OUT_Z_H?'};
+    return {pass:true,detail:hw+' bytes by DMA, zero CPU touches, Z='+z+' counts'};
+  }},
+ g_fr_sched:{title:'FR-06 · three tasks, no starvation, overruns caught', xp:15,
+  brief:'Run sampler/logger/cli cooperatively: every task ≥50 runs, none starved, and at least one budget overrun detected and counted.',
+  hint:'Mailboxes: task run counts → 0x2000 03E0/E4/E8, overrun count → 0x2000 03EC. Budgets come from DWT.CYCCNT deltas.',
+  check:(M)=>{
+    const a=M.bus.read32(0x200003E0),b=M.bus.read32(0x200003E4),c=M.bus.read32(0x200003E8),over=M.bus.read32(0x200003EC);
+    if (!a&&!b&&!c) return {pass:false,detail:'mailboxes empty — write each task\'s run count to 0x2000 03E0/E4/E8'};
+    if (a<50||b<50||c<50) return {pass:false,detail:'runs '+a+'/'+b+'/'+c+' — every task needs ≥50 (starvation check)'};
+    const mn=Math.min(a,b,c),mx=Math.max(a,b,c);
+    if (mn<mx*0.8) return {pass:false,detail:'runs '+a+'/'+b+'/'+c+' — round-robin should keep them within 20% of each other'};
+    if (!over) return {pass:false,detail:'no budget overrun detected — measure with CYCCNT and count exceedances (0x2000 03EC)'};
+    return {pass:true,detail:a+'/'+b+'/'+c+' runs, '+over+' overrun(s) caught by the budget check'};
+  }},
+ g_fr_persist:{title:'FR-07 · records that outlive the power', xp:15,
+  brief:'At least 4 CRC-valid [seq, t, data, crc] records sitting in flash sector 22 — sealed with the CRC unit, 16 bytes each.',
+  hint:'crc = CRC(seq, t, data) with the unit reset first. The goal re-verifies every seal straight from the flash contents.',
+  check:(M)=>{
+    let n=0,valid=0;
+    const rd=(a)=>{const k=(a&~3)>>>0; return (M.flash&&M.flash.has(k)?M.flash.get(k):0xFFFFFFFF)>>>0;};
+    while (n<32&&rd(0x081C0000+n*16)!==0xFFFFFFFF){
+      const s=rd(0x081C0000+n*16),t=rd(0x081C0000+n*16+4),d=rd(0x081C0000+n*16+8),c=rd(0x081C0000+n*16+12);
+      let acc=0xFFFFFFFF; acc=crc32w(s,acc); acc=crc32w(t,acc); acc=crc32w(d,acc);
+      if (acc===c) valid++;
+      n++;
+    }
+    if (!n) return {pass:false,detail:'sector 22 is blank — append some records (unlock, PG, poll BSY)'};
+    if (valid<4) return {pass:false,detail:n+' records found but only '+valid+' CRC-valid — seal each with the CRC unit over its first 3 words'};
+    return {pass:true,detail:valid+' of '+n+' records CRC-valid in sector 22 — and they will still be there after a power cycle'};
+  }},
+ g_fr_chain:{title:'FR-08 · the audit finds the edit', xp:15,
+  brief:'Write a hash chain in sector 23, tamper with one record, and have YOUR audit report the first broken index (mailbox 0x2000 03D8) — the goal re-audits from raw flash.',
+  hint:'Chain: link_i = CRC(seq_i, data_i, link_{i-1}), genesis 0xFFFFFFFF. The audit must RECOMPUTE forward — never chain off a stored link.',
+  check:(M)=>{
+    const rd=(a)=>{const k=(a&~3)>>>0; return (M.flash&&M.flash.has(k)?M.flash.get(k):0xFFFFFFFF)>>>0;};
+    let prev=0xFFFFFFFF,first=-1,cnt=0;
+    for (let i=0;i<8;i++){
+      const s=rd(0x081E0000+i*12),d=rd(0x081E0000+i*12+4),l=rd(0x081E0000+i*12+8);
+      if (s===0xFFFFFFFF&&d===0xFFFFFFFF) break;
+      cnt++;
+      let acc=0xFFFFFFFF; acc=crc32w(s,acc); acc=crc32w(d,acc); acc=crc32w(prev,acc);
+      if (acc!==l&&first<0) first=i;
+      prev=acc;
+    }
+    if (cnt<8) return {pass:false,detail:'need 8 chained records in sector 23 — found '+cnt};
+    if (first<0) return {pass:false,detail:'the chain verifies clean — tamper with one record (program-as-AND can clear a bit) and re-audit'};
+    const rep=M.bus.read32(0x200003D8);
+    if (rep!==(first>>>0)) return {pass:false,detail:'the chain really breaks at record '+first+' but your audit reported '+(rep===0xFFFFFFFF?'-1':rep)+' — recompute forward, trust nothing stored'};
+    return {pass:true,detail:'tamper at record '+first+' — your audit and the goal\'s independent audit agree'};
+  }},
+ g_fr_cli:{title:'FR-09 · answers on demand', xp:15,
+  brief:'A live UART CLI: the verifier types "stat" into USART3 RX and your parser must answer with records=… over TX.',
+  hint:'RXNEIE + IRQ 39 (ISER1 bit 7). ISR collects the line; main executes it. The program must be RUNNING when you verify.',
+  check:async(M)=>{
+    if (!M.running||M.paused) return {pass:false,detail:'the program must be running (not paused) — the verifier types live'};
+    if (!M.vec.USART3_IRQHandler) return {pass:false,detail:'no USART3_IRQHandler — receive by interrupt, not by polling'};
+    const n0=M.uartLog.length;
+    for (const ch of 'stat\r'){                             /* type like a human: one byte per RXNE drain */
+      M.uartRx(ch);
+      await new Promise(r=>setTimeout(r,50));
+    }
+    await new Promise(r=>setTimeout(r,300));
+    const s=M.uartLog.slice(n0).map(e=>String.fromCharCode(e.b)).join('');
+    if (!/records=\d+/.test(s)) return {pass:false,detail:'typed "stat" — no records=… answer came back on TX ('+(s.length?'got: '+s.slice(0,40):'silence')+')'};
+    return {pass:true,detail:'typed "stat", got "'+s.match(/records=\d+ valid=\d+/)?.[0]+'" — extraction works'};
+  }},
+ g_fr_blackbox:{title:'FR-10 · death, recorded', xp:15,
+  brief:'Arm the IWDG, leave breadcrumbs in the backup registers, hang on purpose — and let the boot autopsy read the crumbs after the dog\'s reset.',
+  hint:'Magic 0xB1AC0B0C → BKP0R, checkpoint number → BKP1R (checkpoint 1 = the hang site). PWR_CR.DBP first, or the backup domain ignores you.',
+  check:(M)=>{
+    if (!M.resetCount) return {pass:false,detail:'no reset yet — arm the IWDG and hang without kicking; the dog does the rest'};
+    if (!(M.per.RCC.regs.CSR.val>>>29&1)&&!M.iwdgOn&&M.resetCount<1) return {pass:false,detail:'the reset was not the watchdog\'s'};
+    const b0=M.per.RTC_BKP.regs.BKP0R.val>>>0,b1=M.per.RTC_BKP.regs.BKP1R.val>>>0;
+    if (b0!==0xB1AC0B0C) return {pass:false,detail:'BKP0R is 0x'+b0.toString(16)+' — the magic 0xB1AC0B0C never made it (PWR_CR.DBP set?)'};
+    if (b1!==1) return {pass:false,detail:'last checkpoint is '+b1+' — die INSIDE the sensor code (checkpoint 1) so the autopsy can name the hang site'};
+    return {pass:true,detail:'died at checkpoint 1, '+M.resetCount+' watchdog reset(s), breadcrumbs intact — the autopsy has a story to tell'};
+  }},
+ g_fr_update:{title:'FR-11 · a commit that cannot be fooled', xp:15,
+  brief:'One good image committed, one corrupt image rejected, one rollback rejected — mask 7 in the mailbox, and a genuinely valid v2 image in slot A.',
+  hint:'Mailbox 0x2000 03D0 collects 1|2|4. The goal re-verifies slot A\'s header CRC and the BKP2R counter from raw state.',
+  check:(M)=>{
+    const rd=(a)=>{const k=(a&~3)>>>0; return (M.flash&&M.flash.has(k)?M.flash.get(k):0xFFFFFFFF)>>>0;};
+    const mask=M.bus.read32(0x200003D0);
+    if (mask!==7) return {pass:false,detail:'result mask is '+mask+' — need 1 (commit) + 2 (CRC reject) + 4 (rollback reject) = 7'};
+    if (rd(0x081C0000)!==0x494D4721) return {pass:false,detail:'slot A has no IMG! magic — the good image never committed'};
+    if (rd(0x081C0004)!==2) return {pass:false,detail:'slot A is v'+rd(0x081C0004)+' — the committed image should be v2'};
+    const nw=rd(0x081C0008);
+    let acc=0xFFFFFFFF; for (let i=0;i<nw;i++) acc=crc32w(rd(0x081C0010+i*4),acc);
+    if (acc!==rd(0x081C000C)) return {pass:false,detail:'slot A payload CRC does not verify — the commit copied garbage'};
+    if ((M.per.RTC_BKP.regs.BKP2R.val>>>0)!==2) return {pass:false,detail:'anti-rollback counter is '+M.per.RTC_BKP.regs.BKP2R.val+' — ratchet it to the committed version'};
+    return {pass:true,detail:'v2 verified in slot A, counter ratcheted, both attacks rejected'};
+  }},
+ g_fr_mpu:{title:'FR-12 · the wall holds', xp:15,
+  brief:'Arm an MPU region over RAM, keep the background map, then prove the wall: a deliberate write must MemManage-fault with the exact address latched.',
+  hint:'RBAR (VALID), RASR (AP=110 RO, SIZE, ENABLE), CTRL = ENABLE|PRIVDEFENA. Then write into the region and read the fault panel.',
+  check:(M)=>{
+    if (!M.mpuOn) return {pass:false,detail:'the MPU is not enabled (CTRL.ENABLE)'};
+    if (!(M.per.MPU.regs.CTRL.val&4)) return {pass:false,detail:'PRIVDEFENA is off — enable the background map or the first stray access bricks the run'};
+    if (!M.fault) return {pass:false,detail:'no fault yet — the goal WANTS the crash: write into your protected region'};
+    if (M.fault.kind!=='MemManage') return {pass:false,detail:'faulted, but with '+M.fault.kind+' — the wall should raise MemManage'};
+    if (!((M.fault.cfsr>>>7&1)&&(M.fault.cfsr>>>1&1))) return {pass:false,detail:'CFSR is missing MMARVALID|DACCVIOL'};
+    if (M.fault.addr==null||M.fault.addr<0x20000000||M.fault.addr>=0x20000400) return {pass:false,detail:'MMFAR ('+(M.fault.addr==null?'—':'0x'+(M.fault.addr>>>0).toString(16))+') is not inside the RAM window — protect (and attack) RAM'};
+    return {pass:true,detail:'MemManage at 0x'+(M.fault.addr>>>0).toString(16)+', MMARVALID+DACCVIOL — the wall held and named its attacker'};
   }},
 };
 /* ---- 7d. Rosetta: the same program in bench JS, LL C and HAL C. sync rows are
@@ -9827,6 +10593,7 @@ function renderBench(c){
         return;
       }
       const pk=q('[name=bpreset]').value;
+      if (FAULT_SCENARIOS[pk]&&FAULT_SCENARIOS[pk].setup) FAULT_SCENARIOS[pk].setup(M);
       pendingAward=(BENCH_PRESETS[pk]&&code.value===BENCH_PRESETS[pk].code)?pk:null;
       BENCH_CTL=benchRun(M, code.value, {err:showErr,note:showNote});
       paintStatus();
@@ -9862,7 +10629,8 @@ function renderBench(c){
   <div id="${id}" class="bw-live">
     <div class="bench-toolbar">
       <select name="bpreset" title="preset programs">
-        <optgroup label="presets">${Object.entries(BENCH_PRESETS).map(([k,p])=>`<option value="${k}">${esc(p.title)}</option>`).join('')}</optgroup>
+        <optgroup label="presets">${Object.entries(BENCH_PRESETS).filter(([k])=>!k.startsWith('fr_')).map(([k,p])=>`<option value="${k}">${esc(p.title)}</option>`).join('')}</optgroup>
+        <optgroup label="flight recorder — the project">${Object.entries(BENCH_PRESETS).filter(([k])=>k.startsWith('fr_')).map(([k,p])=>`<option value="${k}">${esc(p.title)}</option>`).join('')}</optgroup>
         <optgroup label="⚠ break it on purpose">${Object.entries(FAULT_SCENARIOS).map(([k,p])=>`<option value="${k}">${esc(p.title)}</option>`).join('')}</optgroup>
       </select>
       <span class="bsep"></span>
