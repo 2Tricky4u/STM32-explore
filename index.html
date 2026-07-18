@@ -12,24 +12,28 @@
   --line:#DCE2DD; --accent:#A87B14; --accent-soft:#F3E8CC; --good:#2E7D4F; --bad:#B3402F;
   --info:#33608C; --pcb:#14382B; --pcb-silk:#D8E4DC; --code-bg:#10161A; --code-ink:#D6E0D9;
   --chip:#E8ECE8; --shadow:0 1px 3px rgba(20,40,30,.08),0 4px 16px rgba(20,40,30,.06);
+  --fr:#A85A00; --fr-soft:#F5E4CC;
 }
 @media (prefers-color-scheme: dark){:root{
   --bg:#0F1412; --surface:#161D19; --surface2:#1C2420; --ink:#E4EAE5; --muted:#94A19A;
   --line:#28322B; --accent:#E0B54A; --accent-soft:#33301F; --good:#5FBF8A; --bad:#E07B6B;
   --info:#7FA8D4; --pcb:#123126; --pcb-silk:#C9D8CE; --code-bg:#0B100E; --code-ink:#C9D5CC;
   --chip:#222B25; --shadow:0 1px 3px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.3);
+  --fr:#FFB347; --fr-soft:#39301C;
 }}
 :root[data-theme="dark"]{
   --bg:#0F1412; --surface:#161D19; --surface2:#1C2420; --ink:#E4EAE5; --muted:#94A19A;
   --line:#28322B; --accent:#E0B54A; --accent-soft:#33301F; --good:#5FBF8A; --bad:#E07B6B;
   --info:#7FA8D4; --pcb:#123126; --pcb-silk:#C9D8CE; --code-bg:#0B100E; --code-ink:#C9D5CC;
   --chip:#222B25; --shadow:0 1px 3px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.3);
+  --fr:#FFB347; --fr-soft:#39301C;
 }
 :root[data-theme="light"]{
   --bg:#F6F7F5; --surface:#FFFFFF; --surface2:#EEF1EE; --ink:#1A211D; --muted:#5A665F;
   --line:#DCE2DD; --accent:#A87B14; --accent-soft:#F3E8CC; --good:#2E7D4F; --bad:#B3402F;
   --info:#33608C; --pcb:#14382B; --pcb-silk:#D8E4DC; --code-bg:#10161A; --code-ink:#D6E0D9;
   --chip:#E8ECE8; --shadow:0 1px 3px rgba(20,40,30,.08),0 4px 16px rgba(20,40,30,.06);
+  --fr:#A85A00; --fr-soft:#F5E4CC;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -441,8 +445,39 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid var(
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;margin-top:-5px;width:14px;height:14px;border:2px solid var(--accent);border-radius:50%;background:var(--surface,#fff)}
 input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 
+/* ---- flight-recorder project: black-box instrumentation identity ---- */
+.navsec{margin:16px 12px 4px;padding-top:10px;border-top:1px solid var(--line);font-family:ui-monospace,Menlo,monospace;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);user-select:none}
+.navlink .mnum.fr{color:var(--fr);font-size:8.5px;width:38px;letter-spacing:.02em}
+.proj{--accent:var(--fr);--accent-soft:var(--fr-soft)}   /* one remap re-skins every inherited component */
+.fr-head{position:relative;margin:0 0 20px;padding:14px 18px 12px;background:var(--code-bg);color:var(--code-ink);
+  font-family:ui-monospace,Menlo,monospace;border-radius:8px;overflow:hidden;
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));}
+.fr-head::before{content:'';position:absolute;inset:0 0 auto 0;height:6px;
+  background:repeating-linear-gradient(45deg,var(--fr) 0 10px,transparent 10px 20px);opacity:.55}
+.fr-head::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px)}
+.fr-head .fr-agency{font-size:9.5px;letter-spacing:.3em;color:var(--fr);opacity:.9;margin-top:4px}
+.fr-head .fr-title{font-size:19px;font-weight:700;letter-spacing:.08em;margin-top:3px;text-transform:uppercase}
+.fr-head .fr-sub{font-size:11px;color:var(--code-ink);opacity:.65;margin-top:3px;letter-spacing:.05em}
+.fr-rec{position:absolute;top:12px;right:16px;font-size:10px;letter-spacing:.14em;color:var(--fr)}
+.fr-rec i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--fr);margin-right:5px;animation:frrec 1.6s ease-in-out infinite}
+@keyframes frrec{0%,100%{opacity:1}50%{opacity:.25}}
+.fr-log{margin:0 0 22px;padding:12px 16px;background:var(--surface2);border-left:3px solid var(--fr);border-radius:0 8px 8px 0;
+  font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.85;color:var(--muted)}
+.fr-log b{color:var(--fr);font-weight:600}
+.fr-log .ok{color:var(--good)}
+.fr-builds{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:-12px 0 18px}
+.fr-builds a{color:var(--fr);text-decoration:none;border-bottom:1px dashed var(--fr)}
+.fr-zephyr{border:1px dashed var(--info);border-radius:10px;padding:14px 18px;margin:20px 0;background:transparent}
+.fr-zephyr .zt{font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--info);margin-bottom:8px}
+.fr-tape{display:flex;gap:3px;margin:6px 0}
+.fr-tape i{flex:1;height:8px;border-radius:2px;background:var(--surface2);border:1px solid var(--line)}
+.fr-tape i.on{background:var(--fr);border-color:var(--fr)}
+.fr-goalcta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--fr);border-radius:10px;padding:12px 16px;margin:18px 0;background:var(--fr-soft)}
+.fr-goalcta .g1{font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--fr);flex-basis:100%}
 @media (prefers-reduced-motion: reduce){
   *{transition:none!important;animation:none!important}
+  .fr-rec i{animation:none;opacity:1}
 }
 </style>
 
@@ -782,7 +817,7 @@ const RANKS = [
    challenge + all wiring-lab tasks + first-run of each bench preset
    + every bench goal (15 each).
    Recomputed by the data-check harness — keep in sync when adding awards. */
-const XP_MAX = 1555;
+const XP_MAX = 1810;
 function paintXP(){
   document.getElementById('xpval').textContent = S.xp;
   const max = XP_MAX;
@@ -1015,6 +1050,7 @@ function quizIndex(){
   if (!QINDEX){
     QINDEX={};
     for (const m of MISSIONS) (m.quiz||[]).forEach((q,i)=>{ QINDEX[m.id+'_q'+i]={mid:m.id,q}; });
+    for (const p of PROJECT) (p.quiz||[]).forEach((q,i)=>{ QINDEX[p.id+'_q'+i]={mid:p.id,q}; });
   }
   return QINDEX;
 }
@@ -1027,8 +1063,8 @@ function drillPick(arr,n,seed){
 function drillQuestion(key){
   if (key.startsWith('q:')){
     const e=quizIndex()[key.slice(2)]; if(!e) return null;
-    const m=MISSIONS.find(x=>x.id===e.mid);
-    return {q:e.q.q, opts:e.q.o.map((s,i)=>({s,ok:i===e.q.a})), expl:e.q.e||'', tag:m?('mission '+m.num):'quiz'};
+    const m=MISSIONS.find(x=>x.id===e.mid), p=m?null:PROJECT.find(x=>x.id===e.mid);
+    return {q:e.q.q, opts:e.q.o.map((s,i)=>({s,ok:i===e.q.a})), expl:e.q.e||'', tag:m?('mission '+m.num):p?('stage '+p.num):'quiz'};
   }
   const gk=key.slice(2), g=GLOSSARY[gk]; if(!g||!g.short) return null;
   const seed=[...(key+today())].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
@@ -5871,6 +5907,470 @@ MISSIONS.push(MISSION_11,MISSION_12,MISSION_13,MISSION_14,MISSION_15,MISSION_16,
 MISSIONS.forEach((m,i)=>m.num=String(i+1).padStart(2,'0'));
 
 /* ================================================================
+   PROJECT · Flight recorder — a 12-stage guided build.
+   Stage ids p1..p12 live OUTSIDE MISSIONS: own numbering (FR-xx), own
+   sidebar group, same quiz/completion machinery (S.missionDone keys).
+   ================================================================ */
+function frHead(num,title,sub){
+  return `<div class="fr-head"><span class="fr-rec"><i></i>REC</span>
+    <div class="fr-agency">FLIGHT DATA RECORDER &middot; PROJECT BUILD LOG</div>
+    <div class="fr-title">${num} // ${title}</div>
+    <div class="fr-sub">${sub}</div></div>`;
+}
+function frBuilds(list){
+  return `<div class="fr-builds">builds on ${list.map(([id,t])=>`<a href="#" onclick="go('${id}');return false">${t}</a>`).join(' · ')}</div>`;
+}
+function frGoal(pid,gid,extra){
+  const G=BENCH_GOALS[gid];
+  return `<div class="fr-goalcta"><span class="g1">stage goal · ${G.xp} XP${S.chDone['goal_'+gid]?' · ✓ earned':''}</span>
+    <div style="flex:1;min-width:240px;font-size:13px">${esc(G.brief)}${extra?' '+extra:''}</div>
+    <button class="btn primary" onclick="BENCH_OPEN('${pid}')">open FR preset on the bench</button></div>`;
+}
+
+/* flash sector map: 24 sectors, dual bank, journal home highlighted (RM0090 §3.4) */
+function sectorMapWidget(){
+  const seg=(x,w,label,sub,hot)=>`<g><rect x="${x}" y="18" width="${w-2}" height="34" rx="3" fill="${hot?'var(--fr)':'var(--surface2)'}" stroke="${hot?'var(--fr)':'var(--line)'}" opacity="${hot?0.9:1}"/>
+    <text x="${x+(w-2)/2}" y="38" text-anchor="middle" font-size="8.5" font-family="monospace" fill="${hot?'var(--code-bg)':'var(--muted)'}">${label}</text>
+    ${sub?`<text x="${x+(w-2)/2}" y="47" text-anchor="middle" font-size="6.5" font-family="monospace" fill="${hot?'var(--code-bg)':'var(--muted)'}" opacity=".8">${sub}</text>`:''}</g>`;
+  const bank=(y0,first,tag)=>{
+    let x=8,out=`<text x="8" y="${y0-6}" font-size="9" font-family="monospace" fill="var(--muted)" letter-spacing="2">${tag}</text><g transform="translate(0 ${y0-18})">`;
+    const sz=[16,16,16,16,64,128,128,128,128,128,128,128];
+    sz.forEach((k,i)=>{
+      const n=first+i, w=k===16?26:k===64?52:76, hot=(n===22||n===23);
+      out+=seg(x,w,'s'+n,hot?'journal':(k+'K'),hot); x+=w;
+    });
+    return out+'</g>';
+  };
+  return `<div class="widget"><div class="widget-title">2 MB, 24 sectors, two banks — and where the journal lives ${ref('RM0090 §3.4')}</div>
+    <svg viewBox="0 0 780 150" style="width:100%;max-width:780px" role="img" aria-label="flash sector map">
+      ${bank(40,0,'BANK 1 · 0x0800 0000')}
+      ${bank(112,12,'BANK 2 · 0x0810 0000')}
+    </svg>
+    <p style="font-size:12.5px;color:var(--muted)">Sectors are the erase quantum — you can program a single byte, but un-programming means erasing a whole sector. The recorder claims the LAST two 128 KB sectors (<b>22</b> at 0x081C 0000, <b>23</b> at 0x081E 0000): far from the code in bank 1, so a journal bug can never eat the firmware, and dual-bank means the CPU can keep running from bank 1 while bank 2 erases ${ref('RM0090 §3.6.5')}.</p>
+  </div>`;
+}
+
+/* interactive ring buffer: produce/consume/wrap/overrun with both policies */
+function ringWidget(){
+  const id='w_frring';
+  setTimeout(()=>{
+    const box=document.getElementById(id); if(!box) return;
+    const N=16;
+    let head=0,tail=0,stored=0,lost=0,mode='old',seq=0;
+    const buf=new Array(N).fill(null);
+    const paint=()=>{
+      const cells=[];
+      for (let i=0;i<N;i++){
+        const a=Math.PI*2*i/N-Math.PI/2, cx=110+78*Math.cos(a), cy=95+78*Math.sin(a);
+        const full=buf[i]!=null;
+        cells.push(`<g><circle cx="${cx}" cy="${cy}" r="14" fill="${full?'var(--accent-soft)':'var(--surface2)'}" stroke="${full?'var(--accent)':'var(--line)'}" stroke-width="1.5"/>
+          <text x="${cx}" y="${cy+3.5}" text-anchor="middle" font-size="9" font-family="monospace" fill="${full?'var(--ink)':'var(--muted)'}">${full?buf[i]:''}</text>
+          ${i===head?`<text x="${cx}" y="${cy-20}" text-anchor="middle" font-size="8.5" font-family="monospace" fill="var(--good)">▼head</text>`:''}
+          ${i===tail?`<text x="${cx}" y="${cy+30}" text-anchor="middle" font-size="8.5" font-family="monospace" fill="var(--bad)">▲tail</text>`:''}</g>`);
+      }
+      box.querySelector('.rsvg').innerHTML=cells.join('');
+      box.querySelector('.rout').innerHTML=`stored <b>${stored}</b> · consumed <b>${seq-stored-lost}</b> · <b style="color:${lost?'var(--bad)':'var(--good)'}">lost ${lost}</b> · policy: <b>${mode==='old'?'overwrite-oldest (recorder)':'drop-newest'}</b>`;
+    };
+    const produce=()=>{
+      const next=(head+1)&(N-1);
+      if (next===tail){
+        if (mode==='old'){ buf[tail]=null; tail=(tail+1)&(N-1); lost++; }
+        else { lost++; seq++; return; }                     /* drop-newest: the new sample dies */
+      }
+      buf[head]=seq++; head=next; stored=((head-tail)+N)&(N-1);
+    };
+    const consume=()=>{ if (tail!==head){ buf[tail]=null; tail=(tail+1)&(N-1); stored=((head-tail)+N)&(N-1); } };
+    box.querySelector('[name=p1]').addEventListener('click',()=>{ produce(); paint(); });
+    box.querySelector('[name=p8]').addEventListener('click',()=>{ for(let i=0;i<8;i++)produce(); paint(); });
+    box.querySelector('[name=c1]').addEventListener('click',()=>{ consume(); paint(); });
+    box.querySelector('[name=ca]').addEventListener('click',()=>{ while(tail!==head)consume(); paint(); });
+    box.querySelector('[name=md]').addEventListener('click',(e)=>{ mode=mode==='old'?'new':'old'; e.target.textContent='policy: '+(mode==='old'?'overwrite-oldest':'drop-newest'); paint(); });
+    paint();
+  });
+  return `<div class="widget" id="${id}"><div class="widget-title">The ring, live — produce fast, consume slow, watch the wrap</div>
+    <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">
+      <svg class="rsvg" viewBox="0 -16 220 214" style="width:220px;flex:none" role="img" aria-label="ring buffer state"></svg>
+      <div style="flex:1;min-width:220px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <button class="btn" name="p1">ISR: produce 1</button>
+          <button class="btn" name="p8">burst: produce 8</button>
+          <button class="btn" name="c1">main: consume 1</button>
+          <button class="btn" name="ca">main: drain all</button>
+          <button class="btn" name="md">policy: overwrite-oldest</button>
+        </div>
+        <div class="readout rout"></div>
+        <p style="font-size:12.5px;color:var(--muted);margin-top:10px">16 slots, so the index mask is <code>&amp; 15</code> — that single AND is the whole reason the size must be a power of two. Fill it past 15 and the two policies part ways: <b>overwrite-oldest</b> keeps the newest data (a recorder wants the moments before the crash), <b>drop-newest</b> keeps history (a command queue wants order). Neither is "right" — but picking one <i>by accident</i> is wrong.</p>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* interrupt-latency histogram — pulls real pend→entry data from the last bench run */
+function latencyHisto(){
+  const id='w_frlat';
+  setTimeout(()=>{
+    const box=document.getElementById(id); if(!box) return;
+    const paint=(data,label)=>{
+      const us=data.map(x=>x.lat/1000);
+      const buckets=[0,0,0,0,0,0], edges=[1,2,5,10,50,1e9], names=['<1µs','1-2','2-5','5-10','10-50','>50µs'];
+      for (const u of us){ for (let i=0;i<edges.length;i++){ if (u<edges[i]){ buckets[i]++; break; } } }
+      const mx=Math.max(...buckets,1);
+      box.querySelector('.lsvg').innerHTML=buckets.map((b,i)=>{
+        const h=Math.round(90*b/mx);
+        return `<g><rect x="${20+i*62}" y="${105-h}" width="48" height="${h}" rx="3" fill="var(--accent)" opacity="${b?0.85:0.15}"/>
+          <text x="${44+i*62}" y="${100-h}" text-anchor="middle" font-size="10" font-family="monospace" fill="var(--ink)">${b||''}</text>
+          <text x="${44+i*62}" y="120" text-anchor="middle" font-size="9" font-family="monospace" fill="var(--muted)">${names[i]}</text></g>`;
+      }).join('');
+      box.querySelector('.lout').innerHTML=label;
+    };
+    const pull=()=>{
+      const M=(typeof BENCH_M!=='undefined')&&BENCH_M;
+      if (M&&M.irqLat&&M.irqLat.length){
+        const worst=Math.max(...M.irqLat.map(x=>x.lat))/1000;
+        paint(M.irqLat,`<b>${M.irqLat.length}</b> dispatches from your last bench run · worst pend→entry <b>${worst.toFixed(1)} µs</b> (virtual time, quantum-grained)`);
+      } else {
+        paint([],'no bench data yet — run any FR preset with interrupts (fr_cyccnt, fr_cli), then press pull.');
+      }
+    };
+    box.querySelector('[name=pull]').addEventListener('click',pull);
+    pull();
+  });
+  return `<div class="widget" id="${id}"><div class="widget-title">Interrupt latency, measured — not guessed</div>
+    <svg class="lsvg" viewBox="0 0 400 128" style="width:100%;max-width:420px" role="img" aria-label="latency histogram"></svg>
+    <div class="readout lout"></div>
+    <div style="margin-top:8px"><button class="btn" name="pull">pull from the last bench run</button></div>
+    <p style="font-size:12.5px;color:var(--muted)">On hardware the honest version is two DWT reads: CYCCNT at the pend site, CYCCNT first thing in the ISR. The tail of this histogram is what matters — a mean tells marketing stories, the <i>worst case</i> decides whether your 100 Hz deadline ever slips.</p>
+  </div>`;
+}
+
+/* Chrome Trace Viewer export: the scheduler's story as a file perfetto can open */
+function traceExportWidget(){
+  const id='w_frtrace';
+  setTimeout(()=>{
+    const box=document.getElementById(id); if(!box) return;
+    const mk=()=>{
+      const M=(typeof BENCH_M!=='undefined')&&BENCH_M;
+      const ev=[];
+      if (M&&M.irqLat&&M.irqLat.length){
+        for (const x of M.irqLat) ev.push({name:x.name,cat:'irq',ph:'X',ts:x.t/1000,dur:Math.max(x.lat/1000,1),pid:1,tid:1,args:{pend_to_entry_us:+(x.lat/1000).toFixed(2)}});
+      } else {
+        /* canned demo: one 10 ms frame of the FR-06 cooperative schedule */
+        let t=0;
+        for (let i=0;i<8;i++){
+          ev.push({name:'sampler',cat:'task',ph:'X',ts:t,dur:180,pid:1,tid:1}); t+=200;
+          ev.push({name:'logger',cat:'task',ph:'X',ts:t,dur:(i===5?1500:120),pid:1,tid:1}); t+=(i===5?1520:140);
+          ev.push({name:'cli',cat:'task',ph:'X',ts:t,dur:40,pid:1,tid:1}); t+=1000;
+        }
+      }
+      return ev;
+    };
+    const paintPrev=()=>{
+      const ev=mk(), t1=Math.max(...ev.map(e=>e.ts+e.dur));
+      const colors={sampler:'var(--good)',logger:'var(--accent)',cli:'var(--info)'};
+      box.querySelector('.tsvg').innerHTML=ev.slice(0,60).map(e=>{
+        const x=8+e.ts/t1*384, w=Math.max(e.dur/t1*384,1.5);
+        return `<rect x="${x}" y="14" width="${w}" height="22" rx="2" fill="${colors[e.name]||'var(--fr)'}" opacity=".8"><title>${e.name} @${Math.round(e.ts)}µs (${Math.round(e.dur)}µs)</title></rect>`;
+      }).join('')+`<text x="8" y="52" font-size="9" font-family="monospace" fill="var(--muted)">${ev.length} events · ${(t1/1000).toFixed(1)} ms</text>`;
+    };
+    box.querySelector('[name=dl]').addEventListener('click',()=>{
+      const blob=new Blob([JSON.stringify({traceEvents:mk(),displayTimeUnit:'ms'})],{type:'application/json'});
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob); a.download='flight-recorder-trace.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    });
+    box.querySelector('[name=rf]').addEventListener('click',paintPrev);
+    paintPrev();
+  });
+  return `<div class="widget" id="${id}"><div class="widget-title">Export the schedule — Chrome Trace format, readable by ui.perfetto.dev</div>
+    <svg class="tsvg" viewBox="0 0 400 58" style="width:100%;max-width:520px;background:var(--surface2);border-radius:6px" role="img" aria-label="trace timeline preview"></svg>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn primary" name="dl">download trace .json</button>
+      <button class="btn" name="rf">refresh from bench</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted)">The format is embarrassingly simple: a JSON array of <code>{name, ph:"X", ts, dur}</code> events, microseconds. Your firmware can emit it over UART from the FR-06 task records; drop the file on <b>ui.perfetto.dev</b> (or chrome://tracing) and you get the same flame-chart tooling Chrome's own engineers use — for a 40-line logger. If the bench has interrupt-latency data from a run, the export uses the real thing.</p>
+  </div>`;
+}
+
+const PROJECT=[
+/* ---------------- FR-01 ---------------- */
+{id:'p1', num:'FR-01', title:'Preflight', sub:'The brief, the budget, the scaffold', render(c){
+  c.innerHTML = `<div class="proj">
+  ${frHead('FR-01','PREFLIGHT','requirements · memory budget · build scaffold · boot report')}
+  ${frBuilds([['m2','02 boot'],['m4','04 clocks'],['m6','06 uart'],['m13','13 forensics']])}
+  <p class="lede">You are going to build a flight recorder: a device whose one job is to <b>survive the incident it is recording</b>. Everything in this project — CRC seals, hash chains, watchdogs, crash dumps, A/B updates, MPU walls — exists to serve that sentence. This stage writes the requirements like an engineer, budgets the silicon, and boots a machine that reports for duty.</p>
+
+  <div class="fr-log">
+    <b>&gt; MISSION ORDERS</b><br>
+    &gt; R1 — record 3-axis acceleration at 100 Hz, timestamped, continuously<br>
+    &gt; R2 — records survive power loss, reset, and a hostile person with a debugger<br>
+    &gt; R3 — any tampering with stored records is <b>detectable</b><br>
+    &gt; R4 — the device recovers from its own crashes and remembers why it crashed<br>
+    &gt; R5 — data extractable over UART; firmware updatable without bricking<br>
+    &gt; IF FOUND: RETURN TO NEAREST INVESTIGATION AUTHORITY
+  </div>
+
+  <h2>The budget — engineering means numbers first</h2>
+  <p>A record is <code>[seq, t, data, crc]</code> = 16 bytes. At 100 Hz that is 1.6 KB/s raw — but we will log <i>summaries</i> (1 record per 10 samples, plus every anomaly), so budget ~160 B/s sustained. One 128 KB sector holds 8,192 records; two sectors, wear-leveled by alternating erases, give the journal a comfortable life: flash endurance is 10 k program/erase cycles ${ref('DS9484 Table 50')}, and at one sector erase per ~14 hours of logging that is over 15 years. CPU: one SPI burst (7 bytes at 5.6 µs/byte) plus a CRC and a flash word every 100 ms — the 180 MHz core will be asleep 99% of the time. <i>This paragraph is the actual work of embedded engineering; the code is just its transcription.</i></p>
+  ${challenge('fr_budget','The maths check: logging full-rate 16-byte records at 100 Hz with NO summarizing, how many seconds until one 128 KB sector is full? (whole seconds)','seconds',(v)=>Math.abs(parseFloat(v)-81)<=1,'128 KB / 16 B = 8,192 records; at 100/s → 81.92 s ≈ 82 s. Full-rate logging eats a sector in under a minute and a half — THAT is why the sampler summarizes and why wear math is requirement zero.')}
+
+  <h2>Where the journal lives</h2>
+  ${sectorMapWidget()}
+
+  <h2>The scaffold — what every stage builds on</h2>
+  <p>One boot ritual, learned once, reused eleven times: clock the power interface, raise the regulator, set flash wait states <i>before</i> speed ${ref('RM0090 §3.5.1')}, start HSE, program the PLL for 180 MHz, engage over-drive, switch — then bring up USART3 and <b>report</b>. The report is not decoration: a recorder that boots silently is a recorder you cannot trust. It prints the reset cause straight out of RCC_CSR ${ref('RM0090 §6.3.21')} — in FR-10 that line becomes a crash autopsy.</p>
+  ${frGoal('fr_boot','g_fr_boot')}
+
+  <div class="hw"><div class="hwtitle">On real hardware — the project skeleton</div>
+  <p>Make a directory, and make these files. FR-20's download bundle ships complete versions; the point here is that there is no magic — four files boot a Cortex-M4:</p>
+  ${codeblock(`flight-recorder/
+├── Makefile        # arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -O2 …
+├── linker.ld       # FLASH 0x08000000, RAM 0x20000000 + a .noinit section
+├── startup.c       # vector table + Reset_Handler: copy .data, zero .bss, main()
+└── main.c          # the FR-01 boot ritual, in C`,'sh')}
+  <p>The <code>.noinit</code> section in the linker script matters already: RAM that startup does <b>not</b> zero is where FR-10's crash dump survives a warm reset. Build with <code>make</code>, flash with <code>st-flash write build/fr.bin 0x8000000</code> (m2), and watch the banner in <code>minicom -D /dev/ttyACM0 -b 115200</code>.</p></div>
+
+  <div class="fr-zephyr"><div class="zt">What Zephyr does here</div>
+  Zephyr's <code>west build -b nucleo_f439zi</code> generates the clock tree from devicetree, the linker script from Kconfig, and prints its own boot banner. Beautiful — and 40 MB of build system between you and RCC_CR. This project stays register-level so that when Zephyr's clock config breaks (it happens), you are the person who can read the PLL registers and say why.</div>
+
+  ${quizHTML('p1', this.quiz)}
+  </div>`;
+  bindQuiz('p1', this.quiz, c);
+},
+quiz:[
+ {q:'The journal claims sectors 22/23 rather than, say, sectors 2/3 right after the code. The strongest reason:',
+  o:['Higher sectors are faster','A runaway journal write can never land inside bank 1 where the firmware runs, and bank 2 can erase while bank 1 executes','Lower sectors wear out faster','The bootloader requires it'],a:1,
+  e:'Fault isolation by address: the journal bug that scribbles wildly stays a data-loss bug instead of a code-corruption bug. Dual-bank read-while-write (RM0090 §3.6.5) is the bonus: no CPU stall during the 1.3 s sector erase.'},
+ {q:'Full-rate 16-byte records at 100 Hz fill a 128 KB sector in ~82 s. The engineering response is:',
+  o:['Use a bigger MCU','Compress with zlib','Change WHAT is logged — summaries at 10 Hz plus every anomaly at full rate — before touching any code','Log to RAM instead'],a:2,
+  e:'The budget drives the architecture, not the other way around. A recorder that logs everything drowns in its own data; one that logs summaries + anomalies satisfies R1 for 15+ years of flash life. Requirements → numbers → design → code, in that order.'},
+ {q:'Why must the boot banner print the RCC_CSR reset flags every single boot?',
+  o:['Debug convenience only','The flags accumulate until RMVF-cleared, and a recorder that cannot say WHY it last died fails requirement R4 before any code runs','It slows boot usefully','ST requires it'],a:1,
+  e:'RM0090 §6.3.21: CSR flags latch across warm resets. The boot banner is the first forensic instrument this project builds — FR-10 upgrades it into a full autopsy with backup-register breadcrumbs.'},
+]},
+
+/* ---------------- FR-02 ---------------- */
+{id:'p2', num:'FR-02', title:'The sensor', sub:'An SPI accelerometer driver that expects failure', render(c){
+  c.innerHTML = `<div class="proj">
+  ${frHead('FR-02','THE SENSOR','SPI1 bring-up · WHO_AM_I ritual · a driver that expects failure')}
+  ${frBuilds([['mspi','07 spi'],['m3','03 gpio']])}
+  <p class="lede">The recorder's ears are a 3-axis accelerometer on SPI1. This trainer simulates one — the <b>VS-3X</b>, an invented part with an LIS-flavored protocol (command bit 7 = read, bit 6 = auto-increment, six bits of address). Invented, but honestly so: every trap it springs — the floating bus, the forgotten CS, the dead chip that answers 0xFF forever — is a trap the real LIS3DSH on your desk springs identically.</p>
+
+  <div class="fr-log">
+    <b>&gt; SENSOR INTERFACE SPEC — VS-3X (virtual)</b><br>
+    &gt; WHO_AM_I&nbsp;&nbsp;0x0F&nbsp;&nbsp;reads 0x3F — the identity handshake<br>
+    &gt; CTRL1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0x20&nbsp;&nbsp;bit 0 starts the 100 Hz engine<br>
+    &gt; STATUS&nbsp;&nbsp;&nbsp;&nbsp;0x27&nbsp;&nbsp;bit 0 DRDY — cleared by reading OUT_Z_H<br>
+    &gt; OUT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0x28–0x2D&nbsp;&nbsp;X/Y/Z int16 LE · 1 g = 1000 counts
+  </div>
+
+  <h2>The wiring is already decided</h2>
+  <p>SPI1 sits where every Arduino shield expects it ${ref('UM1974 Table 17')}: PA5=SCK, PA6=MISO, PA7=MOSI, all AF5 — and PD14 (D10) as a <b>plain-GPIO chip select</b>, because hardware NSS in master mode is the F4's most reliable source of mysterious MODF failures ${ref('RM0090 §28.3.10')}: with SSM/SSI clear the peripheral watches its own NSS pin, decides another master owns the bus, strips your MSTR bit and sulks. Software CS costs one BSRR write and zero surprises.</p>
+
+  <h2>The WHO_AM_I ritual</h2>
+  <p>Before the driver trusts one sample it asks the chip its name. This catches — at boot, loudly — the whole taxonomy of assembly-line failure: unpowered sensor, swapped MISO/MOSI, cold solder joint, wrong CS line, wrong chip stuffed on the board. And because SPI has no acknowledgement, the failure signature is precise: a dead or deselected slave leaves MISO floating and every read returns <b>0xFF</b>. Your driver treats that byte pattern as a diagnosis, not data.</p>
+  ${challenge('fr_cmd','Compose the VS-3X command byte that reads registers starting at OUT_X_L (0x28) with auto-increment. (hex, e.g. 0xE8)','0x..',(v)=>parseInt(v,16)===0xE8,'READ (bit 7 = 0x80) | auto-increment (bit 6 = 0x40) | 0x28 = 0xE8. One byte encodes the whole burst-read intent — FR-05 hands exactly this byte to the DMA TX stream.')}
+  ${frGoal('fr_whoami','g_fr_whoami')}
+
+  <h2>Defensive means: bounded</h2>
+  <p>Every wait in the driver has a limit. The RXNE poll carries a guard counter; the DRDY wait (next stage) gets a two-period timeout. This is not paranoia — it is the answer to a specific question: <i>what does this loop do at 30,000 feet when the sensor's solder joint finally cracks?</i> An unbounded poll hangs the recorder at the exact moment it must keep recording everything else. The dead-sensor scenario on the bench injects precisely this failure; run it against your driver.</p>
+  <div class="callout warn"><b>Try the failure.</b> Load <i>Dead sensor — the bus that answers 0xFF</i> from the bench's "break it on purpose" menu. Same driver, sensor unpowered: watch WHO_AM_I come back 0xFF and the driver mark the channel dead instead of logging 0xFF-garbage as ±8 g of phantom acceleration.</div>
+
+  <div class="hw"><div class="hwtitle">On real hardware — LIS3DSH breakout</div>
+  <p>Wire a LIS3DSH/LIS3DH breakout to the Zio header: 3V3→VDD, GND→GND, D13→SCL, D12→SDO, D11→SDA, D10→CS. The real WHO_AM_I answers 0x3F (LIS3DSH) at register 0x0F — the ritual is byte-for-byte the one you just ran. Scope SCK while it happens: 8 clean clocks per byte, CS low across the pair. If MISO stays flat at 3V3, you are reading the pull-up, not the chip — the 0xFF lesson, in copper.</p></div>
+
+  ${quizHTML('p2', this.quiz)}
+  </div>`;
+  bindQuiz('p2', this.quiz, c);
+},
+quiz:[
+ {q:'A WHO_AM_I read returns 0xFF. The most information-dense conclusion is:',
+  o:['The register is 0xFF','Nothing drove MISO during the read — dead, unpowered, or deselected slave — because an idle line pulled high reads all-ones','The chip is busy','SPI clock too fast'],a:1,
+  e:'SPI has no ACK; a transfer to nobody completes "successfully". 0xFF is the signature of a floating bus, which is why WHO_AM_I values are never chosen as 0xFF or 0x00 — the two most common failure patterns must be distinguishable from identity.'},
+ {q:'Why does the driver use PD14 as a plain GPIO chip select instead of SPI1\'s hardware NSS?',
+  o:['PD14 is faster','Hardware NSS in master mode with SSM=0 watches the pin, and any glitch makes the peripheral clear MSTR + latch MODF — software CS is one BSRR write with no failure mode','NSS is input-only','To save a pin'],a:1,
+  e:'RM0090 §28.3.10: the mode-fault machinery exists for multi-master buses that almost nobody wires. SSM|SSI + a GPIO is the standard idiom — and the bench MODF trap fires the real behavior if you skip it.'},
+ {q:'The guard counter in the RXNE poll exists because:',
+  o:['Polling is slow','A driver wait without a bound turns a component failure into a SYSTEM hang — the recorder must degrade (mark channel dead) rather than stop recording everything','The compiler needs it','It saves power'],a:1,
+  e:'Requirement R4 in disguise: fault containment. The recorder\'s job during a sensor failure is to record the sensor failure. FR-10\'s watchdog is the same principle one level up — but a watchdog reset costs milliseconds of data; a bounded poll costs nothing.'},
+]},
+
+/* ---------------- FR-03 ---------------- */
+{id:'p3', num:'FR-03', title:'Time', sub:'Timestamps you can defend to an investigator', render(c){
+  c.innerHTML = `<div class="proj">
+  ${frHead('FR-03','TIME','CYCCNT timestamps · a hardware metronome · measured jitter')}
+  ${frBuilds([['m12','12 cyccnt'],['m5','05 timers'],['m8','09 nvic']])}
+  <p class="lede">"The spike occurred 47.3 ms before the reset." A sentence like that ends careers or clears them — so it had better be true. This stage gives every sample two properties no <code>delay_ms</code> loop can offer: a <b>cycle-exact timestamp</b> from the DWT cycle counter, and a <b>hardware-fixed sample rate</b> from TIM3 that software load cannot bend.</p>
+
+  <div class="fr-log">
+    <b>&gt; TIMEBASE SPEC</b><br>
+    &gt; source&nbsp;&nbsp;&nbsp;DWT.CYCCNT — 32-bit, counts every CPU cycle<br>
+    &gt; rate&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TIM3 update IRQ @ 100 Hz — crystal-disciplined, load-independent<br>
+    &gt; wrap&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2^32 cy = 23.86 s @ 180 MHz — deltas via unsigned subtraction<br>
+    &gt; rule&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;stamp FIRST, then do the slow work
+  </div>
+
+  <h2>Why not millis()?</h2>
+  <p>A software tick counts <i>interrupt services</i>, not time: mask interrupts for 3 ms (FR-06's logger will, by accident) and the tick silently loses 3 ms forever. CYCCNT is different physics — a free-running counter in the core's debug unit ${ref('DDI0439B §9.1')} that nothing short of reset pauses. The liturgy from mission 12: <code>DEMCR.TRCENA</code> first (the trace island is dark until then), <code>DWT_CTRL.CYCCNTENA</code> second, and the counter is yours to zero and read.</p>
+  ${challenge('fr_wrap','CYCCNT wraps every 2^32 cycles. At 180 MHz, how many seconds is that? (2 decimals)','seconds',(v)=>Math.abs(parseFloat(v)-23.86)<0.03,'2^32 / 180e6 = 23.86 s. Two stamps less than one wrap apart subtract correctly in uint32 arithmetic — (t2 - t1) >>> 0 in JS, plain uint32_t subtraction in C. The 64-bit extension (a wrap counter incremented in the TIM3 ISR) buys you 3,257 years.')}
+
+  <h2>The metronome</h2>
+  <p>The ISR pattern matters more than the numbers: <b>stamp first</b>. The handler's first act is reading CYCCNT; only then does it spend 45 µs talking SPI. Reverse the order and every timestamp inherits the SPI transaction's jitter — the difference between "sampled at t" and "sampled somewhere near t, depending on load". The preset measures its own interval statistics and prints min/mean/max; the spread you see IS your timestamp confidence interval, in writing.</p>
+  ${frGoal('fr_cyccnt','g_fr_rate')}
+  ${latencyHisto()}
+
+  <div class="hw"><div class="hwtitle">On real hardware</div>
+  <p>Identical registers, identical code — DWT and TIM3 need no bench adaptations. The one hardware-only upgrade worth making: measure your ISR <i>entry latency</i> by stamping CYCCNT in the pend site and again at the handler's first instruction. Expect ~12 cycles + whatever higher-priority work was running ${ref('PM0214 §2.3.6')}; if you ever see 3,000, some driver is sitting in a critical section it lied about.</p></div>
+
+  ${quizHTML('p3', this.quiz)}
+  </div>`;
+  bindQuiz('p3', this.quiz, c);
+},
+quiz:[
+ {q:'Why must the ISR read CYCCNT before doing the SPI burst, not after?',
+  o:['CYCCNT pauses during SPI','The stamp taken first records WHEN the tick fired; taken after, it records tick + 45 µs of bus traffic ± its jitter — the timestamp inherits every delay between tick and read','SPI corrupts DWT','Order is irrelevant'],a:1,
+  e:'A timestamp\'s value is its distance from the physical event. Every instruction between the event (timer update) and the CYCCNT read adds latency AND variance. Stamp-first reduces that to interrupt-entry latency: ~12 cycles, nearly constant.'},
+ {q:'Two CYCCNT samples: t1 = 0xFFFF FF00, t2 = 0x0000 0200 (one wrap between). The correct delta is:',
+  o:['Negative — invalid','(t2 - t1) as unsigned 32-bit = 0x300 = 768 cycles — modular arithmetic absorbs exactly one wrap','You must detect the wrap with an if','2^32 - 768'],a:1,
+  e:'Unsigned subtraction is arithmetic mod 2^32: 0x200 - 0xFFFFFF00 ≡ 0x300. No branch, no special case — but only across ONE wrap (23.86 s at 180 MHz). Deltas that can exceed that need the 64-bit extension.'},
+ {q:'The 100 Hz rate comes from TIM3 hardware rather than a delay-loop because:',
+  o:['Timers are lower power','A delay loop\'s period = delay + everything else in the loop, so rate drifts with load; a timer\'s update event fires from the prescaled crystal regardless of what the CPU is doing','delay_ms is deprecated','Timers have more resolution'],a:1,
+  e:'The recorder\'s sample clock must not care that a flash erase took 1.3 s. TIM3 keeps its own count; the ISR fires on schedule; worst case the CPU serves it late — DETECTABLY late, thanks to the CYCCNT stamps.'},
+]},
+
+/* ---------------- FR-04 ---------------- */
+{id:'p4', num:'FR-04', title:'The ring buffer', sub:'Two owners, one array, zero locks', render(c){
+  c.innerHTML = `<div class="proj">
+  ${frHead('FR-04','THE RING BUFFER','head/tail discipline · power-of-two masking · overwrite-oldest')}
+  ${frBuilds([['m11','11 atomicity'],['p3','FR-03 time']])}
+  <p class="lede">The 100 Hz ISR produces samples; the main loop consumes them into flash — and flash sometimes stalls for milliseconds. Between two worlds running at different speeds sits embedded systems' most honest data structure: an array, two indices, and a set of ownership rules so strict that no lock is needed.</p>
+
+  <div class="fr-log">
+    <b>&gt; RING CONTRACT</b><br>
+    &gt; size N = power of two — index wrap is <b>&amp; (N-1)</b>, one AND, no divide<br>
+    &gt; ISR owns <b>head</b> and only writes it · main owns <b>tail</b> and only writes it<br>
+    &gt; empty: head == tail · full: (head+1) &amp; (N-1) == tail (one slot sacrificed)<br>
+    &gt; overflow policy: <b>overwrite-oldest</b> — the crash is at the END of the story
+  </div>
+
+  ${ringWidget()}
+
+  <h2>Why no lock?</h2>
+  <p>Because ownership is disjoint. The producer reads both indices but writes only <code>head</code>; the consumer reads both but writes only <code>tail</code>. On a single core, a 32-bit aligned store is indivisible — the ISR can interrupt the main loop at any instruction and still see either the old tail or the new tail, never half of one. The rules that keep this true in C: indices must be <code>volatile</code> (the compiler must not cache them across the loop — mission 11's whole sermon), and each side updates its index <i>after</i> the data write it guards, so the other side never sees an index pointing at unwritten data.</p>
+  ${challenge('fr_mask','N must be a power of two for the & (N-1) trick. What does 13 & 15 evaluate to — and what would (13+5) & 15 give as the wrapped index?','a, b',(v)=>/13\s*,\s*2/.test(v.replace(/\s+/g,' ')),'13 & 15 = 13 (mask is identity below N), and 18 & 15 = 2 — the wrap for free. With N=15 the mask would be 14 (0b1110): index 13 & 14 = 12. Odd bits vanish, slots alias, data corrupts silently. Power-of-two is not an optimization; with masking it is a correctness requirement.')}
+
+  <h2>Overwrite-oldest is a policy, not a shrug</h2>
+  <p>When the consumer falls behind — a sector erase, a long CLI dump — the ring fills. Something must be lost; the only question is what. A recorder keeps the <b>newest</b> data, because the moments before the incident are the incident. A command queue keeps the <b>oldest</b>, because order is meaning. The widget above lets you feel the difference; the preset counts <code>lost</code> explicitly, because a loss you can count is an engineering trade-off, and a loss you cannot count is a lie in your data.</p>
+  ${frGoal('fr_ring','g_fr_ring')}
+
+  <div class="hw"><div class="hwtitle">On real hardware</div>
+  <p>The C version is the JS version with types: <code>volatile uint16_t head, tail;</code> and a <code>static sample_t ring[64]</code>. Prove the losslessness the same way the goal does — counters on both sides — then prove the <i>discipline</i> by deleting <code>volatile</code> and compiling with <code>-O2</code>: the consumer loop reads tail once into a register and spins forever on stale emptiness. That bug costs real teams real weeks; here it costs one recompile.</p></div>
+
+  ${quizHTML('p4', this.quiz)}
+  </div>`;
+  bindQuiz('p4', this.quiz, c);
+},
+quiz:[
+ {q:'The lock-free guarantee rests on which precise ownership rule?',
+  o:['Both sides use atomic instructions','Each index has exactly ONE writer: ISR writes head only, main writes tail only; both may read both — so no read-modify-write race can exist on either index','Interrupts are disabled during updates','The buffer is small'],a:1,
+  e:'A race needs two writers to one location. With single-writer indices and naturally atomic 32-bit stores, interleavings can only make one side momentarily conservative (seeing slightly stale full/empty), never incorrect. This is the SPSC ring; two producers would break it instantly.'},
+ {q:'Why is one slot always sacrificed (full = head+1 == tail)?',
+  o:['Alignment padding','If head could catch tail completely, head == tail would mean BOTH empty and full — ambiguous with two bare indices; giving up one slot keeps the test one comparison with one writer per index','Hardware requires it','It prevents overflow'],a:1,
+  e:'The alternatives — a separate count (needs two writers or atomics) or unmasked wrapping indices — trade the simplicity that makes the lock-free argument provable. One empty slot in 64 is the cheapest correctness money can buy.'},
+ {q:'During a 1.3 s sector erase the consumer stalls completely. With a 64-slot ring at 100 Hz, what happens and what SHOULD happen?',
+  o:['Nothing — 64 slots is plenty','130 samples arrive, ~66 oldest are overwritten, lost counts them — correct behavior IF the erase was scheduled when the summary rate made the loss window acceptable; the counter makes the trade-off visible','The ISR must be disabled during erase','The ring must grow to 256'],a:1,
+  e:'64 slots buys 640 ms at full rate — less than one erase. The real fix is architectural: FR-07 erases proactively (during quiet periods, before the sector is needed), and the lost counter turns "we probably dropped some" into a number an investigator can read.'},
+]},
+
+/* ---------------- FR-05 ---------------- */
+{id:'p5', num:'FR-05', title:'DMA acquisition', sub:'The CPU stops touching the data path', render(c){
+  c.innerHTML = `<div class="proj">
+  ${frHead('FR-05','DMA ACQUISITION','Table 43 routing · TX feeds the clock · sensor death as a first-class state')}
+  ${frBuilds([['m8','09 dma'],['p2','FR-02 sensor']])}
+  <p class="lede">The FR-03 handler burns ~45 µs of CPU per sample shepherding bytes through SPI1->DR. Multiply by every sample forever and it is real money — but the deeper reason for DMA is architectural: <b>the CPU should decide things, not carry things</b>. After this stage, sensor bytes land in SRAM while the core sleeps, and the provenance gutter proves it.</p>
+
+  <div class="fr-log">
+    <b>&gt; DMA ROUTING — RM0090 TABLE 43 IS LAW</b><br>
+    &gt; SPI1_RX &rarr; DMA2 · Stream 0 · Channel 3 &nbsp;(also S2/C3 — we use S0)<br>
+    &gt; SPI1_TX &rarr; DMA2 · Stream 3 · Channel 3 &nbsp;(also S5/C3)<br>
+    &gt; wrong stream/channel = a transfer that waits forever for a request that never routes
+  </div>
+
+  <h2>The choreography</h2>
+  <p>SPI is a shift register: to <i>receive</i> 7 bytes the master must <i>send</i> 7 bytes. So acquisition needs both streams — TX (Stream 3) feeds the command byte 0xE8 plus six don't-cares from SRAM to keep SCK running, while RX (Stream 0) drains each answered byte the moment RXNE sets. Order is part of the correctness: clear stale TCIFs in LIFCR <i>first</i> (mission 9's "DMA runs once" classic), arm the <b>receiver</b> before the transmitter (or byte one races the RX enable), drop CS, start TX, wait for <b>TCIF0</b> — the receiver's completion, not the transmitter's, because bytes in SRAM are the goal.</p>
+  <p>The peripheral side has its own switches: SPI1 asserts DMA requests only when CR2's <code>RXDMAEN</code>/<code>TXDMAEN</code> are set ${ref('RM0090 §28.5.2')} — flags in the <i>peripheral</i>, pointing at the DMA. Forget them and both engines idle, each politely waiting for the other.</p>
+  ${frGoal('fr_dma','g_fr_dma')}
+
+  <h2>When the sensor dies mid-flight</h2>
+  <p>DMA magnifies the dead-sensor problem: a hung CPU poll at least <i>looks</i> hung in a debugger, but a DMA transfer to a dead chip completes perfectly — 7 bytes of 0xFF, delivered on schedule, forever. Detection must move up a level: the 0xFF-pattern check from FR-02, plus a DRDY that never reasserts, become the recorder's sensor-health state machine. Run the dead-sensor scenario again — this stage's version keeps acquiring, marks the channel dead, and the journal (next stage) records the death as an event with a timestamp. <i>The recorder recording its own sensor's funeral is requirement R4 working.</i></p>
+
+  <div class="hw"><div class="hwtitle">On real hardware</div>
+  <p>Same registers, one upgrade: circular mode (<code>CIRC</code> in SxCR) + the half/full-transfer interrupts give you continuous acquisition into a double buffer with zero re-arming — the idiom every production sensor pipeline uses. And scope it: SCK bursts appear with NO corresponding jump in a toggled "CPU busy" GPIO. Seeing the bus work while your code provably does not is the moment DMA stops being folklore.</p></div>
+
+  ${quizHTML('p5', this.quiz)}
+  </div>`;
+  bindQuiz('p5', this.quiz, c);
+},
+quiz:[
+ {q:'Why must the RX stream be armed before the TX stream?',
+  o:['RX has lower priority','TX starts SCK immediately; the first answered byte sets RXNE within microseconds, and if RX is not yet enabled that byte sits in DR until byte 2 arrives — OVR, and the burst is corrupt','The reference manual says so','It saves power'],a:1,
+  e:'A race you win by ordering, not by speed. Receiver ready → transmitter starts → every RXNE is drained by hardware. The reverse order works "usually" — the worst kind of works.'},
+ {q:'The transfer-complete condition to wait on is TCIF0 (RX stream), not TCIF3 (TX stream), because:',
+  o:['Stream 0 finishes last alphabetically','TX completing means the last byte ENTERED the shift register; RX completing means the last answer LANDED in SRAM — and only the second is the actual goal of acquisition','TCIF3 is unreliable','Either works identically'],a:1,
+  e:'TX-complete leads RX-complete by one byte-time (the last exchange is still shifting). Waiting on TCIF3 and immediately raising CS truncates the final byte — a bug that corrupts exactly one sample per burst, rarely enough to ship.'},
+ {q:'A DMA acquisition from a dead sensor:',
+  o:['Raises a DMA error interrupt','Times out with TEIF set','Completes normally, on time, full of 0xFF — health must be judged from the DATA (pattern + DRDY behavior), because the transport layer has no opinion about truth','Sets SPI1 MODF'],a:1,
+  e:'Every layer did its job: SCK ran, bytes shifted, DMA counted to zero. Only the CONTENT is wrong. This is why the health check is a distinct state machine and why "DMA completed" must never be read as "data valid".'},
+]},
+
+/* ---------------- FR-06 ---------------- */
+{id:'p6', num:'FR-06', title:'The scheduler', sub:'Cooperative round-robin, budgeted and traced', render(c){
+  c.innerHTML = `<div class="proj">
+  ${frHead('FR-06','THE SCHEDULER','three tasks · cycle budgets · a trace perfetto can read')}
+  ${frBuilds([['m18','18 pendsv kernel'],['m12','12 cyccnt']])}
+  <p class="lede">The recorder now has three jobs that must all make progress: sample, log, answer the CLI. Before reaching for an RTOS, build the 20-line truth underneath every one of them: a loop that gives each task a turn, a cycle counter that measures the turn, and a budget that tattles when a task lies about its cost.</p>
+
+  <div class="fr-log">
+    <b>&gt; TASK MANIFEST</b><br>
+    &gt; t_sampler&nbsp;&nbsp;poll DRDY, read XYZ&nbsp;&nbsp;&nbsp;budget 20,000 cy<br>
+    &gt; t_logger&nbsp;&nbsp;&nbsp;summarize, queue flash&nbsp;&nbsp;budget&nbsp;&nbsp;8,000 cy<br>
+    &gt; t_cli&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;heartbeat, parse cmds&nbsp;&nbsp;&nbsp;budget&nbsp;&nbsp;2,000 cy<br>
+    &gt; contract: every task returns QUICKLY. the loop is the CPU's whole life
+  </div>
+
+  <h2>Cooperative: the contract and the catch</h2>
+  <p>Round-robin cooperative scheduling is one loop calling three functions. Its correctness rests entirely on a social contract — <i>every task returns quickly</i> — and the preset breaks that contract on purpose: every 200th logger run simulates a compression stall of 1.5 ms. Watch what happens: nobody preempts it, so the sampler misses ticks, the CLI goes deaf, and the <b>budget check</b> (two CYCCNT reads around every call) is what turns a silent quality bug into a counted, printable fact. Detection first; prevention is what m18's preemptive PendSV kernel buys, at the price of stacks, context frames and real complexity.</p>
+  ${challenge('fr_budget2','The scheduler grants each task slice a 1 ms deadline at 180 MHz. What is that budget in cycles?','cycles',(v)=>Math.abs(parseFloat(v.replace(/[,_ ]/g,''))-180000)<1,'1 ms × 180 MHz = 180,000 cycles. Budgets live in cycles, not milliseconds, because cycles are what CYCCNT measures and what survive a clock change arithmetic-side: re-derive them from one #define when you drop to 16 MHz for low power.')}
+  ${frGoal('fr_sched','g_fr_sched')}
+
+  <h2>The trace is the deliverable</h2>
+  <p>A scheduler you cannot see is a scheduler you cannot defend. Each task slice already has a name, a start stamp and a duration — that tuple IS the Chrome Trace format, minus punctuation. The widget below exports it; drop the file on <b>ui.perfetto.dev</b> and the logger's 1.5 ms stall stands out like a broken bone in an X-ray.</p>
+  ${traceExportWidget()}
+
+  <div class="fr-zephyr"><div class="zt">What Zephyr does here</div>
+  <code>k_thread_create()</code> ×3 and the kernel preempts by priority at every tick — the FR-06 stall would delay only tasks BELOW the logger's priority. The price: each thread owns a stack (RAM budget!), every shared variable now needs the mutex conversation, and your timing analysis moves from "read the loop" to "read the scheduler's mind". Zephyr also ships this stage's exact observability idea as <code>CONFIG_TRACING=y</CODE> — Perfetto-compatible out of the box. When you outgrow this loop, you know exactly what you are buying.</div>
+
+  <div class="hw"><div class="hwtitle">On real hardware</div>
+  <p>The C translation is direct: an array of <code>{void (*fn)(void); uint32_t budget, runs, over, worst;}</code>, function pointers instead of the bench's name dispatch. Emit the trace records over UART as CSV, convert with 10 lines of Python, open in perfetto. Then the m18 payoff: replace the loop with the PendSV kernel and re-export the SAME trace — watching preemption slice the logger's stall apart in the flame chart teaches more than any RTOS manual.</p></div>
+
+  ${quizHTML('p6', this.quiz)}
+  </div>`;
+  bindQuiz('p6', this.quiz, c);
+},
+quiz:[
+ {q:'In the cooperative scheduler, the logger\'s 1.5 ms stall delays the sampler by:',
+  o:['Nothing — tasks are isolated','Up to the full 1.5 ms: nothing can preempt a running task, so every other task\'s worst-case latency includes the WORST slice of every peer — that sum is the real "response time" of a cooperative system','One tick, then it recovers','Only if priorities are equal'],a:1,
+  e:'Cooperative worst-case latency = Σ(longest slice of every other task). One misbehaving task poisons every deadline in the system — which is why budgets are measured (detection) and why preemption (m18) exists (prevention).'},
+ {q:'The budget check reads CYCCNT before and after each task call. Why measure instead of trusting the design numbers?',
+  o:['Design numbers are always wrong','Costs drift — a new code path, a cache-hostile buffer, a slower clock — and only a measured worst-case per task turns "the system feels sluggish" into "t_logger exceeded 8,000 cycles 13 times, worst 24,391"','CYCCNT is free','To calibrate the compiler'],a:1,
+  e:'The budget check is the scheduler\'s flight recorder. Numbers with names attached survive arguments; feelings do not. The same two-reads pattern later verifies the m18 kernel\'s context-switch cost claim.'},
+ {q:'Chrome Trace format was chosen for the export because:',
+  o:['It compresses well','It is a trivially simple JSON schema ({name, ph, ts, dur}) that unlocks perfetto\'s professional flame-chart tooling for free — a 40-line firmware logger buys visualization that would take months to build','Google requires it','It is binary and fast'],a:1,
+  e:'Leverage: the format costs nothing to emit and the viewer is world-class. The same trick works for any embedded timeline — ISR entries, DMA completions, state machines. Never build a viewer someone already built.'},
+]},
+];
+
+/* ================================================================
    Board explorer view
    ================================================================ */
 function renderBoard(c){
@@ -6035,6 +6535,16 @@ function renderHome(c){
       <b style="color:var(--ink)">Daily drill</b> — ${drillDue().length} card${drillDue().length===1?'':'s'} due. Wrong quiz answers and hovered glossary terms come back on a spaced-repetition schedule until they stick.
     </div>
     <button class="btn primary" onclick="go('drill')">${(S.drill&&S.drill.last)===today()?'review again':'start today’s drill'}</button>
+  </div>
+  <div class="card" style="border-color:var(--fr)">
+    <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+      <div style="font-family:ui-monospace,Menlo,monospace;color:var(--fr);font-size:11px;letter-spacing:.2em">FLIGHT<br>RECORDER</div>
+      <div style="flex:1;min-width:220px;font-size:12.5px;color:var(--muted)">
+        <b style="color:var(--ink)">The project</b> — build a secure embedded flight recorder in 12 stages: SPI sensor, DMA, flash journal, hash chain, watchdog black box, A/B updates, MPU walls. ${PROJECT.filter(p=>S.missionDone[p.id]).length}/${PROJECT.length} stages complete.
+        <div class="fr-tape" aria-hidden="true">${PROJECT.map(p=>`<i${S.missionDone[p.id]?' class="on"':''}></i>`).join('')}</div>
+      </div>
+      <button class="btn primary" style="--accent:var(--fr);--accent-soft:var(--fr-soft)" onclick="go('${(PROJECT.find(p=>!S.missionDone[p.id])||PROJECT[0]).id}')">${S.missionDone[PROJECT[0].id]?'resume at '+(PROJECT.find(p=>!S.missionDone[p.id])||PROJECT[PROJECT.length-1]).num:'start FR-01'}</button>
+    </div>
   </div>
   <h2>The route — three lines, one machine</h2>
   <div class="widget" id="${id}">
@@ -10714,6 +11224,17 @@ for (const m of MISSIONS){
     </div>`);
   }});
 }
+for (const p of PROJECT){
+  VIEWS.push({id:p.id, nav:p.title, render:(c)=>{
+    p.render(c);
+    const i=PROJECT.indexOf(p);
+    const prev=i>0?PROJECT[i-1]:null, next=i<PROJECT.length-1?PROJECT[i+1]:null;
+    c.insertAdjacentHTML('beforeend',`<div class="mnav proj">
+      ${prev?`<button class="btn" onclick="go('${prev.id}')">&larr; BACK TO ${prev.num}</button>`:`<button class="btn" onclick="go('home')">&larr; overview</button>`}
+      ${next?`<button class="btn primary" onclick="go('${next.id}')">PROCEED TO ${next.num} &rarr;</button>`:`<button class="btn primary" onclick="go('home')">MISSION DEBRIEF &rarr;</button>`}
+    </div>`);
+  }});
+}
 const nav=document.getElementById('nav');
 nav.innerHTML =
   `<button class="navlink" data-view="home"><span class="mnum">&#8962;</span>Overview</button>`+
@@ -10722,7 +11243,10 @@ nav.innerHTML =
   `<button class="navlink" data-view="tracer"><span class="mnum">&#8669;</span>Signal tracer</button>`+
   `<button class="navlink" data-view="gloss"><span class="mnum">&#9782;</span>Glossary</button>`+
   `<button class="navlink" data-view="bench"><span class="mnum">&#9881;</span>Virtual bench</button>`+
-  MISSIONS.map(m=>`<button class="navlink" data-view="${m.id}"><span class="mnum">${m.num}</span>${m.title}</button>`).join('');
+  `<div class="navsec">missions</div>`+
+  MISSIONS.map(m=>`<button class="navlink" data-view="${m.id}"><span class="mnum">${m.num}</span>${m.title}</button>`).join('')+
+  `<div class="navsec">project · flight recorder</div>`+
+  PROJECT.map(p=>`<button class="navlink" data-view="${p.id}"><span class="mnum fr">${p.num}</span>${p.title}</button>`).join('');
 nav.querySelectorAll('.navlink').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
 const glosschk=document.getElementById('glosschk');
 if (glosschk){
