@@ -521,6 +521,18 @@ const DOCS = {
 /* Citation cards: hover any § chip for what the section covers and where it lives.
    Headings + page numbers transcribed from the documents' own tables of contents. */
 const CITES = {
+  /* flight-recorder project citations (transcribed from the RM0090/PM0214/DS9484/DDI0439B ToCs) */
+  'RM0090 §3.4':{d:'RM0090',p:76,s:'Embedded flash on F42x/43x: 2 MB in two banks, 24 sectors. Bank 2 sectors 12-23; sector 22 = 0x081C 0000 and sector 23 = 0x081E 0000, 128 KB each — the flight recorder\'s journal home.'},
+  'RM0090 §3.6.3':{d:'RM0090',p:85,s:'Flash erase: sector or mass. Set SER + the sector number in SNB, then STRT; poll BSY. Erase is the only way to return bits to 1 — the erase quantum is a whole sector.'},
+  'RM0090 §3.6.4':{d:'RM0090',p:86,s:'Flash programming: unlock, set PG, write with the parallelism PSIZE selects, wait for BSY. "Writing 1 requires a Flash memory erase operation" — programming only clears bits, so it ANDs into existing contents.'},
+  'RM0090 §3.9.6':{d:'RM0090',p:102,s:'FLASH_SR: BSY (bit 16) gates every operation; PGSERR/PGPERR/PGAERR flag bad sequence/parallelism/alignment; EOP marks completion. The status register you poll after every erase and program.'},
+  'RM0090 §3.7':{d:'RM0090',p:88,s:'Option bytes: read/write protection (RDP), BOR level, and dual-bank boot (BFB2). RDP level 2 permanently disables the debug port — the root of a real secure-boot chain of trust.'},
+  'RM0090 §28.3.10':{d:'RM0090',p:901,s:'SPI error flags: MODF (mode fault — NSS went low in master mode with SSM/SSI unset, hardware clears MSTR), OVR (RX overrun), CRCERR. The "my SPI randomly dies" register.'},
+  'RM0090 §28.5.2':{d:'RM0090',p:922,s:'SPI_CR2: TXEIE/RXNEIE interrupt enables, and TXDMAEN (bit 1) / RXDMAEN (bit 0) — the peripheral-side switches that let SPI drive DMA requests.'},
+  'DS9484 Table 50':{d:'DS9484',p:132,s:'Flash endurance & retention: 10 kcycles minimum program/erase endurance (6-suffix parts), 20 years retention. The number the recorder\'s wear budget is built on.'},
+  'PM0214 §4.2.3':{d:'PM0214',p:181,s:'Updating an MPU region: program RNR then RBAR/RASR (or RBAR with VALID to set the region atomically), and issue DSB+ISB so the pipeline uses the new map before you rely on it.'},
+  'PM0214 §4.4.15':{d:'PM0214',p:226,s:'MMFAR — memory management fault address register: on a data MPU violation (DACCVIOL) with MMARVALID set, it holds the exact faulting address. The register that names the perpetrator\'s target.'},
+  'DDI0439B §9.1':{d:'DDI0439',s:'About the DWT: the Data Watchpoint and Trace unit — free-running cycle counter (CYCCNT), four address comparators/watchpoints, and profiling counters. The core\'s built-in stopwatch.'},
   'RM0090 §2.3.1':{d:'RM0090',p:68,s:'Embedded SRAM: 112+16 KB on the AHB matrix plus 64 KB CCM on the D-bus only — zero wait states for the CPU, invisible to DMA.'},
   'RM0090 §2.4':{d:'RM0090',p:69,s:'Boot configuration: BOOT0/BOOT1 pins pick flash, system memory (ST bootloader ROM) or SRAM to alias at 0x0000 0000 at reset.'},
   'RM0090 §3.5.1':{d:'RM0090',p:80,s:'CPU clock vs flash read time: the wait-state table. At 2.7-3.6 V each 30 MHz of HCLK costs one wait state — 180 MHz needs LATENCY=5. Set it BEFORE speeding up.'},
@@ -817,7 +829,7 @@ const RANKS = [
    challenge + all wiring-lab tasks + first-run of each bench preset
    + every bench goal (15 each).
    Recomputed by the data-check harness — keep in sync when adding awards. */
-const XP_MAX = 1810;
+const XP_MAX = 2035;
 function paintXP(){
   document.getElementById('xpval').textContent = S.xp;
   const max = XP_MAX;
@@ -3047,17 +3059,17 @@ MPU:{name:'MPU — memory protection unit (Arm core, 0xE000 ED90)', base:0xE000E
   [21,19,'TEX','rw','Type extension'],[18,18,'S','rw','Shareable'],[17,17,'C','rw','Cacheable'],[16,16,'B','rw','Bufferable'],
   [15,8,'SRD','rw','Sub-region disable: splits the region into 8 slices, 1 bit each. How you carve an odd-sized stack guard'],
   [5,1,'SIZE','rw','size = 2^(SIZE+1) bytes; min 4 (32 B)'],[0,0,'ENABLE','rw','region on']]}]},
-DWT:{name:'DWT — cycle counter & watchpoints (Arm core, 0xE000 1000)', base:0xE0001000, ref:'Arm Cortex-M4 TRM DDI0439B §11.4 (not in RM0090/PM0214)', regs:[
+DWT:{name:'DWT — cycle counter & watchpoints (Arm core, 0xE000 1000)', base:0xE0001000, ref:'Arm Cortex-M4 TRM DDI0439B Ch.9 (not in RM0090/PM0214)', regs:[
  {n:'DEMCR',off:0xDDFC,reset:'0x0000 0000',ref:'DDI0439B / RM0090 §38',d:'Lives at 0xE000 EDFC, not in the DWT block. TRCENA (bit 24) powers the whole trace island — DWT, ITM, ETM. Nothing below works until you set it.',f:[
   [24,24,'TRCENA','rw','1: enable DWT/ITM/ETM. RM0090 §38 calls this out explicitly.']]},
- {n:'CTRL',off:0x00,reset:'implementation defined',ref:'DDI0439B §11.4.1',d:'Enable the free-running cycle counter. NOCYCCNT (bit 25) reads 0 on the M4, i.e. CYCCNT exists.',f:[
+ {n:'CTRL',off:0x00,reset:'implementation defined',ref:'DDI0439B §9.3 Table 9-1',d:'Enable the free-running cycle counter. NOCYCCNT (bit 25) reads 0 on the M4, i.e. CYCCNT exists.',f:[
   [25,25,'NOCYCCNT','r','0: cycle counter is implemented'],
   [0,0,'CYCCNTENA','rw','1: CYCCNT counts every CPU cycle']]},
- {n:'CYCCNT',off:0x04,reset:'0x0000 0000',ref:'DDI0439B §11.4.2',d:'32-bit free-running cycle count. Writable (zero it before a measurement). Wraps every 2^32 cycles = 23.86 s at 180 MHz. Subtraction of two samples is correct across exactly one wrap thanks to unsigned arithmetic.',f:[]},
- {n:'COMP0',off:0x20,reset:'—',ref:'DDI0439B Table 11-1 (0xE000 1020)',d:'Comparator 0: the address (or CYCCNT value) to watch. With MASK0 and FUNCTION0 this is a hardware watchpoint — the debugger halts the core the cycle your variable is written, with zero code changes.',f:[]},
- {n:'MASK0',off:0x24,reset:'—',ref:'DDI0439B Table 11-1',d:'How many low address bits to IGNORE in the compare: 0 = exact word, 2 = any byte in the word. Watching a 16-byte buffer = COMP0 at its base, MASK0 = 4.',f:[
+ {n:'CYCCNT',off:0x04,reset:'0x0000 0000',ref:'DDI0439B §9.3 Table 9-1',d:'32-bit free-running cycle count. Writable (zero it before a measurement). Wraps every 2^32 cycles = 23.86 s at 180 MHz. Subtraction of two samples is correct across exactly one wrap thanks to unsigned arithmetic.',f:[]},
+ {n:'COMP0',off:0x20,reset:'—',ref:'DDI0439B Table 9-1 (0xE000 1020)',d:'Comparator 0: the address (or CYCCNT value) to watch. With MASK0 and FUNCTION0 this is a hardware watchpoint — the debugger halts the core the cycle your variable is written, with zero code changes.',f:[]},
+ {n:'MASK0',off:0x24,reset:'—',ref:'DDI0439B Table 9-1',d:'How many low address bits to IGNORE in the compare: 0 = exact word, 2 = any byte in the word. Watching a 16-byte buffer = COMP0 at its base, MASK0 = 4.',f:[
   [4,0,'MASK','rw','number of low bits ignored']]},
- {n:'FUNCTION0',off:0x28,reset:'0x0000 0000',ref:'DDI0439B Table 11-1 / ARMv7-M ARM C1.8',d:'What the comparator does. The FUNCTION encodings live in the ARMv7-M Architecture Reference Manual: 0101 watch reads, 0110 watch writes, 0111 both. GDB\'s "watch myvar" programs exactly this.',f:[
+ {n:'FUNCTION0',off:0x28,reset:'0x0000 0000',ref:'DDI0439B Table 9-1 / ARMv7-M ARM C1.8',d:'What the comparator does. The FUNCTION encodings live in the ARMv7-M Architecture Reference Manual: 0101 watch reads, 0110 watch writes, 0111 both. GDB\'s "watch myvar" programs exactly this.',f:[
   [3,0,'FUNCTION','rw','0000 off · 0101 read watchpoint · 0110 write watchpoint · 0111 access watchpoint']]}]},
 ITM:{name:'ITM — instrumentation trace (Arm core, 0xE000 0000)', base:0xE0000000, ref:'Arm Cortex-M4 TRM DDI0439B §10 (Table 10-1)', regs:[
  {n:'STIM0',off:0x00,reset:'—',ref:'DDI0439B Table 10-1 (0xE000 0000)',d:'Stimulus port 0 — the "printf register". Write a byte/half/word and it leaves the chip through SWO. READ it first: 1 = FIFO ready, 0 = busy. 32 ports at 0xE000 0000..7C; port 0 is the conventional console.',f:[
@@ -5920,6 +5932,25 @@ function frHead(num,title,sub){
 function frBuilds(list){
   return `<div class="fr-builds">builds on ${list.map(([id,t])=>`<a href="#" onclick="go('${id}');return false">${t}</a>`).join(' · ')}</div>`;
 }
+/* firmware-bundle download button — the real ZIP writer is wired in below (FR track) */
+function frBundleButton(mount){
+  if (!mount) return;
+  mount.innerHTML=`<button class="btn primary" style="margin-top:10px">download firmware bundle (.zip)</button>
+    <span class="mono" style="font-size:11px;color:var(--muted);margin-left:8px"></span>`;
+  const btn=mount.querySelector('button'), note=mount.querySelector('span');
+  btn.addEventListener('click',()=>{
+    try{
+      if (typeof PROJECT_SRC==='undefined'||typeof frZip!=='function'){ note.textContent='bundle unavailable'; return; }
+      const files=Object.entries(PROJECT_SRC).map(([name,body])=>['flight-recorder/'+name,body]);
+      const blob=frZip(files);
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob); a.download='flight-recorder.zip';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+      note.textContent=files.length+' files · register-level C, no HAL';
+    }catch(e){ note.textContent='bundle error'; }
+  });
+}
 function frGoal(pid,gid,extra){
   const G=BENCH_GOALS[gid];
   return `<div class="fr-goalcta"><span class="g1">stage goal · ${G.xp} XP${S.chDone['goal_'+gid]?' · ✓ earned':''}</span>
@@ -6089,6 +6120,215 @@ function traceExportWidget(){
       <button class="btn" name="rf">refresh from bench</button>
     </div>
     <p style="font-size:12.5px;color:var(--muted)">The format is embarrassingly simple: a JSON array of <code>{name, ph:"X", ts, dur}</code> events, microseconds. Your firmware can emit it over UART from the FR-06 task records; drop the file on <b>ui.perfetto.dev</b> (or chrome://tracing) and you get the same flame-chart tooling Chrome's own engineers use — for a 40-line logger. If the bench has interrupt-latency data from a run, the export uses the real thing.</p>
+  </div>`;
+}
+
+/* the hash chain, live: uses the SAME crc32w as the bench CRC peripheral */
+function chainWidget(){
+  const id='w_frchain';
+  setTimeout(()=>{
+    const box=document.getElementById(id); if(!box) return;
+    const N=6, h32=(v)=>'0x'+(v>>>0).toString(16).padStart(8,'0');
+    let recs=[];
+    const build=()=>{
+      recs=[]; let prev=0xFFFFFFFF;
+      for (let i=0;i<N;i++){
+        const data=(0xACC00000+i*0x1111)>>>0;
+        let l=0xFFFFFFFF; l=crc32w(i,l); l=crc32w(data,l); l=crc32w(prev,l);
+        recs.push({seq:i,data,link:l,tampered:false}); prev=l;
+      }
+    };
+    const paint=()=>{
+      let prev=0xFFFFFFFF, firstBad=-1;
+      const rows=recs.map((r,i)=>{
+        let e=0xFFFFFFFF; e=crc32w(r.seq,e); e=crc32w(r.data,e); e=crc32w(prev,e);
+        if (e!==r.link&&firstBad<0) firstBad=i;
+        const bad=firstBad>=0&&i>=firstBad;
+        prev=e;
+        return `<div style="display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:6px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;flex-wrap:wrap;background:${bad?'rgba(224,123,107,.10)':'var(--surface2)'};border:1px solid ${bad?'var(--bad)':'var(--line)'}">
+          <span style="width:24px;color:var(--muted)">#${i}</span>
+          <span style="min-width:150px">data ${h32(r.data)}${r.tampered?' <b style="color:var(--bad)">&larr; edited</b>':''}</span>
+          <span style="min-width:150px;color:var(--muted)">link ${h32(r.link)}</span>
+          <b style="width:70px;color:${bad?'var(--bad)':'var(--good)'}">${bad?'BROKEN':'ok'}</b>
+          <button class="btn" data-i="${i}" style="padding:2px 8px;font-size:10.5px">flip a bit</button></div>`;
+      }).join('');
+      box.querySelector('.chrows').innerHTML=rows;
+      box.querySelector('.chout').innerHTML=firstBad<0
+        ?'the audit recomputes every link forward from genesis — chain verifies clean.'
+        :`audit: first break at record <b>${firstBad}</b> — and records ${firstBad}…${N-1} ALL fail, because each recomputed link feeds the next. One edited bit condemned ${N-firstBad} records.`;
+      box.querySelectorAll('.chrows button').forEach(b=>b.addEventListener('click',()=>{
+        const r=recs[+b.dataset.i]; r.data=(r.data^(1<<((+b.dataset.i*7+3)%29)))>>>0; r.tampered=true; paint();
+      }));
+    };
+    box.querySelector('[name=rst]').addEventListener('click',()=>{ build(); paint(); });
+    build(); paint();
+  });
+  return `<div class="widget chainw" id="${id}"><div class="widget-title">The chain, live — edit one bit anywhere, watch the tail die</div>
+    <div class="chrows" style="display:flex;flex-direction:column;gap:5px"></div>
+    <div class="readout chout" style="margin-top:8px"></div>
+    <div style="margin-top:8px"><button class="btn" name="rst">rewrite a clean chain</button></div>
+    <p style="font-size:12.5px;color:var(--muted)">The links here come from the <i>same</i> bit-serial CRC function that models the bench's CRC peripheral — one shared routine in this page's source, so what you see is bit-for-bit what your firmware computes. Note what the auditor never does: use a stored link as input. Every link is recomputed from genesis; stored values are only ever <i>compared</i>.</p>
+  </div>`;
+}
+
+/* A/B update state machine: stage, verify, trial-boot, commit or auto-rollback */
+function abWidget(){
+  const id='w_frab';
+  setTimeout(()=>{
+    const box=document.getElementById(id); if(!box) return;
+    let st={active:{v:1,ok:true}, prev:null, staged:null, counter:1, trial:false, crashes:0, log:[]};
+    const say=(s,cls)=>{ st.log.push({s,cls}); if(st.log.length>7) st.log.shift(); };
+    const paint=()=>{
+      box.querySelector('.abstate').innerHTML=
+        `<div style="display:flex;gap:10px;flex-wrap:wrap;font-family:ui-monospace,Menlo,monospace;font-size:12px">
+          <div style="border:2px solid var(--accent);border-radius:8px;padding:10px 14px;min-width:120px"><b>SLOT A · active</b><br>v${st.active.v}${st.trial?' <b style="color:var(--accent)">TRIAL boot '+st.crashes+'/3</b>':''}</div>
+          <div style="border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-width:120px;color:var(--muted)"><b>SLOT B</b><br>${st.staged?('staged v'+st.staged.v+(st.staged.ok?'':' (corrupt)')):st.prev?('previous v'+st.prev.v):'empty'}</div>
+          <div style="border:1px solid var(--line);border-radius:8px;padding:10px 14px"><b>anti-rollback</b><br>counter = ${st.counter}</div>
+        </div>
+        <div class="fr-log" style="margin:10px 0 0">${st.log.map(l=>`<span${l.cls?` class="${l.cls}"`:''}>&gt; ${l.s}</span>`).join('<br>')||'&gt; recorder running v1. stage an update.'}</div>`;
+      box.querySelector('[name=hb]').disabled=box.querySelector('[name=cb]').disabled=!st.trial;
+    };
+    const install=()=>{
+      const s=st.staged;
+      if (!s){ say('no staged image'); return; }
+      if (!s.ok){ say('REJECT: payload CRC mismatch — corrupt download','','bad'); st.staged=null; return; }
+      if (s.v<=st.counter){ say('REJECT: v'+s.v+' ≤ counter '+st.counter+' — rollback attack refused'); st.staged=null; return; }
+      st.prev=st.active; st.active={v:s.v,ok:true}; st.staged=null; st.trial=true; st.crashes=0;
+      say('installed v'+st.active.v+' into A (old v'+st.prev.v+' kept in B) — TRIAL boot, watchdog armed');
+    };
+    box.querySelector('[name=sg]').addEventListener('click',()=>{ st.staged={v:st.counter+1,ok:true}; say('staged v'+st.staged.v+' (valid CRC)'); install(); paint(); });
+    box.querySelector('[name=sc]').addEventListener('click',()=>{ st.staged={v:st.counter+1,ok:false}; say('staged v'+st.staged.v+' — one bit died in transit'); install(); paint(); });
+    box.querySelector('[name=so]').addEventListener('click',()=>{ st.staged={v:1,ok:true}; say('staged v1 — the "golden" image an attacker replayed'); install(); paint(); });
+    box.querySelector('[name=hb]').addEventListener('click',()=>{
+      if (!st.trial) return;
+      st.trial=false; st.counter=st.active.v;
+      say('healthy boot confirmed — COMMIT: counter ratchets to '+st.counter+'. There is no way back below v'+st.counter+'.');
+      paint();
+    });
+    box.querySelector('[name=cb]').addEventListener('click',()=>{
+      if (!st.trial) return;
+      st.crashes++;
+      if (st.crashes>=3){
+        say('3 crashes: watchdog AUTO-ROLLBACK to v'+st.prev.v+' — counter stays '+st.counter+', the bad image is quarantined');
+        st.active=st.prev; st.prev=null; st.trial=false; st.crashes=0;
+      } else say('crash '+st.crashes+'/3 — watchdog reset, trying again');
+      paint();
+    });
+    paint();
+  });
+  return `<div class="widget abw" id="${id}"><div class="widget-title">A/B with anti-rollback — the whole state machine, clickable</div>
+    <div class="abstate"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn primary" name="sg">stage a good update</button>
+      <button class="btn" name="sc">stage a corrupt update</button>
+      <button class="btn" name="so">replay old v1 (attack)</button>
+      <button class="btn" name="hb">trial: app healthy</button>
+      <button class="btn" name="cb">trial: app crashes</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin-top:10px">Three laws, visible: a corrupt image never installs (CRC), an old image never installs (counter), and a <i>plausible-but-broken</i> image — valid CRC, crashes at runtime — gets three watchdog-supervised chances before the recorder walks itself back to the previous slot. The counter ratchets only on a <b>confirmed healthy</b> boot: commit is a decision the new firmware must live long enough to make.</p>
+  </div>`;
+}
+
+/* MPU region painter: two regions + background map + an access probe */
+function mpuPainter(){
+  const id='w_frmpu';
+  setTimeout(()=>{
+    const box=document.getElementById(id); if(!box) return;
+    const g=(n)=>box.querySelector('[name='+n+']');
+    const regions=()=>[0,1].map(i=>({
+      en:g('en'+i).checked, base:parseInt(g('b'+i).value,16),
+      size:1<<(+g('s'+i).value+1), ap:+g('ap'+i).value, xn:g('x'+i).checked,
+    }));
+    const bands=[{lo:0x08000000,hi:0x08200000,t:'flash 2 MB',y:16},{lo:0x20000000,hi:0x20030000,t:'SRAM 192 KB',y:64}];
+    const paint=()=>{
+      const rs=regions();
+      let svg='';
+      for (const b of bands){
+        svg+=`<rect x="8" y="${b.y}" width="384" height="26" rx="4" fill="var(--surface2)" stroke="var(--line)"/>
+          <text x="12" y="${b.y-4}" font-size="9" font-family="monospace" fill="var(--muted)">${b.t} · 0x${b.lo.toString(16)}</text>`;
+        rs.forEach((r,i)=>{
+          if (!r.en) return;
+          const base=r.base-(r.base%r.size), lo=Math.max(base,b.lo), hi=Math.min(base+r.size,b.hi);
+          if (lo>=hi) return;
+          const x=8+(lo-b.lo)/(b.hi-b.lo)*384, w=Math.max((hi-lo)/(b.hi-b.lo)*384,3);
+          svg+=`<rect x="${x}" y="${b.y}" width="${w}" height="26" rx="3" fill="var(--accent)" opacity="${0.35+i*0.25}"/>
+            <text x="${Math.min(x+2,378)}" y="${b.y+38}" font-size="8.5" font-family="monospace" fill="var(--accent)">r${i}</text>`;
+        });
+      }
+      box.querySelector('.msvg').innerHTML=svg;
+      probe();
+    };
+    const probe=()=>{
+      const rs=regions(), addr=parseInt(g('addr').value,16)>>>0, isW=g('acc').value==='write', isX=g('acc').value==='exec';
+      if (isNaN(addr)){ box.querySelector('.mout').innerHTML='enter an address'; return; }
+      let hit=-1;
+      for (let i=1;i>=0;i--){ const r=rs[i]; if(!r.en) continue; const base=r.base-(r.base%r.size); if(addr>=base&&addr<base+r.size){ hit=i; break; } }
+      let verdict,why;
+      if (addr>=0xE0000000){ verdict='OK'; why='Private Peripheral Bus: always the system map — the MPU never blocks its own registers.'; }
+      else if (hit<0){
+        if (g('bg').checked){ verdict='OK'; why='no region matches, but PRIVDEFENA keeps the default map for privileged code (PM0214 §4.2.6).'; }
+        else { verdict='MemManage'; why='no region matches and the background map is OFF — instant DACCVIOL, MMFAR = this address.'; }
+      } else {
+        const r=rs[hit], apDeny=isW?(r.ap===0||r.ap>=5):(r.ap===0);
+        if (isX&&r.xn){ verdict='MemManage'; why=`region ${hit} is XN: instruction fetch denied — IACCVIOL. Injected code in a data region dies here.`; }
+        else if (apDeny){ verdict='MemManage'; why=`region ${hit} AP=${r.ap.toString(2).padStart(3,'0')} denies this ${isW?'write':'read'} — DACCVIOL, MMFAR latches the address.`; }
+        else { verdict='OK'; why=`region ${hit} permits it (highest-numbered enabled region wins — PM0214 §4.2.9).`; }
+      }
+      box.querySelector('.mout').innerHTML=`<b style="color:${verdict==='OK'?'var(--good)':'var(--bad)'}">${verdict}</b> — ${why}`;
+    };
+    box.querySelectorAll('input,select').forEach(el=>el.addEventListener(el.tagName==='SELECT'?'change':'input',paint));
+    paint();
+  });
+  const reg=(i,b0,s0,ap0,x0,e0)=>`<div style="border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px;min-width:230px">
+    <b class="mono">region ${i}</b> <label style="float:right"><input type="checkbox" name="en${i}"${e0?' checked':''}> enable</label><br>
+    <label class="mono" style="font-size:11px">base <input name="b${i}" value="${b0}" size="10" style="font-family:monospace"></label>
+    <label class="mono" style="font-size:11px">size <select name="s${i}">${[4,5,7,9,13,16].map(s=>`<option value="${s}"${s===s0?' selected':''}>${(1<<(s+1))>=1024?((1<<(s+1))/1024)+' KB':(1<<(s+1))+' B'}</option>`).join('')}</select></label><br>
+    <label class="mono" style="font-size:11px">AP <select name="ap${i}">${[[1,'001 priv RW'],[3,'011 full RW'],[5,'101 priv RO'],[6,'110 RO'],[0,'000 none']].map(([v,t])=>`<option value="${v}"${v===ap0?' selected':''}>${t}</option>`).join('')}</select></label>
+    <label style="font-size:11px"><input type="checkbox" name="x${i}"${x0?' checked':''}> XN</label>
+  </div>`;
+  return `<div class="widget mpup" id="${id}"><div class="widget-title">Region painter — draw the walls, then throw accesses at them</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">${reg(0,'0x20000200',4,6,1,1)}${reg(1,'0x20000200',4,3,1,0)}</div>
+    <label style="font-size:12px;display:block;margin:8px 0"><input type="checkbox" name="bg" checked> PRIVDEFENA — keep the default map as background (uncheck at your peril)</label>
+    <svg class="msvg" viewBox="0 0 400 112" style="width:100%;max-width:520px" role="img" aria-label="memory map with MPU regions"></svg>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px">
+      <span style="font-size:12px">probe:</span>
+      <input name="addr" value="0x20000210" size="11" style="font-family:monospace">
+      <select name="acc"><option value="read">read</option><option value="write" selected>write</option><option value="exec">execute</option></select>
+    </div>
+    <div class="readout mout" style="margin-top:8px"></div>
+    <p style="font-size:12.5px;color:var(--muted)">Enable region 1 to watch <b>highest-numbered-wins</b> punch a read-write hole through region 0's read-only wall — that is how a logger gets private write access to a cache everyone else sees as RO. And try the probe at 0x2000 0210 as <i>execute</i> with XN set: injected shellcode in a data buffer dies as IACCVIOL before its first instruction.</p>
+  </div>`;
+}
+
+/* paste-a-dump parser: the extraction path closed end-to-end */
+function dumpParserWidget(){
+  const id='w_frdump';
+  const sample=['0: t=1042 d=3e80007 c=a569d424','1: t=1142 d=3e9000a c=4227d564','2: t=1242 d=3f2fff9 c=e4691338','3: t=1342 d=3e70004 c=c874ba1f','EOF'].join('\n');
+  setTimeout(()=>{
+    const box=document.getElementById(id); if(!box) return;
+    const parse=()=>{
+      const rows=[]; let n=0,ok=0;
+      for (const line of box.querySelector('textarea').value.split(/\n/)){
+        const m=line.match(/^(\d+):\s*t=(\d+)\s+d=([0-9a-fA-F]+)\s+c=([0-9a-fA-F]+)/);
+        if (!m) continue;
+        const seq=+m[1], t=+m[2], d=parseInt(m[3],16)>>>0, c=parseInt(m[4],16)>>>0;
+        let e=0xFFFFFFFF; e=crc32w(seq,e); e=crc32w(t,e); e=crc32w(d,e);
+        const good=e===c; if(good) ok++;
+        n++;
+        rows.push(`<tr style="${good?'':'color:var(--bad)'}"><td class="mono">${seq}</td><td class="mono">${t}</td><td class="mono">0x${d.toString(16)}</td><td class="mono">${good?'✓ seal ok':'✗ BAD SEAL'}</td></tr>`);
+      }
+      box.querySelector('.dout').innerHTML=n
+        ?`<table style="width:100%;font-size:12px;border-collapse:collapse"><tr style="color:var(--muted);text-align:left"><th>seq</th><th>t (ms)</th><th>data</th><th>verify</th></tr>${rows.join('')}</table>
+          <div style="margin-top:6px">${ok}/${n} records verify — computed with the same CRC as the firmware wrote them.</div>`
+        :'paste a dump (the fr_cli preset\'s <code>dump</code> output format)';
+    };
+    box.querySelector('textarea').addEventListener('input',parse);
+    parse();
+  });
+  return `<div class="widget dumpw" id="${id}"><div class="widget-title">The other end of the wire — paste a dump, get an audited table</div>
+    <textarea style="width:100%;min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--code-bg);color:var(--code-ink);border:1px solid var(--line);border-radius:8px;padding:10px">${sample}</textarea>
+    <div class="dout" style="margin-top:10px"></div>
+    <p style="font-size:12.5px;color:var(--muted)">Record 2 in the sample is deliberately torn — its seal does not recompute. This 30-line parser is the entire ground-station: the moment your CLI speaks a stable line format, every tool on earth (Python, a spreadsheet, this textarea) can audit the flight.</p>
   </div>`;
 }
 
@@ -6367,6 +6607,275 @@ quiz:[
  {q:'Chrome Trace format was chosen for the export because:',
   o:['It compresses well','It is a trivially simple JSON schema ({name, ph, ts, dur}) that unlocks perfetto\'s professional flame-chart tooling for free — a 40-line firmware logger buys visualization that would take months to build','Google requires it','It is binary and fast'],a:1,
   e:'Leverage: the format costs nothing to emit and the viewer is world-class. The same trick works for any embedded timeline — ISR entries, DMA completions, state machines. Never build a viewer someone already built.'},
+]},
+
+/* ---------------- FR-07 ---------------- */
+{id:'p7', num:'FR-07', title:'The flash journal', sub:'Append-only records that outlive the power', render(c){
+  c.innerHTML = `<div class="proj">
+  ${frHead('FR-07','THE FLASH JOURNAL','unlock ritual · program-as-AND · append-only records · wear math')}
+  ${frBuilds([['m2','02 memory'],['p4','FR-04 ring'],['m13','13 forensics']])}
+  <p class="lede">Everything so far dies with the power. This stage moves records into the chip's own 2 MB flash — and flash is not RAM with persistence bolted on. It is a medium with <b>physics</b>: erase before write, whole sectors at a time, bits that only travel from 1 to 0, and a controller that must be formally unlocked before it will touch a single word. The journal's design is a negotiation with those physics.</p>
+
+  <div class="fr-log">
+    <b>&gt; JOURNAL FORMAT — sector 22 @ 0x081C 0000</b><br>
+    &gt; record = 16 B: <b>[seq, t_ms, z&lt;&lt;16|x, crc]</b> · crc = CRC(seq, t, data)<br>
+    &gt; append-only: next free slot = first word reading 0xFFFF FFFF (erased)<br>
+    &gt; seal written <b>LAST</b> — a half-written record must FAIL its check, loudly<br>
+    &gt; wear: alternate sectors 22/23 on wrap · 10 kcycle endurance ${ref('DS9484 Table 50')}
+  </div>
+
+  <h2>The unlock ritual, and why it exists</h2>
+  <p>After reset FLASH_CR is locked; writing anything to it does nothing until KEYR receives 0x45670123 then 0xCDEF89AB ${ref('RM0090 §3.6.1')}. The manual's threat model is stated right there: "possible unwanted operations due, for example, to electric disturbances" — a browning-out CPU executing garbage must not be able to reach the erase machinery by accident, so the path to it requires two exact 32-bit constants in sequence. Get the sequence wrong and the punishment is biblical: a bus error, and CR locked <i>until the next reset</i>. The bench faults exactly this way; typo a key on purpose and meet it.</p>
+
+  <h2>Programming can only darken bits</h2>
+  <p>An erased word reads 0xFFFF FFFF. Programming pulls chosen bits to 0 — and that is the <i>only</i> direction: "Writing 1 requires a Flash memory erase operation" ${ref('RM0090 §3.6.4')}. Write 0xCAFE0000 over 0x0000FFFF and flash stores the AND: 0x0A0E0000-style silent corruption, no error flag, because each write was individually legal. The discipline that follows: never rewrite, only append; erase whole sectors in controlled moments ${ref('RM0090 §3.6.3')}; and always poll SR.BSY between operations ${ref('RM0090 §3.9.6')} — the bench drops unpolled writes on the floor, which is politer than real silicon, which stalls your bus.</p>
+  ${challenge('fr_snb','FLASH_CR.SNB encodes bank-2 sectors 12–23 as 16–27. What SNB value erases the journal\'s sector 22? (decimal)','SNB',(v)=>parseInt(v,10)===26,'Sector 22 → SNB 0b11010 = 26 (RM0090 §3.9.8: bank-2 sectors add 4 to their number, i.e. sector 12 = 0b10000). Off-by-one here erases sector 21 or 23 — one of which will one day hold your staged firmware image. Check it twice.')}
+  ${frGoal('fr_journal','g_fr_persist','Then power-cycle the bench and run again — the boot audit finds the previous run\'s records.')}
+
+  <h2>Torn records are a certainty, not a risk</h2>
+  <p>Power dies whenever it likes — including between word 2 and word 3 of a record. The format is designed so that this produces a <i>detectably invalid</i> record, not a plausible lie: the CRC seal covers all three data words and is written last, so every torn record fails its check at the next boot audit. Run the <b>power-cut scenario</b> from the bench's break-it menu: random resets hammer the writer until a tear lands, and the audit names it. The fix is not "prevent tearing" (you cannot); it is "make tearing loud".</p>
+
+  <div class="hw"><div class="hwtitle">On real hardware</div>
+  <p>Two upgrades over the bench version. First, real erase time: 1.3 s typical for a 128 KB sector ${ref('DS9484 Table 50')} — never erase in the sampling path; erase the <i>spare</i> sector during quiet time, long before the active one fills. Second, real interrupts during flash ops: on single-bank parts, code cannot execute from flash while flash is busy — vector your ISRs to RAM or accept the stall. Dual-bank saves you here ${ref('RM0090 §3.6.5')}: journal in bank 2, code in bank 1, and the CPU never notices the erase.</p></div>
+
+  ${quizHTML('p7', this.quiz)}
+  </div>`;
+  bindQuiz('p7', this.quiz, c);
+},
+quiz:[
+ {q:'Why is the CRC seal written as the LAST word of a record?',
+  o:['Alignment requires it','So that a power cut at ANY earlier point leaves a record whose check fails — the failure mode is designed to be detection, never a plausible half-truth','CRC hardware is slow','It compresses better'],a:1,
+  e:'Ordering turns an unavoidable physical event (power loss mid-write) into a benign, detectable one. Seal-first would create records that verify while their data is garbage — the worst possible outcome for a recorder. FR-11 reuses the identical idea as magic-written-last.'},
+ {q:'A record slot is "free" when its first word reads 0xFFFF FFFF. This works because:',
+  o:['0xFFFFFFFF is an invalid sequence number','Erased flash reads all-ones and programming only clears bits — so all-ones is unreachable by any legal append, making it an unforgeable "never written" marker','The CRC never equals it','Flash is zero-initialized'],a:1,
+  e:'The physics IS the data structure: erase state = free marker, and no legal write can recreate it (that would need 0→1). The boot scan for the append point costs one read per record with zero bookkeeping stored anywhere.'},
+ {q:'The wrong-key lockout (bus error + CR locked until reset) protects against:',
+  o:['Hackers','A brownout-corrupted CPU wandering into the erase machinery: random garbage execution is spectacularly unlikely to produce two exact 32-bit keys in sequence, so a confused processor CANNOT erase your firmware by accident','Static discharge','Warranty fraud'],a:1,
+  e:'RM0090 §3.6.1 states the threat model in plain text: "electric disturbances". The keys are not secrets (they are in the manual!) — they are an integrity proof: only intentional, correctly-executing code produces them.'},
+]},
+
+/* ---------------- FR-08 ---------------- */
+{id:'p8', num:'FR-08', title:'The hash chain', sub:'One flipped bit condemns the whole tail', render(c){
+  c.innerHTML = `<div class="proj">
+  ${frHead('FR-08','THE HASH CHAIN','tamper evidence · recompute-forward audits · what CRC cannot promise')}
+  ${frBuilds([['p7','FR-07 journal'],['m17','17 backup domain']])}
+  <p class="lede">The journal survives power loss. Now make it survive a <b>liar</b> — someone with the CLI, a debugger, or a soldering iron, who wants record 3 to say something else. The defense costs four bytes per record: each seal folds in the <i>previous</i> seal, chaining every record to all of history before it. Editing anything, anywhere, breaks every link after it.</p>
+
+  <div class="fr-log">
+    <b>&gt; CHAIN CONSTRUCTION</b><br>
+    &gt; link&#8320; = CRC(seq&#8320;, data&#8320;, <b>0xFFFF FFFF</b>) &nbsp;&larr; genesis constant<br>
+    &gt; link&#8342; = CRC(seq&#8342;, data&#8342;, <b>link&#8342;&#8331;&#8321;</b>) &nbsp;&larr; the whole past, folded in<br>
+    &gt; audit: recompute forward from genesis · stored links are COMPARED, never trusted
+  </div>
+
+  ${chainWidget()}
+
+  <h2>The audit that cannot be sweet-talked</h2>
+  <p>The subtle bug in naive verifiers: walking the chain using the <i>stored</i> links as inputs. Do that and an attacker simply recomputes the links after their edit — each record then "verifies" against its neighbor and only forensic context is lost. The correct auditor recomputes every link from genesis and uses <i>its own</i> chain as input, treating stored links purely as claims to check. Then an attacker who edits record 3 must rewrite links 3, 4, 5… — every record after the edit, forever. On flash, that rewrite requires an erase (1s cannot return — FR-07's physics working as your ally), which takes out the whole sector: the cover-up is <i>louder</i> than the crime.</p>
+  ${frGoal('fr_chain','g_fr_chain','The goal tampers via program-as-AND and audits your audit independently.')}
+
+  <h2>What this does — and does not — prove</h2>
+  <p>Be precise, because your report may be read in a hearing. The CRC chain proves <b>integrity structure</b>: no record was altered after writing without leaving a mark. It does NOT prove <b>authorship</b>: CRC is not cryptographic — anyone who knows the algorithm (it is in the reference manual ${ref('RM0090 §4')}) can forge a fresh, self-consistent chain from scratch. Production recorders close that gap with a keyed MAC (HMAC-SHA-256) or signatures, where forging any link requires a secret that never leaves the device. The <i>structure</i> you built here is exactly the structure they use — swap the link function and the architecture is unchanged. What CRC buys honestly: protection against accidental corruption and against every attacker who cannot re-run your firmware's math; what it cannot buy: protection against one who can.</p>
+
+  <div class="hw"><div class="hwtitle">On real hardware</div>
+  <p>The chain code is identical (the CRC peripheral at 0x4002 3000 is the same silicon the bench models bit-for-bit). The hardware-only upgrade is the key store for the HMAC variant: the F439's backup registers (m17) hold 80 bytes that vanish on tamper — a key that physically dies when the case opens. Cheap parts have no such place, which is why real secure recorders pair the MCU with a secure element. Threat models are bought, not written.</p></div>
+
+  ${quizHTML('p8', this.quiz)}
+  </div>`;
+  bindQuiz('p8', this.quiz, c);
+},
+quiz:[
+ {q:'Why must the audit recompute links forward from genesis instead of checking each record against its stored neighbor?',
+  o:['It is faster','Neighbor-checking validates records against values the ATTACKER may have rewritten; recomputing from genesis means every comparison is against math the attacker cannot influence without breaking a later comparison','Stored links may be unaligned','Genesis is cached'],a:1,
+  e:'Trust flows from the one thing not stored on the editable medium: the genesis constant and the algorithm. Everything else is a claim. The same principle runs certificate chains and git history — trust an anchor, verify everything else.'},
+ {q:'An attacker edits record 3\'s data AND recomputes/rewrites link 3 to match. The audit still catches it because:',
+  o:['Link 3 is write-protected','Record 4\'s link was computed over the ORIGINAL link 3 — the recomputed chain diverges from record 4 onward, so the edit shows as a break at 4 (and on flash, rewriting link 4 without an erase cannot turn 0s back to 1s)','CRC is one-way','Timestamps expose it'],a:1,
+  e:'The chain moves the cover-up cost from "one record" to "every subsequent record plus a sector erase". Combined with program-as-AND physics, a quiet edit is impossible: either the audit breaks or the sector was visibly erased and rewritten wholesale.'},
+ {q:'The honest limit of a CRC chain: it cannot prove authorship because:',
+  o:['CRC is too short','CRC is a public, keyless function — anyone able to run your algorithm can fabricate a fully self-consistent chain; only folding in a SECRET (HMAC key) makes links unforgeable by outsiders','Flash bit-rot breaks it','It only covers 32 bits'],a:1,
+  e:'Integrity structure vs authenticity. The chain detects modification of an existing history; it cannot distinguish YOUR history from a competently invented one. Keyed MACs close exactly that gap — same chain, secret-dependent link function.'},
+]},
+
+/* ---------------- FR-09 ---------------- */
+{id:'p9', num:'FR-09', title:'The CLI', sub:'Extraction: dump, verify, wipe — over one UART', render(c){
+  c.innerHTML = `<div class="proj">
+  ${frHead('FR-09','THE CLI','RX interrupts · a bounded parser · machine-readable output')}
+  ${frBuilds([['m6','06 uart'],['m8','08 nvic'],['p7','FR-07 journal']])}
+  <p class="lede">A recorder nobody can read is a brick with provenance. This stage opens the one window into the machine: a serial command line — <code>stat</code>, <code>dump</code>, <code>wipe</code> — built on USART3 receive interrupts and a parser designed with the humility of code that will face real bytes from a real, occasionally insane, wire.</p>
+
+  <div class="fr-log">
+    <b>&gt; CLI CONTRACT</b><br>
+    &gt; ISR: receive bytes, build a line, hand off at CR/LF — <b>nothing else</b><br>
+    &gt; main loop: parse + execute — flash reads, CRC math, long prints live HERE<br>
+    &gt; line buffer: 16 bytes, hard-bounded — excess is dropped, not overflowed<br>
+    &gt; output: fixed grammar (<code>records=N valid=M</code>) — for scripts first, humans second
+  </div>
+
+  <h2>The ISR/main split is the whole design</h2>
+  <p>Receive interrupts (CR1.RXNEIE + NVIC IRQ 39) exist because polling would couple the CLI's liveness to everything else's timing — a keystroke during a flash operation would fall on the floor. But the ISR must stay tiny: a <code>dump</code> of 32 records takes milliseconds of TX time, and milliseconds inside an interrupt handler starve the sampler (FR-06 measured exactly this). So the handler does one honest job: read DR (which clears RXNE by hardware ${ref('RM0090 §30.6.1')}), append to a <i>bounded</i> buffer, and on CR set a flag for the main loop. Command execution happens at base priority, interruptible, where long work belongs.</p>
+  ${frGoal('fr_cli','g_fr_cli','The verifier literally types s-t-a-t into your RX line while the program runs.')}
+
+  ${dumpParserWidget()}
+
+  <h2>Wipe needs a speed bump</h2>
+  <p>A one-word command that erases the evidence sector deserves friction: real recorders demand <code>wipe CONFIRM</code>, or a held button, or refuse while records are unread. The bench preset keeps it single-step for experimentation — your hardware version should not. (And note what wipe does NOT do: defeat the chain. A wiped sector is not a forged history; it is a conspicuous 128 KB of 0xFF where history used to be — absence of evidence, loudly evident.)</p>
+
+  <div class="hw"><div class="hwtitle">On real hardware</div>
+  <p>The VCP on the ST-LINK gives you this exact UART at /dev/ttyACM0 (m6). Harden the hardware version with the ORE story: if your parser stalls and two bytes arrive back-to-back, SR.ORE latches and — classic F4 trap — RX stops until you clear it with the SR-then-DR read sequence ${ref('RM0090 §30.6.1')}. Every production UART driver has an ORE branch; most gained it in the field. Yours can be born with one.</p></div>
+
+  ${quizHTML('p9', this.quiz)}
+  </div>`;
+  bindQuiz('p9', this.quiz, c);
+},
+quiz:[
+ {q:'Why does command execution live in the main loop instead of the RX interrupt handler?',
+  o:['ISRs cannot call functions','A dump takes milliseconds; work inside an ISR blocks every same-or-lower-priority interrupt for its whole duration, starving the sampler — the ISR captures bytes, the main loop does work','Flash is inaccessible from ISRs','The compiler forbids it'],a:1,
+  e:'Interrupt handlers are latency debt: everything below them waits. The capture/execute split (a flag or queue between) is the universal pattern — FR-04\'s ring is its data-plane twin.'},
+ {q:'The 16-byte line buffer drops excess bytes instead of growing. This is:',
+  o:['Laziness','The embedded answer to buffer overflow: fixed memory, explicit overflow policy, and a wire-facing parser that CANNOT be pushed past its allocation no matter what arrives','A UART hardware limit','Bad UX'],a:1,
+  e:'The longest legal command is 4 characters; 16 bytes is generous. Unbounded accumulation from an untrusted source is how parsers become exploits. Bound it, drop loudly, move on.'},
+ {q:'Why is the machine-readable output grammar (records=N valid=M) a design requirement rather than polish?',
+  o:['It saves TX bandwidth','Extraction implies tooling: a stable grammar turns every consumer — Python, CI, the paste-parser above — into a first-class client, while "pretty" output couples every tool to your formatting whims','UARTs corrupt prose','Regulators demand it'],a:1,
+  e:'The recorder\'s data outlives the recorder. A parseable contract (think: NMEA, AT commands) is what lets a 2035 analyst read a 2026 flight. Human-friendly is a rendering, machine-parseable is the interface.'},
+]},
+
+/* ---------------- FR-10 ---------------- */
+{id:'p10', num:'FR-10', title:'The black box', sub:'Watchdog, breadcrumbs, and a boot-time autopsy', render(c){
+  c.innerHTML = `<div class="proj">
+  ${frHead('FR-10','THE BLACK BOX','IWDG for real · backup-register breadcrumbs · the autopsy banner')}
+  ${frBuilds([['m13','13 reliability'],['m17','17 backup domain'],['m14','14 faults']])}
+  <p class="lede">The recorder will crash. A driver will hang, a cosmic ray will flip a bit, your future self will ship a bug. Requirement R4 does not say "do not crash" — it says <b>recover, and remember</b>. The machinery: an independent watchdog that guarantees resurrection, breadcrumbs in battery-backed registers that survive the reset, and a boot autopsy that turns both into a story.</p>
+
+  <div class="fr-log">
+    <b>&gt; CRASH PROTOCOL</b><br>
+    &gt; BKP0R = 0xB1AC0B0C &nbsp;&larr; magic: "crumbs are live" (garbage-vs-data discriminator)<br>
+    &gt; BKP1R = checkpoint &nbsp;&larr; updated at every phase boundary (0 init · 1 sensor · 2 loop)<br>
+    &gt; IWDG: 500 ms, kicked ONLY from a healthy main loop<br>
+    &gt; boot: IWDGRSTF? &rarr; read crumbs &rarr; print verdict &rarr; RMVF &rarr; log the death as an event
+  </div>
+
+  <h2>The dog, taken seriously this time</h2>
+  <p>Mission 13 met the IWDG as a curiosity; here it becomes policy. It runs from the independent 32 kHz LSI — a clock failure in the main tree cannot stop it — and once started it can never be stopped ${ref('RM0090 §21.3')}, which is precisely its value: no bug can accidentally disarm the resurrection machine. The discipline is <i>where</i> to kick: only the main loop, only after a full healthy cycle. Kicking from a timer ISR is the classic self-own — the timer keeps ticking while main is hung, the dog stays happy, and the recorder is a corpse with a pulse.</p>
+  ${challenge('fr_kr','Three IWDG_KR magic values run the dog\'s whole life: 0x5555 unlocks PR/RLR, 0xCCCC starts. What value is the kick? (hex)','0x....',(v)=>parseInt(v,16)===0xAAAA,'0xAAAA reloads the countdown from RLR (RM0090 §21.3). Everything else written to KR re-locks the registers — so even the kick path is typo-protected. Three constants, three meanings, zero ways to stop it.')}
+
+  <h2>Breadcrumbs beat core dumps</h2>
+  <p>A full RAM dump needs somewhere to put 192 KB during a dying gasp. Breadcrumbs invert the cost: <i>continuously</i> record where you are (one register write per phase), so death requires no cooperation at all — the evidence is already outside the blast radius when the dog bites. The backup registers (m17) survive every warm reset by construction ${ref('RM0090 §5.1.2')}; the magic word in BKP0R distinguishes "crumbs from a real run" from power-on garbage. After the reset, RCC_CSR says <i>what</i> killed the machine (IWDGRSTF) and BKP1R says <i>where it was standing</i> — checkpoint 1, inside the sensor code, is a verdict your team can act on Monday morning.</p>
+  ${frGoal('fr_blackbox','g_fr_blackbox','Watch the full arc: healthy kicks → hang → dog reset → autopsy names checkpoint 1.')}
+
+  <div class="hw"><div class="hwtitle">On real hardware — the HardFault dump</div>
+  <p>Hardware adds the crash type the bench halts on instead: HardFault. The pattern (m14): a handler in assembly grabs the active stack pointer, and C code copies the stacked r0–r3/r12/LR/<b>PC</b>/xPSR plus CFSR/BFAR/MMFAR into that <code>.noinit</code> RAM section from FR-01 — untouched by startup, readable after reboot. The stacked PC is the money register: it names the faulting instruction. Add the same magic-word discriminator, print it in the autopsy, and log it as a journal event: your recorder now records its own deaths with the same rigor as its flights.</p></div>
+
+  ${quizHTML('p10', this.quiz)}
+  </div>`;
+  bindQuiz('p10', this.quiz, c);
+},
+quiz:[
+ {q:'Kicking the watchdog from a timer ISR is a classic failure because:',
+  o:['ISRs run too often','The kick then certifies only "interrupts still work" — a hung main loop leaves the timer ticking and the dog fed while the actual application is dead; the kick must attest the thing that matters','KR is not ISR-safe','It drifts the timeout'],a:1,
+  e:'A watchdog kick is a signed statement: "the code that matters completed a cycle". Place it so that statement is true. Multi-task systems AND together per-task health bits and kick only when all are fresh — same principle, scaled.'},
+ {q:'Why breadcrumb checkpoints into backup registers instead of dumping state AT crash time?',
+  o:['Backup registers are faster','A hang has no crash moment — no handler runs, nothing gets a last word; continuous breadcrumbs mean the evidence already exists OUTSIDE the reset\'s blast radius when death arrives uncooperatively','RAM is too small','The dog erases RAM'],a:1,
+  e:'Crash-time dumping assumes the crash announces itself (a fault handler). The watchdog case — infinite loop, no fault — offers no such courtesy. Write-as-you-go turns every phase boundary into a potential last words.'},
+ {q:'The magic word 0xB1AC0B0C in BKP0R exists to answer which question?',
+  o:['Which firmware version ran','\"Are these registers MY breadcrumbs or power-on noise?\" — after a cold boot backup registers hold garbage, and an autopsy that reads garbage as a checkpoint fabricates a crash that never happened','Is the battery healthy','Is the RTC set'],a:1,
+  e:'Every persistent-memory consumer needs a validity discriminator (FR-11\'s image magic is the same tool). A forensic system that cannot tell evidence from noise is worse than none — it lies with confidence.'},
+]},
+
+/* ---------------- FR-11 ---------------- */
+{id:'p11', num:'FR-11', title:'Secure update', sub:'A/B slots, verified commits, a counter that only climbs', render(c){
+  c.innerHTML = `<div class="proj">
+  ${frHead('FR-11','SECURE UPDATE','staged images · verify-then-commit · anti-rollback · auto-rollback')}
+  ${frBuilds([['m16','16 bootloader'],['p7','FR-07 flash'],['p10','FR-10 watchdog']])}
+  <p class="lede">Fielded recorders need new firmware — and every update is a heart transplant performed by the patient. The discipline that makes it survivable: never modify the running image, verify <i>everything</i> before committing, keep the old image until the new one proves itself, and make going backward impossible. Each rule exists because someone bricked a fleet without it.</p>
+
+  <div class="fr-log">
+    <b>&gt; IMAGE CONTRACT — staged in sector 23</b><br>
+    &gt; header: <b>[magic "IMG!", version, length, payload-CRC]</b><br>
+    &gt; law 1 — magic written <b>LAST</b>: a torn download never looks bootable<br>
+    &gt; law 2 — CRC verified <b>before</b> commit: corrupt bits never get installed<br>
+    &gt; law 3 — version must EXCEED the counter: yesterday\'s bugs never return<br>
+    &gt; law 4 — counter ratchets only after a <b>proven healthy</b> boot
+  </div>
+
+  ${abWidget()}
+
+  <h2>Why rollback is an attack</h2>
+  <p>v1 shipped with a bug that lets the CLI skip wipe confirmation. v2 fixed it. An attacker with v1's <i>signed, genuine</i> image re-installs it — every check passes, because v1 was legitimately yours. The only defense is state that moves one way: a version counter in storage the updater cannot casually rewrite, checked before commit, ratcheted after. This project keeps it in the battery-backed registers (m17); production silicon burns it into one-time-programmable fuses, and the F4's own option-byte machinery ${ref('RM0090 §3.7')} shows the pattern. The counter converts "old firmware" from a downgrade into a rejected foreign object.</p>
+  ${challenge('fr_ver','On real signed systems, does the version number live INSIDE the signed region or alongside it? One word.','inside/alongside',(v)=>/^\\s*inside\\s*$/i.test(v),'Inside — always. A version field outside the signature is attacker-writable: they take genuine old firmware, bump the external version, and sail past the counter. Authenticated version = the signature vouches for WHAT and WHICH. (Your CRC stands in for the signature here; the geometry lesson is identical.)')}
+  ${frGoal('fr_update','g_fr_update','One commit, two rejections — the goal re-audits slot A\'s CRC from raw flash.')}
+
+  <h2>The bootloader's oath</h2>
+  <p>Everything above runs in the application, but the <i>decision</i> belongs at boot, before anything else executes: check the trial flag, count the boot attempts, fall back to the proven slot at three strikes — with the watchdog (FR-10) guaranteeing that a new image which hangs still produces the reset that increments the strike counter. The naive-updater scenario on the bench shows the alternative: commit-without-verify installs a corrupt image and the machine boots garbage forever. Run it once; the memory of that banner is the best bootloader documentation ever written.</p>
+
+  <div class="fr-zephyr"><div class="zt">What Zephyr does here</div>
+  This stage is MCUboot's architecture in miniature: image header + magic trailer, swap-with-revert, a confirm step the new firmware must perform, downgrade prevention — plus real Ed25519/RSA signature verification where our CRC stands. <code>west sign</code> + <code>CONFIG_BOOTLOADER_MCUBOOT=y</code> and Zephyr hands you the whole machine. Now you know what every one of its Kconfig knobs is FOR — and what breaks if you turn them off.</div>
+
+  <div class="hw"><div class="hwtitle">On real hardware</div>
+  <p>The F439's dual-bank flash was built for this: BFB2 (m16) boots the CPU from bank 2, so A/B can be bank/bank with hardware doing the swap ${ref('RM0090 §3.7')}. UART transport = AN3155's protocol or 100 lines of your own framing; add a CRC per chunk and resume support and you have field update over the same VCP the CLI uses. The signature upgrade drops in where <code>crcPay</code> sits today — mbedTLS Ed25519 verify is ~40 ms at 180 MHz, paid once per update.</p></div>
+
+  ${quizHTML('p11', this.quiz)}
+  </div>`;
+  bindQuiz('p11', this.quiz, c);
+},
+quiz:[
+ {q:'Why is the image magic written LAST during staging?',
+  o:['Flash requires ascending addresses','The magic is the "image present" signal — written last, a torn download is invisible to the boot check (no magic = no image), the exact seal-last idea from FR-07 wearing a bootloader uniform','It speeds verification','Alignment'],a:1,
+  e:'Ordering-as-atomicity, third appearance (record seals, healthy-boot commit, now staging). One write-order decision replaces an entire class of "half-downloaded image gets booted" failures.'},
+ {q:'The anti-rollback counter must ratchet AFTER a proven healthy boot rather than at commit because:',
+  o:['Flash wear','Ratchet-at-commit burns the bridge while standing on it: if the new image crashes, auto-rollback would restore an old version the counter now forbids — the recorder self-bricks by being too suspicious too early','The counter register is slow','Versions might collide'],a:1,
+  e:'Sequencing security state against failure recovery is THE bootloader subtlety. The counter must never forbid the only working image. Commit-then-confirm-then-ratchet keeps the escape hatch open exactly until it is no longer needed.'},
+ {q:'An attacker replays your own genuine v1 image (correct CRC, correct format). What stops it, and what would NOT have?',
+  o:['The CRC check','The version-vs-counter check stops it; the CRC could not — v1 is authentic, so every integrity check passes. Freshness and integrity are different properties needing different mechanisms','The magic word','The watchdog'],a:1,
+  e:'Integrity says "unmodified"; the counter says "not from the past". Confusing the two is how fleets get downgraded to exploitable firmware with perfectly valid signatures. Both checks, always.'},
+]},
+
+/* ---------------- FR-12 ---------------- */
+{id:'p12', num:'FR-12', title:'Red team', sub:'MPU walls, then attack everything you built', render(c){
+  c.innerHTML = `<div class="proj">
+  ${frHead('FR-12','RED TEAM','MPU regions · XN · deliberate faults · the attack review')}
+  ${frBuilds([['m14','14 mpu & faults'],['p8','FR-08 chain'],['p10','FR-10 black box']])}
+  <p class="lede">The final stage does two things security reviews always do: raise the last wall, then <b>attack your own system in writing</b>. The wall is the Memory Protection Unit — 8 regions of address-space law, enforced by the core on every access. The attack review is a table you will actually produce, threat by threat, mitigation by mitigation, honest about what remains open.</p>
+
+  <div class="fr-log">
+    <b>&gt; WALL PLAN</b><br>
+    &gt; region 0 — journal RAM cache: <b>read-only</b> (AP=110) — rogue writes fault<br>
+    &gt; region 1 — logger\'s private window: RW, higher number <b>wins the overlap</b><br>
+    &gt; all data regions: <b>XN</b> — injected code can never execute<br>
+    &gt; PRIVDEFENA <b>on</b> — the background map stays; walls, not a maze
+  </div>
+
+  ${mpuPainter()}
+
+  <h2>The deliberate crash</h2>
+  <p>Arm region 0 read-only over the journal cache, then write to it — on purpose. The core answers with a MemManage fault: CFSR shows <b>DACCVIOL</b> + <b>MMARVALID</b> ${ref('PM0214 §4.4.10')}, and MMFAR holds the exact offending address ${ref('PM0214 §4.4.15')}. Read that pair in the bench's fault panel and appreciate what it means operationally: the wall does not just stop the corruption, it <i>names the perpetrator's target</i> — which FR-10's crash dump then preserves across the reset. Wall + autopsy + journal event = a memory-corruption bug that diagnoses itself from the field.</p>
+  ${frGoal('fr_mpu','g_fr_mpu','The goal checks the fault type, both CFSR bits, and that MMFAR points into your protected RAM.')}
+  <div class="callout warn"><b>What the MPU does not see:</b> DMA. Its checks live in the CPU's memory interface, not the bus matrix — a DMA stream writes straight past every region (try it: the bench models this faithfully). The MPU constrains <i>code</i>; bus masters need their own discipline (careful stream configuration — and on larger parts, a hardware firewall in the interconnect).</div>
+
+  <h2>The attack review — your recorder vs. its threat model</h2>
+  <p>Walk the table like an examiner. <b>Power loss mid-write</b> → torn record → caught by seal-last CRC (FR-07), journaled at next boot. <b>Silent record edit</b> → chain break at the edit, everything after condemned (FR-08); cover-up requires a sector erase, which is itself evidence. <b>Sensor death in flight</b> → 0xFF signature + DRDY timeout → channel marked dead, recorder keeps recording (FR-02/05). <b>Firmware hang</b> → watchdog reset + checkpoint autopsy (FR-10). <b>Malicious update</b> → CRC reject, rollback reject, trial-boot quarantine (FR-11). <b>Code injection into a buffer</b> → XN region: IACCVIOL before the first instruction. <b>Rogue pointer scribbling the cache</b> → DACCVIOL with the address named. Still open, and say so out loud: an attacker with the flash unlock keys and your algorithm can forge an entire history (CRC is keyless — FR-08's honest limit), and a debugger on SWD owns everything (RDP level 2 ${ref('RM0090 §3.7')} closes that door, permanently, on real silicon). A threat model with no open items is a threat model you have not finished reading.</p>
+
+  <div class="fr-zephyr"><div class="zt">What Zephyr does here</div>
+  <code>CONFIG_USERSPACE=y</code> turns this stage's manual walls into an operating-system contract: threads run unprivileged, syscalls gate kernel entry, and the kernel reprograms the MPU on every context switch so each thread sees only its granted partitions. The price is measurable (MPU reprogramming on every switch) and the mechanism is exactly the registers you just drove by hand. You built the primitive; Zephyr sells the isolation model — and now you can debug it when a partition fault fires at 2 a.m.</div>
+
+  <div class="hw"><div class="hwtitle">On real hardware — the finish line</div>
+  <p>Configure the MPU in <code>main()</code> before the application runs: program RNR/RBAR/RASR per region, set CTRL (ENABLE | PRIVDEFENA), then <code>DSB; ISB</code> so the pipeline sees the new map ${ref('PM0214 §4.2.3')}. Enable MemManage in SHCSR so violations report as MemManage rather than escalating to HardFault (m14). Then attack it: a deliberate write to the read-only vector table should fault with MMFAR pointing at 0x0. If you have followed every stage, you now hold a device that samples, timestamps, buffers, persists, seals, chains, serves, survives its own crashes, updates without bricking, and walls off its own memory — a real embedded flight recorder. Download the complete firmware bundle below, put it on the metal, and go break it for real.</p>
+  <div id="fr-bundle-p12"></div></div>
+
+  ${quizHTML('p12', this.quiz)}
+  </div>`;
+  bindQuiz('p12', this.quiz, c);
+  frBundleButton(c.querySelector('#fr-bundle-p12'));
+},
+quiz:[
+ {q:'Marking data regions execute-never (XN) defeats which attack step?',
+  o:['Buffer overflow itself','The EXECUTE half of code injection: bytes written into a data region cannot be run — a fetch there faults as MemManage (IACCVIOL) before the first injected instruction, so overflow-then-jump dies at the jump','Stack exhaustion','Integer overflow'],a:1,
+  e:'XN breaks the second stage of the classic exploit. Combined with FR-09\'s bounded buffers (which fight the WRITE), it is defense in depth: one mechanism stops the corruption, the other stops the execution.'},
+ {q:'On overlapping MPU regions, which region\'s attributes apply?',
+  o:['The lowest-numbered','The highest-numbered enabled region — the idiom for carving a small RW exception (the logger\'s cache window) out of a broad RO wall','The one with the smallest size','The union of both'],a:1,
+  e:'PM0214 §4.2.9: highest-numbered enabled region wins. A low region sets a broad restrictive policy; a higher region opens a specific hole. The painter widget shows region 1 punching RW through region 0\'s RO wall.'},
+ {q:'The MPU does not constrain DMA. The consequence for the recorder:',
+  o:['DMA is unsafe and must be avoided','The MPU protects against rogue CODE, not rogue bus masters — a misconfigured DMA stream writes past every region, so DMA descriptors need their own review discipline (and, on bigger parts, an interconnect firewall)','DMA must run privileged','Regions must exclude DMA addresses'],a:1,
+  e:'The MPU lives in the CPU\'s memory interface, not the bus matrix. The bench models this faithfully: a hardware-line write sails through a read-only region. Knowing what a protection mechanism does NOT cover is as important as knowing what it does.'},
 ]},
 ];
 
@@ -7111,6 +7620,21 @@ I2S:{t:'I2S',cat:'ser',m:['I2S'],short:'The digital audio protocol (stereo PCM s
 'ring-buffer':{t:'ring buffer',cat:'dma',m:['ring buffer','circular buffer'],short:'A fixed array with wrap-around head/tail indices — the standard software structure for decoupling a producer (ISR, DMA) from a consumer (main loop).',
  body:'<p><b>In one sentence:</b> a ring buffer is an array plus two indices — the producer writes at head, the consumer reads at tail, both wrap modulo the size, and the buffer is empty when they meet.</p><p><b>From zero:</b> it solves the fundamental timing mismatch of embedded I/O: bytes arrive when the wire says (ISR context, microsecond deadlines) but are processed when the main loop gets around to it. With one producer and one consumer, and each index written by exactly one side, it needs no locking on a single core — the cleanest lock-free structure there is. Power-of-two sizes let <code>&amp; (N-1)</code> replace the modulo.</p><p><b>The details:</b> the DMA version is the elegant endgame: point a circular-mode stream at the array and <i>hardware becomes the producer</i> — the write index is implicit in NDTR (head = size − NDTR), and your only code is the consumer. That is how mission 09 receives UART data with zero interrupts and zero overrun risk at any line rate. Watch the one failure mode: the consumer must stay ahead of the producer, or a full lap overwrites unread data with no error flag to tell you.</p>',
  also:['circular-mode','overrun','race-condition','volatile'],ref:'m09 · DMA'},
+'hash-chain':{t:'hash chain',cat:'dma',m:['hash chain','hash-chained','hash-chaining'],short:'A log where each record\'s checksum folds in the previous record\'s checksum, so editing any record breaks every record after it — tamper evidence for a fraction of a byte.',
+ body:'<p><b>In one sentence:</b> link[i] = hash(record[i], link[i-1]) — each seal depends on all history before it, so a single altered record invalidates the entire tail.</p><p><b>From zero:</b> a per-record checksum catches accidental corruption but not deliberate edits: an attacker changes the record and recomputes its checksum. Chaining removes the "and recomputes" escape — to hide an edit to record 3 you must also rewrite the links of records 4, 5, 6… to the end. On append-only flash that rewrite needs a whole-sector erase, so the cover-up is louder than the crime.</p><p><b>The details:</b> the audit must recompute forward from a fixed genesis constant and only ever <i>compare</i> stored links, never chain off them. A CRC chain (what the flight-recorder project builds) proves integrity STRUCTURE but not authorship — CRC is keyless, so anyone who knows the algorithm can forge a fresh consistent chain. Production tamper-evidence swaps the CRC for a keyed MAC (HMAC-SHA256): identical structure, a hash with a secret, so links become unforgeable without the key.</p>',
+ also:['crc','tamper-evident','crc-unit'],ref:'FR-08 · hash chain'},
+'tamper-evident':{t:'tamper-evident',cat:'rst',m:['tamper-evident','tamper evidence'],short:'A design where interference leaves an unmistakable, unerasable trace — you cannot prevent the edit, but you guarantee it is detectable.',
+ body:'<p><b>In one sentence:</b> tamper-evident ≠ tamper-proof — it does not stop an attacker, it makes any attack impossible to hide.</p><p><b>The details:</b> for a flight recorder this is often more valuable than prevention: a hash-chained log, an append-only journal on program-only-clears-bits flash, and an externally-anchored latest link together mean a stored record cannot be quietly changed. Contrast tamper-<i>resistance</i> (physical barriers, potting, mesh) and tamper-<i>response</i> (the F4\'s backup-domain tamper pin that zeroizes secrets on intrusion). Real systems layer all three.</p>',
+ also:['hash-chain','tamper','anti-rollback'],ref:'FR-08'},
+'ab-update':{t:'A/B firmware update',cat:'boot',m:['A/B update','A/B partition','A/B partitions','A/B slot','A/B firmware'],short:'Two firmware slots: run from one, write the update to the other, and switch only after the new image verifies and boots — so a failed update reverts instead of bricking.',
+ body:'<p><b>In one sentence:</b> never overwrite the running firmware in place — stage the update in a second slot, verify it, trial-boot it, and fall back to the known-good slot if it fails.</p><p><b>From zero:</b> in-place update is a heart transplant with no backup heart: a power loss or a bad image mid-write leaves an unbootable device. A/B keeps the old image intact until the new one proves itself, so the worst case is "reverted", never "bricked". The F439\'s dual-bank flash (BFB2 option bit) makes the swap nearly free.</p><p><b>The details:</b> the commit rules are the whole game — verify the image (CRC, then a signature in production) BEFORE committing, keep the counter/version monotonic to block rollback attacks, and ratchet the commit only after a watchdog-supervised healthy boot. MCUboot productizes exactly this; the flight-recorder project builds it by hand.</p>',
+ also:['anti-rollback','bfb2','secure-boot','watchdog'],ref:'FR-11 · m16'},
+'anti-rollback':{t:'anti-rollback counter',cat:'boot',m:['anti-rollback','rollback protection','rollback attack'],short:'A monotonic version counter in write-restricted storage: a firmware image is refused unless its version exceeds the counter, so a genuinely-signed OLD image with a known bug cannot be reinstalled.',
+ body:'<p><b>In one sentence:</b> signatures prove a firmware image is authentic, but not that it is CURRENT — the anti-rollback counter adds freshness, refusing any version at or below what has already run.</p><p><b>The details:</b> the rollback attack replays your own legitimately-signed v1 (with its later-patched vulnerability) onto a v2 device; every integrity and authenticity check passes because v1 really was yours. Only one-way state defeats it — a counter that lives in fuses (OTP), option bytes, or the battery-backed domain, checked before commit and advanced only after a confirmed-healthy boot. The version field must sit INSIDE the signed/CRC-covered region, or an attacker just edits it.</p>',
+ also:['ab-update','secure-boot','option-bytes'],ref:'FR-11'},
+'spi-nor-flash':{t:'SPI NOR flash (W25Q)',cat:'mem',m:['SPI NOR','SPI-NOR','NOR flash','W25Q','W25Qxx'],short:'An external non-volatile memory on a SPI bus (e.g. Winbond W25Q series) — megabytes of storage a small MCU lacks internally, driven with a simple command protocol.',
+ body:'<p><b>In one sentence:</b> a serial flash chip that speaks the same SPI you already wired for a sensor — write-enable (0x06), page program (0x02), sector erase (0x20), read-status-poll-busy (0x05).</p><p><b>The details:</b> the same physics as internal flash — erase before write, bits only clear, poll a busy bit — so a driver written for the F4\'s internal flash ports to a W25Q with a new command table. A real black box often uses external SPI-NOR for capacity (MB not KB) and because it is physically removable for forensics. The NUCLEO-144 has none onboard; the flight-recorder project logs to internal flash and treats external SPI-NOR as the capacity upgrade.</p>',
+ also:['spi','embedded-flash','sector'],ref:'FR-07 sidebar'},
 ADC:{t:'ADC',cat:'ana',m:['ADC','ADC1','ADC2','ADC3'],short:'12-bit successive-approximation converter turning pin voltage into a number, 0..4095 across 0..VREF+. The F439 has three, up to 2.4 MSPS.',
  body:'<p><b>In one sentence:</b> the ADC samples an analog voltage onto a capacitor, then binary-searches its value in 12 clock cycles, delivering v/V<sub>REF</sub> × 4095 in a data register.</p><p><b>From zero:</b> two phases per conversion: <b>sample</b> (a switch connects the pin to an internal hold capacitor, which must charge through your source impedance) and <b>convert</b> (successive approximation: try the MSB, compare, keep or discard, next bit). That is why &ldquo;sampling time&rdquo; is a per-channel setting and why a high-impedance sensor read with a short sampling time returns garbage that <i>looks</i> plausible.</p><p><b>The details:</b> conversions run through a programmable sequence (SQR registers list up to 16 &ldquo;ranks&rdquo;), triggered by software, timers, or pins; results land in one 16-bit DR, which is why multi-channel work effectively requires DMA. ADCCLK comes from PCLK2 via a prescaler and must stay ≤ 36 MHz. Three converters can even interleave for higher aggregate rates.</p><p><b>On this chip/board:</b> 3 × 12-bit, up to 24 external channels, 2.4 MSPS at full resolution; ADC1 additionally sees the internal channels — temperature sensor and V<sub>BAT</sub> share IN18, V<sub>REFINT</sub> is IN17. Mission 10 (the capstone) reads the die temperature; the extra mission wires a potentiometer to A0.</p>',
  also:['sample-and-hold','sampling-time','resolution','vref'],ref:'RM0090 §13'},
@@ -7601,7 +8125,7 @@ function glossSegment(text){
 }
 
 /* ---- annotator: recursive childNodes walk, replaces text nodes ---- */
-const GSKIP='pre,svg,a,button,label,input,select,textarea,summary,[role=button],[onclick],.term,.ref,.bit,.memseg,.afc,.rmbit,.tr-term,.eyebrow,h1,.mnum,.navlink,.bw-live,.bw-term,.bw-gutter,.bw-linesum';
+const GSKIP='pre,svg,a,button,label,input,select,textarea,summary,[role=button],[onclick],.term,.ref,.bit,.memseg,.afc,.rmbit,.tr-term,.eyebrow,h1,.mnum,.navlink,.bw-live,.bw-term,.bw-gutter,.bw-linesum,.chainw,.abw,.mpup,.dumpw';
 function glossAnnotate(root, skipKey, force){
   if(!root || !root.childNodes) return;
   /* MO dirty-targets can BE (or live INSIDE) skip containers — .tr-term, the bench's live
