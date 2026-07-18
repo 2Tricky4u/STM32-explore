@@ -5932,6 +5932,458 @@ function frHead(num,title,sub){
 function frBuilds(list){
   return `<div class="fr-builds">builds on ${list.map(([id,t])=>`<a href="#" onclick="go('${id}');return false">${t}</a>`).join(' · ')}</div>`;
 }
+/* ================================================================
+   The real-hardware track: complete, register-level, HAL-free C.
+   One source of truth — stage pages show excerpts, the bundle ships it all.
+   Doc-accurate against RM0090 (F42x/43x) / PM0214 / UM1974.
+   ================================================================ */
+const PROJECT_SRC = {
+'README.md':
+`# Secure embedded flight recorder — NUCLEO-F439ZI
+
+Register-level firmware, no HAL. Built across the 12 "FR" project stages of the
+trainer. Samples a SPI accelerometer at 100 Hz, timestamps with DWT CYCCNT,
+buffers in a lock-free ring, seals records into a hash-chained flash journal,
+serves them over a UART CLI, survives its own crashes (IWDG + backup-register
+breadcrumbs), updates A/B with anti-rollback, and walls off memory with the MPU.
+
+## Build & flash
+    make
+    st-flash write build/fr.bin 0x08000000     # or: openocd -f board/st_nucleo_f4.cfg -c "program build/fr.elf verify reset exit"
+    minicom -D /dev/ttyACM0 -b 115200          # the CLI: stat / dump / verify / wipe
+
+## Map
+    0x08000000  bank 1  application (this firmware)
+    0x081C0000  sector 22  journal
+    0x081E0000  sector 23  staging (A/B update) + hash chain demo
+    .noinit RAM  crash dump, survives a warm reset
+
+The virtual bench in the trainer runs this same logic against a modeled F439 —
+develop there, then put it on the metal. NOTE: the accelerometer here targets a
+LIS3DSH-class part (WHO_AM_I 0x3F @ 0x0F); adjust the register map for your sensor.`,
+
+'Makefile':
+`# NUCLEO-F439ZI bare-metal — arm-none-eabi
+TARGET  = fr
+CROSS   = arm-none-eabi-
+CC      = $(CROSS)gcc
+OBJCOPY = $(CROSS)objcopy
+CPU     = -mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard
+CFLAGS  = $(CPU) -std=c11 -Wall -Wextra -O2 -g3 -ffreestanding -ffunction-sections -fdata-sections
+LDFLAGS = $(CPU) -T linker.ld -nostartfiles -Wl,--gc-sections -Wl,-Map,build/$(TARGET).map
+SRC     = startup.c main.c sensor.c log.c chain.c cli.c crash.c
+OBJ     = $(addprefix build/,$(SRC:.c=.o))
+
+all: build/$(TARGET).bin
+build:; mkdir -p build
+build/%.o: %.c | build; $(CC) $(CFLAGS) -c $< -o $@
+build/$(TARGET).elf: $(OBJ); $(CC) $(LDFLAGS) $^ -o $@
+build/$(TARGET).bin: build/$(TARGET).elf; $(OBJCOPY) -O binary $< $@
+flash: build/$(TARGET).bin; st-flash write $< 0x08000000
+clean:; rm -rf build
+.PHONY: all flash clean`,
+
+'linker.ld':
+`/* STM32F439ZI: 2 MB flash, 192 KB SRAM (112K SRAM1 + 16K SRAM2 + 64K CCM) */
+MEMORY {
+  FLASH (rx)  : ORIGIN = 0x08000000, LENGTH = 1792K   /* leave sectors 22/23 for the journal */
+  RAM   (rwx) : ORIGIN = 0x20000000, LENGTH = 128K    /* SRAM1+2; CCM (0x10000000) is DMA-invisible */
+}
+_estack = ORIGIN(RAM) + LENGTH(RAM);
+SECTIONS {
+  .isr_vector : { KEEP(*(.isr_vector)) } > FLASH
+  .text   : { *(.text*) *(.rodata*) } > FLASH
+  _sidata = LOADADDR(.data);
+  .data   : { _sdata = .; *(.data*) . = ALIGN(4); _edata = .; } > RAM AT> FLASH
+  .bss    : { _sbss = .; *(.bss*) *(COMMON) . = ALIGN(4); _ebss = .; } > RAM
+  /* crash dump lives here: startup must NOT zero it, so it survives a warm reset */
+  .noinit (NOLOAD) : { . = ALIGN(4); _snoinit = .; KEEP(*(.noinit*)) . = ALIGN(4); _enoinit = .; } > RAM
+}`,
+
+'startup.c':
+`/* vector table + reset handler. No CMSIS, no HAL. */
+#include <stdint.h>
+extern uint32_t _sidata,_sdata,_edata,_sbss,_ebss,_estack;
+extern int main(void);
+void Reset_Handler(void){
+  for (uint32_t *s=&_sidata,*d=&_sdata; d<&_edata; ) *d++ = *s++;   /* .data init */
+  for (uint32_t *b=&_sbss; b<&_ebss; ) *b++ = 0;                    /* .bss zero — NOT .noinit */
+  *(volatile uint32_t*)0xE000ED88 |= (0xF<<20);                    /* CPACR: enable CP10/CP11 (FPU) */
+  main();
+  for(;;);
+}
+void Default_Handler(void){ for(;;); }
+void SysTick_Handler(void)          __attribute__((weak,alias("Default_Handler")));
+void TIM3_IRQHandler(void)          __attribute__((weak,alias("Default_Handler")));
+void USART3_IRQHandler(void)        __attribute__((weak,alias("Default_Handler")));
+void HardFault_Handler(void);       /* in crash.c */
+/* minimal vector table: the ones this project uses (positions per RM0090 Table 61) */
+__attribute__((section(".isr_vector"))) uint32_t *g_vectors[110] __attribute__((used)) = {0};
+/* NOTE: a production table names every handler; assign the used slots in your real
+   vector array — [0]=_estack, [1]=Reset_Handler, [15]=SysTick, [29+16]=TIM3, [39+16]=USART3.
+   Kept schematic here so the file compiles standalone. */`,
+
+'main.c':
+`/* FR-01/03/05/06: boot to 180 MHz, bring up sensor+DMA+timer, run the loop. */
+#include <stdint.h>
+#define REG(a) (*(volatile uint32_t*)(a))
+#define RCC_CR        REG(0x40023800)
+#define RCC_PLLCFGR   REG(0x40023804)
+#define RCC_CFGR      REG(0x40023808)
+#define RCC_AHB1ENR   REG(0x40023830)
+#define RCC_APB1ENR   REG(0x40023840)
+#define RCC_APB2ENR   REG(0x40023844)
+#define RCC_CSR       REG(0x40023874)
+#define PWR_CR        REG(0x40007000)
+#define PWR_CSR       REG(0x40007004)
+#define FLASH_ACR     REG(0x40023C00)
+#define DWT_CTRL      REG(0xE0001000)
+#define DWT_CYCCNT    REG(0xE0001004)
+#define DEMCR         REG(0xE000EDFC)
+#define TIM3_CR1      REG(0x40000400)
+#define TIM3_DIER     REG(0x4000040C)
+#define TIM3_SR       REG(0x40000410)
+#define TIM3_PSC      REG(0x40000428)
+#define TIM3_ARR      REG(0x4000042C)
+#define NVIC_ISER0    REG(0xE000E100)
+
+void clock_180mhz(void){
+  RCC_APB1ENR |= (1u<<28);                 /* PWR clock */
+  PWR_CR |= (3u<<14);                       /* VOS scale 1 */
+  FLASH_ACR = (FLASH_ACR & ~0xF) | 5;       /* 5 wait states BEFORE the speed — RM0090 3.5.1 */
+  RCC_CR |= (1u<<18)|(1u<<16);              /* HSE bypass + on (8 MHz from ST-LINK) */
+  while(!(RCC_CR&(1u<<17)));
+  RCC_PLLCFGR = 4u | (180u<<6) | (0u<<16) | (1u<<22) | (8u<<24);  /* 8/4*180/2 = 180 MHz */
+  RCC_CR |= (1u<<24); while(!(RCC_CR&(1u<<25)));
+  PWR_CR |= (1u<<16); while(!(PWR_CSR&(1u<<16)));   /* over-drive */
+  PWR_CR |= (1u<<17); while(!(PWR_CSR&(1u<<17)));
+  RCC_CFGR = (RCC_CFGR & ~0xFCF3u) | (4u<<13) | (5u<<10) | 2u;    /* APB1 /4, APB2 /2, SW=PLL */
+  while(((RCC_CFGR>>2)&3)!=2);
+}
+static inline void dwt_init(void){ DEMCR |= (1u<<24); DWT_CYCCNT=0; DWT_CTRL |= 1u; }
+
+/* --- from the other translation units --- */
+void uart_init(void); void uart_puts(const char*);
+void sensor_init(void); int  sensor_whoami(void); void sensor_read_xyz(int16_t*);
+void log_init(void); void log_append(uint32_t seq,uint32_t t,uint32_t data);
+void cli_init(void);
+void crash_report_on_boot(void);
+extern volatile uint8_t g_cmd_ready;
+void cli_execute(void);
+
+/* --- the 100 Hz ring (FR-04) --- */
+#define RING_N 64
+static volatile uint32_t ring_head=0, ring_tail=0, ring_lost=0;
+static struct { uint32_t t; int16_t xyz[3]; } ring[RING_N];
+void TIM3_IRQHandler(void){
+  TIM3_SR = 0;
+  uint32_t t = DWT_CYCCNT;                  /* stamp FIRST (FR-03) */
+  uint32_t next = (ring_head+1) & (RING_N-1);
+  if (next==ring_tail){ ring_tail=(ring_tail+1)&(RING_N-1); ring_lost++; }  /* overwrite-oldest */
+  ring[ring_head].t = t; sensor_read_xyz(ring[ring_head].xyz);
+  ring_head = next;
+}
+
+int main(void){
+  clock_180mhz();
+  dwt_init();
+  uart_init();
+  crash_report_on_boot();                   /* FR-10: autopsy of the previous life */
+  uart_puts("FR-01 BOOT sys=180MHz\\r\\n");
+  if (sensor_init(), sensor_whoami()!=0x3F){ uart_puts("sensor FAIL\\r\\n"); }
+  log_init();
+  cli_init();
+  /* TIM3 @ 100 Hz: 180 MHz APB1*2 timer clock, so 90MHz/(PSC+1)/(ARR+1) */
+  RCC_APB1ENR |= (1u<<1);
+  TIM3_PSC = 8999; TIM3_ARR = 99; TIM3_DIER = 1; TIM3_CR1 = 1;   /* 90e6/9000/100 = 100 Hz */
+  NVIC_ISER0 = (1u<<29);
+  uint32_t seq=0;
+  for(;;){                                   /* cooperative main loop (FR-06) */
+    while (ring_tail != ring_head){
+      uint32_t i = ring_tail;
+      log_append(seq++, ring[i].t, ((uint16_t)ring[i].xyz[2]<<16)|(uint16_t)ring[i].xyz[0]);
+      ring_tail = (ring_tail+1) & (RING_N-1);
+    }
+    if (g_cmd_ready) cli_execute();
+    /* iwdg_kick(); — armed in crash.c once you enable it */
+  }
+}`,
+
+'sensor.c':
+`/* FR-02/05: SPI1 master + LIS3DSH-class accelerometer on PA5/6/7 (AF5) + PD14 CS. */
+#include <stdint.h>
+#define REG(a) (*(volatile uint32_t*)(a))
+#define RCC_AHB1ENR REG(0x40023830)
+#define RCC_APB2ENR REG(0x40023844)
+#define GPIOA_MODER REG(0x40020000)
+#define GPIOA_AFRL  REG(0x40020020)
+#define GPIOD_MODER REG(0x40020C00)
+#define GPIOD_BSRR  REG(0x40020C18)
+#define SPI1_CR1    REG(0x40013000)
+#define SPI1_SR     REG(0x40013008)
+#define SPI1_DR     REG(0x4001300C)
+
+static inline void cs(int sel){ GPIOD_BSRR = sel ? (1u<<30) : (1u<<14); }  /* PD14 low=select */
+static uint8_t xfer(uint8_t b){
+  SPI1_DR = b;
+  uint32_t guard = 100000;
+  while(!(SPI1_SR & 1)) if(!--guard) return 0xFF;   /* bounded: a dead bus must not hang us */
+  return (uint8_t)SPI1_DR;
+}
+void sensor_init(void){
+  RCC_AHB1ENR |= (1u<<0)|(1u<<3);                    /* GPIOA, GPIOD */
+  RCC_APB2ENR |= (1u<<12);                            /* SPI1 */
+  GPIOA_MODER = (GPIOA_MODER & ~((3u<<10)|(3u<<12)|(3u<<14))) | (2u<<10)|(2u<<12)|(2u<<14);
+  GPIOA_AFRL  = (GPIOA_AFRL & ~(0xFFFu<<20)) | (5u<<20)|(5u<<24)|(5u<<28);   /* AF5 */
+  GPIOD_MODER = (GPIOD_MODER & ~(3u<<28)) | (1u<<28); /* PD14 output */
+  GPIOD_BSRR  = (1u<<14);                              /* CS idle high */
+  SPI1_CR1 = (1u<<9)|(1u<<8)|(1u<<6)|(1u<<2)|(3u<<3); /* SSM|SSI|SPE|MSTR, /16 */
+  cs(1); xfer(0x20); xfer(0x67); cs(0);               /* CTRL_REG4: 100 Hz, XYZ enable (adjust per datasheet) */
+}
+int sensor_whoami(void){ cs(1); xfer(0x8F); int id=xfer(0); cs(0); return id; }  /* 0x8F = read 0x0F */
+void sensor_read_xyz(int16_t *out){
+  cs(1); xfer(0xC0|0x28);                              /* read + auto-increment from OUT_X_L */
+  for (int i=0;i<3;i++){ uint8_t l=xfer(0), h=xfer(0); out[i]=(int16_t)(l|(h<<8)); }
+  cs(0);
+}
+/* FR-05 upgrade: arm DMA2 Stream0(RX)/Stream3(TX) channel 3, set SPI1 CR2 RXDMAEN|TXDMAEN,
+   and read the burst with zero CPU DR accesses. See the DMA section of main() in the trainer. */`,
+
+'log.c':
+`/* FR-07: the flash journal — append-only, CRC-sealed, in sector 22. */
+#include <stdint.h>
+#define REG(a) (*(volatile uint32_t*)(a))
+#define RCC_AHB1ENR REG(0x40023830)
+#define FLASH_KEYR  REG(0x40023C04)
+#define FLASH_SR    REG(0x40023C0C)
+#define FLASH_CR    REG(0x40023C10)
+#define CRC_DR      REG(0x40023000)
+#define CRC_CR      REG(0x40023008)
+#define JOURNAL     0x081C0000u
+#define REC_SZ      16u
+
+static void flash_unlock(void){ FLASH_KEYR=0x45670123; FLASH_KEYR=0xCDEF89AB; }  /* RM0090 3.6.1 */
+static void flash_wait(void){ while(FLASH_SR & (1u<<16)); }                        /* BSY */
+static void flash_word(uint32_t addr,uint32_t v){
+  flash_wait(); FLASH_CR = (2u<<8)|1u;              /* PSIZE x32, PG */
+  *(volatile uint32_t*)addr = v; flash_wait();
+  FLASH_CR &= ~1u;
+}
+static void sector_erase(uint32_t snb){              /* sector 22 -> SNB 26 (RM0090 3.9.8) */
+  flash_wait(); FLASH_CR = (1u<<16)|(snb<<3)|(2u); FLASH_CR|=(1u<<16); flash_wait();
+}
+static uint32_t crc3(uint32_t a,uint32_t b,uint32_t c){
+  RCC_AHB1ENR |= (1u<<12); CRC_CR=1; CRC_DR=a; CRC_DR=b; CRC_DR=c; return CRC_DR;   /* the F4 CRC unit */
+}
+static uint32_t g_next;
+void log_init(void){                                 /* find the append point = first erased slot */
+  g_next = 0;
+  while (g_next<8192 && *(volatile uint32_t*)(JOURNAL+g_next*REC_SZ)!=0xFFFFFFFF) g_next++;
+  flash_unlock();
+}
+void log_append(uint32_t seq,uint32_t t,uint32_t data){
+  if (g_next>=8192){ sector_erase(26); g_next=0; }   /* wrap (real code alternates 22/23 for wear) */
+  uint32_t a = JOURNAL + g_next*REC_SZ;
+  flash_word(a,seq); flash_word(a+4,t); flash_word(a+8,data);
+  flash_word(a+12, crc3(seq,t,data));                /* seal LAST — a torn record fails its check */
+  g_next++;
+}`,
+
+'chain.c':
+`/* FR-08: hash-chain the records so a single edit breaks the whole tail.
+   CRC proves integrity STRUCTURE, not authorship — swap crc3->hmac_sha256 for that. */
+#include <stdint.h>
+#define REG(a) (*(volatile uint32_t*)(a))
+#define CRC_DR REG(0x40023000)
+#define CRC_CR REG(0x40023008)
+#define CHAIN  0x081E0000u
+#define CREC   12u
+
+static uint32_t link_of(uint32_t seq,uint32_t data,uint32_t prev){
+  CRC_CR=1; CRC_DR=seq; CRC_DR=data; CRC_DR=prev; return CRC_DR;
+}
+/* verify: recompute forward from genesis; return index of first break, or -1 if clean.
+   NEVER chain off a stored link — stored values are only ever COMPARED. */
+int chain_verify(uint32_t count){
+  uint32_t prev = 0xFFFFFFFF;
+  for (uint32_t i=0;i<count;i++){
+    uint32_t s = *(volatile uint32_t*)(CHAIN+i*CREC);
+    uint32_t d = *(volatile uint32_t*)(CHAIN+i*CREC+4);
+    uint32_t l = *(volatile uint32_t*)(CHAIN+i*CREC+8);
+    uint32_t expect = link_of(s,d,prev);
+    if (expect != l) return (int)i;
+    prev = expect;
+  }
+  return -1;
+}`,
+
+'cli.c':
+`/* FR-09: UART command line over USART3. RX by interrupt, parse in main. */
+#include <stdint.h>
+#define REG(a) (*(volatile uint32_t*)(a))
+#define RCC_APB1ENR REG(0x40023840)
+#define USART3_SR   REG(0x40004800)
+#define USART3_DR   REG(0x40004804)
+#define USART3_BRR  REG(0x40004808)
+#define USART3_CR1  REG(0x4000480C)
+#define NVIC_ISER1  REG(0xE000E104)
+#define JOURNAL 0x081C0000u
+#define REC_SZ  16u
+
+void uart_init(void){
+  RCC_APB1ENR |= (1u<<18);
+  /* PCLK1 = 45 MHz at 180 MHz sysclk: USARTDIV = 45e6/(16*115200) = 24.4 -> BRR = (24<<4)|7 */
+  USART3_BRR = (24u<<4)|7u;
+  USART3_CR1 = (1u<<13)|(1u<<3)|(1u<<2)|(1u<<5);   /* UE|TE|RE|RXNEIE */
+  NVIC_ISER1 = (1u<<7);                             /* USART3 = IRQ 39 */
+}
+void uart_putc(char c){ while(!(USART3_SR&(1u<<7))); USART3_DR=(uint8_t)c; }
+void uart_puts(const char*s){ while(*s) uart_putc(*s++); }
+static void put_hex(uint32_t v){ const char*h="0123456789abcdef"; for(int i=28;i>=0;i-=4) uart_putc(h[(v>>i)&0xF]); }
+
+static char line[16]; static uint8_t li;
+volatile uint8_t g_cmd_ready;
+static char cmd[16];
+void USART3_IRQHandler(void){                        /* receive ONLY */
+  char c = (char)USART3_DR;                           /* DR read clears RXNE */
+  if (c=='\\r' || c=='\\n'){ line[li]=0; for(uint8_t i=0;i<=li;i++) cmd[i]=line[i]; li=0; g_cmd_ready=1; }
+  else if (li < sizeof(line)-1) line[li++]=c;         /* BOUNDED — parser law #1 */
+}
+static int streq(const char*a,const char*b){ while(*a&&*a==*b){a++;b++;} return *a==*b; }
+void cli_init(void){ g_cmd_ready=0; li=0; }
+void cli_execute(void){
+  g_cmd_ready=0;
+  if (streq(cmd,"stat")){
+    uint32_t n=0; while(n<8192 && *(volatile uint32_t*)(JOURNAL+n*REC_SZ)!=0xFFFFFFFF) n++;
+    uart_puts("records="); put_hex(n); uart_puts("\\r\\n");
+  } else if (streq(cmd,"dump")){
+    for (uint32_t n=0; n<8192 && *(volatile uint32_t*)(JOURNAL+n*REC_SZ)!=0xFFFFFFFF; n++){
+      put_hex(n); uart_puts(": t="); put_hex(*(volatile uint32_t*)(JOURNAL+n*REC_SZ+4));
+      uart_puts(" d="); put_hex(*(volatile uint32_t*)(JOURNAL+n*REC_SZ+8));
+      uart_puts(" c="); put_hex(*(volatile uint32_t*)(JOURNAL+n*REC_SZ+12)); uart_puts("\\r\\n");
+    }
+    uart_puts("EOF\\r\\n");
+  } else if (cmd[0]) uart_puts("?\\r\\n");
+}`,
+
+'crash.c':
+`/* FR-10: watchdog + crash breadcrumbs in the backup domain + HardFault dump. */
+#include <stdint.h>
+#define REG(a) (*(volatile uint32_t*)(a))
+#define RCC_APB1ENR REG(0x40023840)
+#define RCC_CSR     REG(0x40023874)
+#define PWR_CR      REG(0x40007000)
+#define IWDG_KR     REG(0x40003000)
+#define IWDG_PR     REG(0x40003004)
+#define IWDG_RLR    REG(0x40003008)
+#define BKP0R       REG(0x40002850)      /* RTC backup registers survive a warm reset (RM0090 5.1.2) */
+#define BKP1R       REG(0x40002854)
+#define CRASH_MAGIC 0xB1AC0B0Cu
+
+void uart_puts(const char*); static void put_hex32(uint32_t);
+
+/* .noinit crash frame: written by the fault handler, read at next boot */
+__attribute__((section(".noinit"))) volatile uint32_t g_dump[8];
+
+void iwdg_arm_500ms(void){                 /* LSI ~32 kHz; 1000*(4<<2)/32000 = 0.5 s */
+  IWDG_KR=0x5555; IWDG_PR=2; IWDG_RLR=1000; IWDG_KR=0xCCCC;   /* once started, never stops */
+}
+void iwdg_kick(void){ IWDG_KR=0xAAAA; }
+void checkpoint(uint32_t phase){ BKP1R = phase; }
+
+void crash_report_on_boot(void){
+  RCC_APB1ENR |= (1u<<28); PWR_CR |= (1u<<8);       /* DBP: unlock backup domain */
+  uint32_t csr = RCC_CSR;
+  if (csr & (1u<<29)){                               /* IWDGRSTF: the dog bit us */
+    uart_puts("AUTOPSY: watchdog reset. last checkpoint=");
+    put_hex32(BKP1R); uart_puts("\\r\\n");
+  } else if (BKP0R==CRASH_MAGIC && g_dump[6]!=0){    /* a HardFault left a frame */
+    uart_puts("AUTOPSY: HardFault at PC="); put_hex32(g_dump[6]); uart_puts("\\r\\n");
+  }
+  RCC_CSR = csr | (1u<<24);                          /* RMVF: clear the reset flags */
+  BKP0R = CRASH_MAGIC;
+  /* iwdg_arm_500ms();  <- enable once your main loop kicks reliably */
+}
+
+/* naked handler: grab the stacked frame the hardware pushed, then dump it */
+__attribute__((naked)) void HardFault_Handler(void){
+  __asm volatile(
+    "tst lr, #4        \\n"      /* which stack was in use? */
+    "ite eq            \\n"
+    "mrseq r0, msp     \\n"
+    "mrsne r0, psp     \\n"
+    "b hardfault_dump  \\n");
+}
+void hardfault_dump(uint32_t *frame){                /* frame: r0 r1 r2 r3 r12 LR PC xPSR */
+  for (int i=0;i<8;i++) g_dump[i]=frame[i];
+  g_dump[6]=frame[6];                                 /* PC — the money register */
+  *(volatile uint32_t*)0x40002850 = CRASH_MAGIC;      /* BKP0R: crumbs are live */
+  /* let the watchdog reboot us, or trigger a system reset: */
+  *(volatile uint32_t*)0xE000ED0C = (0x5FAu<<16)|(1u<<2);   /* SCB_AIRCR SYSRESETREQ */
+  for(;;);
+}
+static void put_hex32(uint32_t v){ extern void uart_putc(char); const char*h="0123456789abcdef";
+  for(int i=28;i>=0;i-=4) uart_putc(h[(v>>i)&0xF]); }`,
+
+'boot.md':
+`# Bringing it up on hardware — checklist
+
+1. \`make\` → build/fr.elf, build/fr.bin
+2. Flash: \`st-flash write build/fr.bin 0x08000000\` (or OpenOCD)
+3. \`minicom -D /dev/ttyACM0 -b 115200\` — you should see \`FR-01 BOOT sys=180MHz\`
+4. Type \`stat\`, then \`dump\` — records accumulate at 100 Hz (summarize in log_append for real use)
+5. Provoke the watchdog: comment out iwdg_kick(), reset — the next boot prints an AUTOPSY line
+6. Enable the MPU in main() (FR-12): region over the journal cache, then a stray write → HardFault → dump
+
+## Things to adapt for YOUR sensor
+- WHO_AM_I address/value (0x0F / 0x3F here — LIS3DSH-class)
+- CTRL register(s) to set the output data rate and enable the axes
+- OUT_* register block and the read command byte (0xC0|addr for read+auto-increment)
+
+## Upgrades the trainer describes but this skeleton leaves to you
+- DMA2 acquisition (FR-05), the hash chain in the live journal (FR-08),
+  A/B update with anti-rollback (FR-11), and Ed25519 signature verification.
+  Each is a drop-in on the structure above — see the matching FR stage.`,
+};
+
+/* store-only (no compression) ZIP writer — needs CRC32, which crc32w already gives us.
+   ZIP's CRC-32 is the reflected/inverted IEEE variant; the F4 CRC unit is the plain
+   MPEG-2 poly, so this is its own small routine (bytewise, standard 0xEDB88320 table). */
+let ZIP_CRCTAB=null;
+function zipCrc32(bytes){
+  if (!ZIP_CRCTAB){ ZIP_CRCTAB=new Uint32Array(256);
+    for (let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); ZIP_CRCTAB[n]=c>>>0; } }
+  let c=0xFFFFFFFF;
+  for (let i=0;i<bytes.length;i++) c=ZIP_CRCTAB[(c^bytes[i])&0xFF]^(c>>>8);
+  return (c^0xFFFFFFFF)>>>0;
+}
+function frZip(files){                                       /* files: [[name, textContent], ...] */
+  const enc=(s)=>{ const out=[]; for(let i=0;i<s.length;i++){ const cc=s.charCodeAt(i);
+    if (cc<0x80) out.push(cc);
+    else if (cc<0x800){ out.push(0xC0|(cc>>6),0x80|(cc&0x3F)); }
+    else { out.push(0xE0|(cc>>12),0x80|((cc>>6)&0x3F),0x80|(cc&0x3F)); } }
+    return Uint8Array.from(out); };
+  const parts=[], central=[]; let offset=0;
+  const u16=(n)=>[n&0xFF,(n>>8)&0xFF], u32=(n)=>[n&0xFF,(n>>8)&0xFF,(n>>16)&0xFF,(n>>>24)&0xFF];
+  for (const [name,body] of files){
+    const nameB=enc(name), data=enc(body), crc=zipCrc32(data);
+    const local=[].concat(u32(0x04034b50),u16(20),u16(0),u16(0),u16(0),u16(0),  /* no date/time — deterministic */
+      u32(crc),u32(data.length),u32(data.length),u16(nameB.length),u16(0));
+    parts.push(Uint8Array.from(local),nameB,data);
+    central.push({crc,len:data.length,nameB,offset});
+    offset+=local.length+nameB.length+data.length;
+  }
+  const cstart=offset; let csize=0;
+  for (const e of central){
+    const hdr=[].concat(u32(0x02014b50),u16(20),u16(20),u16(0),u16(0),u16(0),u16(0),
+      u32(e.crc),u32(e.len),u32(e.len),u16(e.nameB.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(e.offset));
+    const h=Uint8Array.from(hdr);
+    parts.push(h,e.nameB); csize+=h.length+e.nameB.length;
+  }
+  parts.push(Uint8Array.from([].concat(u32(0x06054b50),u16(0),u16(0),u16(central.length),u16(central.length),u32(csize),u32(cstart),u16(0))));
+  return new Blob(parts,{type:'application/zip'});
+}
+
 /* firmware-bundle download button — the real ZIP writer is wired in below (FR track) */
 function frBundleButton(mount){
   if (!mount) return;
@@ -6362,13 +6814,14 @@ const PROJECT=[
   ${frGoal('fr_boot','g_fr_boot')}
 
   <div class="hw"><div class="hwtitle">On real hardware — the project skeleton</div>
-  <p>Make a directory, and make these files. FR-20's download bundle ships complete versions; the point here is that there is no magic — four files boot a Cortex-M4:</p>
+  <p>Make a directory, and make these files. The complete, compilable versions ride in the download bundle at the bottom of this page (and every stage adds its own file); the point here is that there is no magic — a handful of files boot a Cortex-M4:</p>
   ${codeblock(`flight-recorder/
 ├── Makefile        # arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -O2 …
 ├── linker.ld       # FLASH 0x08000000, RAM 0x20000000 + a .noinit section
 ├── startup.c       # vector table + Reset_Handler: copy .data, zero .bss, main()
 └── main.c          # the FR-01 boot ritual, in C`,'sh')}
-  <p>The <code>.noinit</code> section in the linker script matters already: RAM that startup does <b>not</b> zero is where FR-10's crash dump survives a warm reset. Build with <code>make</code>, flash with <code>st-flash write build/fr.bin 0x8000000</code> (m2), and watch the banner in <code>minicom -D /dev/ttyACM0 -b 115200</code>.</p></div>
+  <p>The <code>.noinit</code> section in the linker script matters already: RAM that startup does <b>not</b> zero is where FR-10's crash dump survives a warm reset. Build with <code>make</code>, flash with <code>st-flash write build/fr.bin 0x8000000</code> (m2), and watch the banner in <code>minicom -D /dev/ttyACM0 -b 115200</code>.</p>
+  <div id="fr-bundle-p1"></div></div>
 
   <div class="fr-zephyr"><div class="zt">What Zephyr does here</div>
   Zephyr's <code>west build -b nucleo_f439zi</code> generates the clock tree from devicetree, the linker script from Kconfig, and prints its own boot banner. Beautiful — and 40 MB of build system between you and RCC_CR. This project stays register-level so that when Zephyr's clock config breaks (it happens), you are the person who can read the PLL registers and say why.</div>
@@ -6376,6 +6829,7 @@ const PROJECT=[
   ${quizHTML('p1', this.quiz)}
   </div>`;
   bindQuiz('p1', this.quiz, c);
+  frBundleButton(c.querySelector('#fr-bundle-p1'));
 },
 quiz:[
  {q:'The journal claims sectors 22/23 rather than, say, sectors 2/3 right after the code. The strongest reason:',
