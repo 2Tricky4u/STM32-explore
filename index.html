@@ -533,6 +533,8 @@ const CITES = {
   'PM0214 §4.2.3':{d:'PM0214',p:181,s:'Updating an MPU region: program RNR then RBAR/RASR (or RBAR with VALID to set the region atomically), and issue DSB+ISB so the pipeline uses the new map before you rely on it.'},
   'PM0214 §4.4.15':{d:'PM0214',p:226,s:'MMFAR — memory management fault address register: on a data MPU violation (DACCVIOL) with MMARVALID set, it holds the exact faulting address. The register that names the perpetrator\'s target.'},
   'DDI0439B §9.1':{d:'DDI0439',s:'About the DWT: the Data Watchpoint and Trace unit — free-running cycle counter (CYCCNT), four address comparators/watchpoints, and profiling counters. The core\'s built-in stopwatch.'},
+  'DDI0439B §3.9.1':{d:'DDI0439',s:'Exception handling: maximum 12-cycle latency from interrupt assertion to the first ISR instruction (zero-wait-state memory), with late-arrival and tail-chaining. The number every latency budget starts from.'},
+  'UM1974 Table 17':{d:'UM1974',p:52,s:'NUCLEO-F429ZI / NUCLEO-F439ZI pin assignments: the Zio & Arduino connector map — D13/D12/D11 = PA5/PA6/PA7 (SPI1 SCK/MISO/MOSI), D10 = PD14. Where shield-compatible wiring is decreed.'},
   'RM0090 §2.3.1':{d:'RM0090',p:68,s:'Embedded SRAM: 112+16 KB on the AHB matrix plus 64 KB CCM on the D-bus only — zero wait states for the CPU, invisible to DMA.'},
   'RM0090 §2.4':{d:'RM0090',p:69,s:'Boot configuration: BOOT0/BOOT1 pins pick flash, system memory (ST bootloader ROM) or SRAM to alias at 0x0000 0000 at reset.'},
   'RM0090 §3.5.1':{d:'RM0090',p:80,s:'CPU clock vs flash read time: the wait-state table. At 2.7-3.6 V each 30 MHz of HCLK costs one wait state — 180 MHz needs LATENCY=5. Set it BEFORE speeding up.'},
@@ -6170,7 +6172,8 @@ static void flash_word(uint32_t addr,uint32_t v){
   FLASH_CR &= ~1u;
 }
 static void sector_erase(uint32_t snb){              /* sector 22 -> SNB 26 (RM0090 3.9.8) */
-  flash_wait(); FLASH_CR = (1u<<16)|(snb<<3)|(2u); FLASH_CR|=(1u<<16); flash_wait();
+  flash_wait(); FLASH_CR = (snb<<3)|(2u);            /* SER + sector number first ...        */
+  FLASH_CR |= (1u<<16); flash_wait();                /* ... THEN STRT (RM0090 3.6.3 order)   */
 }
 static uint32_t crc3(uint32_t a,uint32_t b,uint32_t c){
   RCC_AHB1ENR |= (1u<<12); CRC_CR=1; CRC_DR=a; CRC_DR=b; CRC_DR=c; return CRC_DR;   /* the F4 CRC unit */
@@ -6187,7 +6190,19 @@ void log_append(uint32_t seq,uint32_t t,uint32_t data){
   flash_word(a,seq); flash_word(a+4,t); flash_word(a+8,data);
   flash_word(a+12, crc3(seq,t,data));                /* seal LAST — a torn record fails its check */
   g_next++;
-}`,
+}
+int log_verify(uint32_t *records, uint32_t *valid){  /* re-seal every record; first bad index or -1 */
+  uint32_t n=0, v=0; int bad=-1;
+  for (; n<8192; n++){
+    uint32_t a=JOURNAL+n*REC_SZ, s=*(volatile uint32_t*)a;
+    if (s==0xFFFFFFFF) break;
+    uint32_t t=*(volatile uint32_t*)(a+4), d=*(volatile uint32_t*)(a+8);
+    if (crc3(s,t,d)==*(volatile uint32_t*)(a+12)) v++;
+    else if (bad<0) bad=(int)n;
+  }
+  *records=n; *valid=v; return bad;
+}
+void log_wipe(void){ sector_erase(26); g_next=0; }   /* FR-09: give this a confirm step on hardware */`,
 
 'chain.c':
 `/* FR-08: hash-chain the records so a single edit breaks the whole tail.
@@ -6230,6 +6245,9 @@ int chain_verify(uint32_t count){
 #define JOURNAL 0x081C0000u
 #define REC_SZ  16u
 
+int  log_verify(uint32_t *records, uint32_t *valid);  /* log.c */
+void log_wipe(void);                                  /* log.c */
+
 void uart_init(void){
   RCC_APB1ENR |= (1u<<18);
   /* PCLK1 = 45 MHz at 180 MHz sysclk: USARTDIV = 45e6/(16*115200) = 24.4 -> BRR = (24<<4)|7 */
@@ -6254,8 +6272,14 @@ void cli_init(void){ g_cmd_ready=0; li=0; }
 void cli_execute(void){
   g_cmd_ready=0;
   if (streq(cmd,"stat")){
-    uint32_t n=0; while(n<8192 && *(volatile uint32_t*)(JOURNAL+n*REC_SZ)!=0xFFFFFFFF) n++;
-    uart_puts("records="); put_hex(n); uart_puts("\\r\\n");
+    uint32_t n,v; log_verify(&n,&v);
+    uart_puts("records="); put_hex(n); uart_puts(" valid="); put_hex(v); uart_puts("\\r\\n");
+  } else if (streq(cmd,"verify")){
+    uint32_t n,v; int bad=log_verify(&n,&v);
+    if (bad<0) uart_puts("clean\\r\\n");
+    else { uart_puts("bad="); put_hex((uint32_t)bad); uart_puts("\\r\\n"); }
+  } else if (streq(cmd,"wipe")){
+    log_wipe(); uart_puts("wiped\\r\\n");
   } else if (streq(cmd,"dump")){
     for (uint32_t n=0; n<8192 && *(volatile uint32_t*)(JOURNAL+n*REC_SZ)!=0xFFFFFFFF; n++){
       put_hex(n); uart_puts(": t="); put_hex(*(volatile uint32_t*)(JOURNAL+n*REC_SZ+4));
@@ -6803,7 +6827,7 @@ const PROJECT=[
   </div>
 
   <h2>The budget — engineering means numbers first</h2>
-  <p>A record is <code>[seq, t, data, crc]</code> = 16 bytes. At 100 Hz that is 1.6 KB/s raw — but we will log <i>summaries</i> (1 record per 10 samples, plus every anomaly), so budget ~160 B/s sustained. One 128 KB sector holds 8,192 records; two sectors, wear-leveled by alternating erases, give the journal a comfortable life: flash endurance is 10 k program/erase cycles ${ref('DS9484 Table 50')}, and at one sector erase per ~14 hours of logging that is over 15 years. CPU: one SPI burst (7 bytes at 5.6 µs/byte) plus a CRC and a flash word every 100 ms — the 180 MHz core will be asleep 99% of the time. <i>This paragraph is the actual work of embedded engineering; the code is just its transcription.</i></p>
+  <p>A record is <code>[seq, t, data, crc]</code> = 16 bytes. At 100 Hz that is 1.6 KB/s raw — but we will log <i>summaries</i> (1 record per 10 samples, plus every anomaly), so budget ~160 B/s sustained. One 128 KB sector holds 8,192 records; at 160 B/s it fills in ~14 minutes, and alternating erases across the two sectors means each endures one erase per ~27 minutes. Flash endurance is 10 k program/erase cycles ${ref('DS9484 Table 50')} — so the pair survives ~190 days of <i>continuous</i> logging, which is months of nonstop recording or years at a flight-a-day duty cycle. Run the same math at full rate and it collapses to 19 days: the summarizing IS the wear strategy. CPU: one SPI burst (7 bytes at 5.6 µs/byte) plus a CRC and a flash word every 100 ms — the 180 MHz core will be asleep 99% of the time. <i>This paragraph is the actual work of embedded engineering; the code is just its transcription.</i></p>
   ${challenge('fr_budget','The maths check: logging full-rate 16-byte records at 100 Hz with NO summarizing, how many seconds until one 128 KB sector is full? (whole seconds)','seconds',(v)=>Math.abs(parseFloat(v)-81)<=1,'128 KB / 16 B = 8,192 records; at 100/s → 81.92 s ≈ 82 s. Full-rate logging eats a sector in under a minute and a half — THAT is why the sampler summarizes and why wear math is requirement zero.')}
 
   <h2>Where the journal lives</h2>
@@ -6837,7 +6861,7 @@ quiz:[
   e:'Fault isolation by address: the journal bug that scribbles wildly stays a data-loss bug instead of a code-corruption bug. Dual-bank read-while-write (RM0090 §3.6.5) is the bonus: no CPU stall during the 1.3 s sector erase.'},
  {q:'Full-rate 16-byte records at 100 Hz fill a 128 KB sector in ~82 s. The engineering response is:',
   o:['Use a bigger MCU','Compress with zlib','Change WHAT is logged — summaries at 10 Hz plus every anomaly at full rate — before touching any code','Log to RAM instead'],a:2,
-  e:'The budget drives the architecture, not the other way around. A recorder that logs everything drowns in its own data; one that logs summaries + anomalies satisfies R1 for 15+ years of flash life. Requirements → numbers → design → code, in that order.'},
+  e:'The budget drives the architecture, not the other way around. A recorder that logs everything wears out its two sectors in under three weeks; summaries + anomalies stretch the same silicon to ~six months of continuous logging — years at a real duty cycle. Requirements → numbers → design → code, in that order.'},
  {q:'Why must the boot banner print the RCC_CSR reset flags every single boot?',
   o:['Debug convenience only','The flags accumulate until RMVF-cleared, and a recorder that cannot say WHY it last died fails requirement R4 before any code runs','It slows boot usefully','ST requires it'],a:1,
   e:'RM0090 §6.3.21: CSR flags latch across warm resets. The boot banner is the first forensic instrument this project builds — FR-10 upgrades it into a full autopsy with backup-register breadcrumbs.'},
@@ -6893,7 +6917,7 @@ quiz:[
 {id:'p3', num:'FR-03', title:'Time', sub:'Timestamps you can defend to an investigator', render(c){
   c.innerHTML = `<div class="proj">
   ${frHead('FR-03','TIME','CYCCNT timestamps · a hardware metronome · measured jitter')}
-  ${frBuilds([['m12','12 cyccnt'],['m5','05 timers'],['m8','09 nvic']])}
+  ${frBuilds([['m12','12 cyccnt'],['m5','05 timers'],['m7','08 nvic']])}
   <p class="lede">"The spike occurred 47.3 ms before the reset." A sentence like that ends careers or clears them — so it had better be true. This stage gives every sample two properties no <code>delay_ms</code> loop can offer: a <b>cycle-exact timestamp</b> from the DWT cycle counter, and a <b>hardware-fixed sample rate</b> from TIM3 that software load cannot bend.</p>
 
   <div class="fr-log">
@@ -6906,7 +6930,7 @@ quiz:[
 
   <h2>Why not millis()?</h2>
   <p>A software tick counts <i>interrupt services</i>, not time: mask interrupts for 3 ms (FR-06's logger will, by accident) and the tick silently loses 3 ms forever. CYCCNT is different physics — a free-running counter in the core's debug unit ${ref('DDI0439B §9.1')} that nothing short of reset pauses. The liturgy from mission 12: <code>DEMCR.TRCENA</code> first (the trace island is dark until then), <code>DWT_CTRL.CYCCNTENA</code> second, and the counter is yours to zero and read.</p>
-  ${challenge('fr_wrap','CYCCNT wraps every 2^32 cycles. At 180 MHz, how many seconds is that? (2 decimals)','seconds',(v)=>Math.abs(parseFloat(v)-23.86)<0.03,'2^32 / 180e6 = 23.86 s. Two stamps less than one wrap apart subtract correctly in uint32 arithmetic — (t2 - t1) >>> 0 in JS, plain uint32_t subtraction in C. The 64-bit extension (a wrap counter incremented in the TIM3 ISR) buys you 3,257 years.')}
+  ${challenge('fr_wrap','CYCCNT wraps every 2^32 cycles. At 180 MHz, how many seconds is that? (2 decimals)','seconds',(v)=>Math.abs(parseFloat(v)-23.86)<0.03,'2^32 / 180e6 = 23.86 s. Two stamps less than one wrap apart subtract correctly in uint32 arithmetic — (t2 - t1) >>> 0 in JS, plain uint32_t subtraction in C. The 64-bit extension (a wrap counter incremented in the TIM3 ISR) buys you ~3,250 years.')}
 
   <h2>The metronome</h2>
   <p>The ISR pattern matters more than the numbers: <b>stamp first</b>. The handler's first act is reading CYCCNT; only then does it spend 45 µs talking SPI. Reverse the order and every timestamp inherits the SPI transaction's jitter — the difference between "sampled at t" and "sampled somewhere near t, depending on load". The preset measures its own interval statistics and prints min/mean/max; the spread you see IS your timestamp confidence interval, in writing.</p>
@@ -6914,7 +6938,7 @@ quiz:[
   ${latencyHisto()}
 
   <div class="hw"><div class="hwtitle">On real hardware</div>
-  <p>Identical registers, identical code — DWT and TIM3 need no bench adaptations. The one hardware-only upgrade worth making: measure your ISR <i>entry latency</i> by stamping CYCCNT in the pend site and again at the handler's first instruction. Expect ~12 cycles + whatever higher-priority work was running ${ref('PM0214 §2.3.6')}; if you ever see 3,000, some driver is sitting in a critical section it lied about.</p></div>
+  <p>Identical registers, identical code — DWT and TIM3 need no bench adaptations. The one hardware-only upgrade worth making: measure your ISR <i>entry latency</i> by stamping CYCCNT in the pend site and again at the handler's first instruction. Expect ~12 cycles + whatever higher-priority work was running ${ref('DDI0439B §3.9.1')}; if you ever see 3,000, some driver is sitting in a critical section it lied about.</p></div>
 
   ${quizHTML('p3', this.quiz)}
   </div>`;
@@ -7013,7 +7037,7 @@ quiz:[
   o:['Stream 0 finishes last alphabetically','TX completing means the last byte ENTERED the shift register; RX completing means the last answer LANDED in SRAM — and only the second is the actual goal of acquisition','TCIF3 is unreliable','Either works identically'],a:1,
   e:'TX-complete leads RX-complete by one byte-time (the last exchange is still shifting). Waiting on TCIF3 and immediately raising CS truncates the final byte — a bug that corrupts exactly one sample per burst, rarely enough to ship.'},
  {q:'A DMA acquisition from a dead sensor:',
-  o:['Raises a DMA error interrupt','Times out with TEIF set','Completes normally, on time, full of 0xFF — health must be judged from the DATA (pattern + DRDY behavior), because the transport layer has no opinion about truth','Sets SPI1 MODF'],a:1,
+  o:['Raises a DMA error interrupt','Times out with TEIF set','Completes normally, on time, full of 0xFF — health must be judged from the DATA (pattern + DRDY behavior), because the transport layer has no opinion about truth','Sets SPI1 MODF'],a:2,
   e:'Every layer did its job: SCK ran, bytes shifted, DMA counted to zero. Only the CONTENT is wrong. This is why the health check is a distinct state machine and why "DMA completed" must never be read as "data valid".'},
 ]},
 
@@ -7042,7 +7066,7 @@ quiz:[
   ${traceExportWidget()}
 
   <div class="fr-zephyr"><div class="zt">What Zephyr does here</div>
-  <code>k_thread_create()</code> ×3 and the kernel preempts by priority at every tick — the FR-06 stall would delay only tasks BELOW the logger's priority. The price: each thread owns a stack (RAM budget!), every shared variable now needs the mutex conversation, and your timing analysis moves from "read the loop" to "read the scheduler's mind". Zephyr also ships this stage's exact observability idea as <code>CONFIG_TRACING=y</CODE> — Perfetto-compatible out of the box. When you outgrow this loop, you know exactly what you are buying.</div>
+  <code>k_thread_create()</code> ×3 and the kernel preempts by priority at every tick — the FR-06 stall would delay only tasks BELOW the logger's priority. The price: each thread owns a stack (RAM budget!), every shared variable now needs the mutex conversation, and your timing analysis moves from "read the loop" to "read the scheduler's mind". Zephyr also ships this stage's exact observability idea as <code>CONFIG_TRACING=y</code> — Perfetto-compatible out of the box. When you outgrow this loop, you know exactly what you are buying.</div>
 
   <div class="hw"><div class="hwtitle">On real hardware</div>
   <p>The C translation is direct: an array of <code>{void (*fn)(void); uint32_t budget, runs, over, worst;}</code>, function pointers instead of the bench's name dispatch. Emit the trace records over UART as CSV, convert with 10 lines of Python, open in perfetto. Then the m18 payoff: replace the loop with the PendSV kernel and re-export the SAME trace — watching preemption slice the logger's stall apart in the flame chart teaches more than any RTOS manual.</p></div>
@@ -7154,7 +7178,7 @@ quiz:[
 {id:'p9', num:'FR-09', title:'The CLI', sub:'Extraction: dump, verify, wipe — over one UART', render(c){
   c.innerHTML = `<div class="proj">
   ${frHead('FR-09','THE CLI','RX interrupts · a bounded parser · machine-readable output')}
-  ${frBuilds([['m6','06 uart'],['m8','08 nvic'],['p7','FR-07 journal']])}
+  ${frBuilds([['m6','06 uart'],['m7','08 nvic'],['p7','FR-07 journal']])}
   <p class="lede">A recorder nobody can read is a brick with provenance. This stage opens the one window into the machine: a serial command line — <code>stat</code>, <code>dump</code>, <code>wipe</code> — built on USART3 receive interrupts and a parser designed with the humility of code that will face real bytes from a real, occasionally insane, wire.</p>
 
   <div class="fr-log">
@@ -7187,7 +7211,7 @@ quiz:[
   e:'Interrupt handlers are latency debt: everything below them waits. The capture/execute split (a flag or queue between) is the universal pattern — FR-04\'s ring is its data-plane twin.'},
  {q:'The 16-byte line buffer drops excess bytes instead of growing. This is:',
   o:['Laziness','The embedded answer to buffer overflow: fixed memory, explicit overflow policy, and a wire-facing parser that CANNOT be pushed past its allocation no matter what arrives','A UART hardware limit','Bad UX'],a:1,
-  e:'The longest legal command is 4 characters; 16 bytes is generous. Unbounded accumulation from an untrusted source is how parsers become exploits. Bound it, drop loudly, move on.'},
+  e:'The longest legal command is 6 characters ("verify"); 16 bytes is generous. Unbounded accumulation from an untrusted source is how parsers become exploits. Bound it, drop loudly, move on.'},
  {q:'Why is the machine-readable output grammar (records=N valid=M) a design requirement rather than polish?',
   o:['It saves TX bandwidth','Extraction implies tooling: a stable grammar turns every consumer — Python, CI, the paste-parser above — into a first-class client, while "pretty" output couples every tool to your formatting whims','UARTs corrupt prose','Regulators demand it'],a:1,
   e:'The recorder\'s data outlives the recorder. A parseable contract (think: NMEA, AT commands) is what lets a 2035 analyst read a 2026 flight. Human-friendly is a rendering, machine-parseable is the interface.'},
