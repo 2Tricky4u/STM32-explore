@@ -7339,10 +7339,14 @@ const BENCH_EXTRA=[
  {per:'EXTI', base:0x40013C00, regs:[ {n:'FTSR',off:0x0C,reset:'0x0000 0000'} ]},
  {per:'RNG', base:0x50060800, regs:[ {n:'DR',off:0x08,reset:'0x0000 0000'} ]},
  {per:'RCC', base:0x40023800, regs:[ {n:'BDCR',off:0x70,reset:'0x0000 0000'},{n:'APB1RSTR',off:0x20,reset:'0x0000 0000'} ]},
- {per:'DMA2', base:0x40026400, regs:[                       /* RM0090 §10.5; stream 0 = ADC1 (Table 43) */
+ {per:'DMA2', base:0x40026400, regs:[                       /* RM0090 §10.5; ch3: S0=SPI1_RX, S3=SPI1_TX (Table 43) */
    {n:'LISR',off:0x00,reset:'0x0000 0000'},{n:'LIFCR',off:0x08,reset:'0x0000 0000'},
    {n:'S0CR',off:0x10,reset:'0x0000 0000'},{n:'S0NDTR',off:0x14,reset:'0x0000 0000'},
-   {n:'S0PAR',off:0x18,reset:'0x0000 0000'},{n:'S0M0AR',off:0x1C,reset:'0x0000 0000'} ]},
+   {n:'S0PAR',off:0x18,reset:'0x0000 0000'},{n:'S0M0AR',off:0x1C,reset:'0x0000 0000'},
+   {n:'S3CR',off:0x58,reset:'0x0000 0000'},{n:'S3NDTR',off:0x5C,reset:'0x0000 0000'},
+   {n:'S3PAR',off:0x60,reset:'0x0000 0000'},{n:'S3M0AR',off:0x64,reset:'0x0000 0000'} ]},
+ {per:'SPI1', base:0x40013000, regs:[                       /* RM0090 §28.5.2/§28.5.4 */
+   {n:'CR2',off:0x04,reset:'0x0000'},{n:'DR',off:0x0C,reset:'0x0000'} ]},
  {per:'RTC_BKP', base:0x40002850, regs:
    Array.from({length:20},(_,i)=>({n:'BKP'+i+'R',off:4*i,reset:'0x0000 0000'})) },
 ];
@@ -7504,6 +7508,7 @@ function benchMachine(){
     {lo:0x40004800,hi:0x40004C00,per:'USART3',reg:'APB1ENR',bit:18},
     {lo:0x40007000,hi:0x40007400,per:'PWR',reg:'APB1ENR',bit:28},
     {lo:0x40012000,hi:0x40012400,per:'ADC1',reg:'APB2ENR',bit:8},
+    {lo:0x40013000,hi:0x40013400,per:'SPI1',reg:'APB2ENR',bit:12},
     {lo:0x40013800,hi:0x40013C00,per:'SYSCFG',reg:'APB2ENR',bit:14},
     {lo:0x50060800,hi:0x50060C00,per:'RNG',reg:'AHB2ENR-sim',bit:6},
   ];
@@ -7607,6 +7612,7 @@ function benchMachine(){
   for (let i=0;i<7;i++) benchGPIO(M,'ABCDEFG'[i]);
   benchSysTick(M); benchNVIC(M); benchEXTI(M); benchUSART3(M); benchTIMs(M);
   benchIWDG(M); benchRTC(M); benchADC(M); benchCRC(M); benchRNG(M); benchDMA(M);
+  benchSPI1(M); benchSensor(M); benchDMA2(M);
   M.clk=benchClockCalc(M);
   return M;
 }
@@ -8020,11 +8026,166 @@ function benchDMA(M){
   };
 }
 
+/* ---- 4d. Peripheral behaviors (flight-recorder phase) ---- */
+function benchSPI1(M){
+  const S=M.per.SPI1.regs;
+  let rxByte=0xFF, ovrArm=false;
+  const bitTimeNs=()=>{ const br=(S.CR1.val>>>3)&7; return (2<<br)*1000/(M.clk.p2||90); };  /* fSCK = fPCLK2/2^(BR+1) — §28.5.1 */
+  const csLow=()=>{
+    const D=M.per.GPIOD.regs;
+    return ((D.MODER.val>>>28)&3)===1 && !((D.ODR.val>>>14)&1);              /* PD14 as GP output, driven low */
+  };
+  S.CR1.onWrite=(v)=>{
+    if ((v&4) && !((v>>>9&1)&&(v>>>8&1))){                                   /* MSTR without SSM+SSI: NSS reads low */
+      v=(v&~4)>>>0; S.SR.val|=(1<<5);
+      M.advise('SPI1 mode fault: with SSM/SSI not both set, internal NSS reads low and hardware strips MSTR + latches MODF — set CR1 bits 9 and 8 (RM0090 §28.3.10)');
+    }
+    S.CR1.val=v;
+  };
+  S.SR.onRead=()=>{ const v=S.SR.val; if(ovrArm){ S.SR.val&=~(1<<6); ovrArm=false; } return v; };
+  S.DR.onRead=()=>{ S.SR.val&=~1; if(S.SR.val>>>6&1) ovrArm=true; return rxByte; };  /* OVR clears on DR-read-then-SR-read — §28.4.8 */
+  S.DR.onWrite=(v)=>{
+    if (!(S.CR1.val>>>6&1)){ M.advise('SPI1 DR write ignored: SPE (CR1 bit 6) is 0 — enable the peripheral first (§28.5.1)'); return; }
+    if (S.CR1.val>>>11&1) M.advise('bench models 8-bit SPI frames only — DFF=1 (16-bit) is treated as 8-bit here');
+    if (!(S.SR.val&2)) M.advise('SPI1 DR written while TXE=0 — the previous byte was overwritten before it shifted out (§28.3.7)');
+    S.SR.val=(S.SR.val&~2)|(1<<7);                                           /* TXE clear, BSY set */
+    const b=v&0xFF;
+    M.at(M.t+8*bitTimeNs(),'spi1x',()=>{
+      let resp=0xFF;
+      if (csLow()&&M.spiSlave) resp=M.spiSlave(b);
+      else M.advise('SPI1 shifted a byte with PD14 CS high — nobody was selected, and an idle MISO line reads back as 0xFF');
+      S.SR.val=(S.SR.val|2)&~(1<<7);                                         /* TXE set, BSY clear */
+      if (S.SR.val&1){ S.SR.val|=(1<<6); M.advise('SPI1 overrun: RXNE was still set when the next byte finished — OVR latched; clear by reading DR then SR (§28.4.8)'); }
+      else { rxByte=resp; S.SR.val|=1; }
+      if (S.CR2.val>>>7&1) M.pendExc&&M.pendExc('SPI1_IRQHandler');          /* TXEIE */
+      if ((S.SR.val&1)&&(S.CR2.val>>>6&1)) M.pendExc&&M.pendExc('SPI1_IRQHandler'); /* RXNEIE */
+      if ((S.SR.val&1)&&(S.CR2.val&1)) M.dmaSPIRx&&M.dmaSPIRx();             /* RXDMAEN */
+      if (S.CR2.val&2) M.dmaSPITx&&M.dmaSPITx();                             /* TXDMAEN */
+      M.emit('reg',S.SR);
+    });
+  };
+  M.repend=M.repend||[];
+  M.repend.push(()=>{
+    if ((S.SR.val&2)&&(S.CR2.val>>>7&1)) M.pendExc('SPI1_IRQHandler');
+    if ((S.SR.val&1)&&(S.CR2.val>>>6&1)) M.pendExc('SPI1_IRQHandler');
+  });
+  M.on('reset',()=>{ rxByte=0xFF; ovrArm=false; });
+}
+function benchSensor(M){
+  /* VS-3X: a VIRTUAL 3-axis accelerometer invented for this bench. The protocol is
+     LIS-flavored (cmd byte: bit7 read, bit6 auto-increment, [5:0] address) but the
+     part, its register map and its values are simplified teaching fiction — it is
+     NOT a datasheet model of any real device. 1 g = 1000 counts, int16 LE. */
+  const r=new Uint8Array(0x40);
+  const seed=()=>{ r.fill(0); r[0x0F]=0x3F; };                               /* WHO_AM_I */
+  seed();
+  let state=0, addr=0, autoinc=0, isRead=0, prevCS=true;
+  const sampleNow=()=>{
+    const n=()=>Math.round((M.rand()-0.5)*16);
+    let x=n(), y=n(), z=1000+n();
+    if (M.sensorJolt){ x+=M.sensorJolt|0; M.sensorJolt=0; }                  /* scenario/goal hook: one-shot spike */
+    r[0x28]=x&0xFF; r[0x29]=(x>>8)&0xFF;
+    r[0x2A]=y&0xFF; r[0x2B]=(y>>8)&0xFF;
+    r[0x2C]=z&0xFF; r[0x2D]=(z>>8)&0xFF;
+    r[0x27]|=1;                                                              /* STATUS.DRDY */
+  };
+  const tick=()=>{ if(!(r[0x20]&1)) return; sampleNow(); M.at(M.t+10e6,'vs3x',tick); };  /* 100 Hz */
+  M.spiSlave=(b)=>{
+    if (M.sensorDead) return 0xFF;                                           /* dead sensor: bus floats high */
+    let resp=0x00;
+    if (state===0){ isRead=b>>>7&1; autoinc=b>>>6&1; addr=b&0x3F; state=1; }
+    else {
+      if (isRead){ resp=r[addr]; if(addr===0x2D) r[0x27]&=~1; }              /* OUT_Z_H read clears DRDY */
+      else if (addr===0x20){
+        const was=r[0x20]; r[0x20]=b;
+        if ((b&1)&&!(was&1)){ sampleNow(); M.at(M.t+10e6,'vs3x',tick); }
+        if (!(b&1)) M.cancel('vs3x');
+      }
+      else if (addr!==0x0F&&addr!==0x27&&!(addr>=0x28&&addr<=0x2D)) r[addr]=b;  /* RO regs ignore writes */
+      if (autoinc) addr=(addr+1)&0x3F;
+    }
+    return resp;
+  };
+  M.on('reg',(slot)=>{                                                       /* CS rising edge resets the protocol */
+    if (slot.per!=='GPIOD') return;
+    const D=M.per.GPIOD.regs;
+    const low=((D.MODER.val>>>28)&3)===1 && !((D.ODR.val>>>14)&1);
+    if (!low&&!prevCS) state=0;
+    prevCS=!low;
+  });
+  M.on('reset',()=>{
+    state=0; prevCS=true;
+    if (M.t===0){ seed(); M.sensorDead=false; M.sensorJolt=0; }              /* power-cycle resets the sensor too */
+    else if (r[0x20]&1) M.at(M.t+10e6,'vs3x',tick);                          /* warm reset: the sensor never noticed */
+  });
+}
+function benchDMA2(M){
+  const D=M.per.DMA2.regs, S=M.per.SPI1.regs;
+  D.LIFCR.onWrite=(v)=>{ D.LISR.val=(D.LISR.val&~v)>>>0; };                  /* write-1-clear mirror — §10.5.3 */
+  /* Stream 0 = SPI1_RX on channel 3; Stream 3 = SPI1_TX on channel 3 (Table 43) */
+  D.S0CR.onWrite=(v,old)=>{
+    if ((v&1)&&!(old&1)){
+      if (D.LISR.val&(1<<5)){                                                /* stale TCIF0 */
+        M.advise('DMA2 Stream0 refuses to start: TCIF0 is still set from the last transfer — clear it in LIFCR first (the "DMA runs once" classic, RM0090 §10.3.18)');
+        D.S0CR.val=v&~1; return;
+      }
+      const ch=(v>>>25)&7;
+      if (ch!==3) M.advise('DMA2 Stream0 CHSEL='+ch+' — SPI1_RX lives on channel 3 (RM0090 Table 43); this stream will never see a request');
+      if (D.S0PAR.val!==0x4001300C) M.advise('DMA2 Stream0 PAR should point at SPI1->DR = 0x4001 300C');
+    }
+    D.S0CR.val=v;
+  };
+  M.dmaSPIRx=()=>{                                                           /* one RXNE-driven beat */
+    const cr=D.S0CR.val;
+    if (!(cr&1)||((cr>>>25)&7)!==3||D.S0PAR.val!==0x4001300C||!D.S0NDTR.val) return;
+    const b=M.bus.read32(0x4001300C)&0xFF;                                   /* DMA reads DR — clears RXNE */
+    const a=D.S0M0AR.val>>>0;
+    if (a>=0x20000000&&a<0x20000400) M.ram[a-0x20000000]=b;
+    else M.advise('DMA2 Stream0 M0AR is outside the modeled SRAM window (0x2000 0000..0x2000 0400) — byte dropped');
+    if (cr&(1<<10)) D.S0M0AR.val=(a+1)>>>0;                                  /* MINC */
+    D.S0NDTR.val--;
+    if (!D.S0NDTR.val){
+      D.LISR.val|=(1<<5); D.S0CR.val&=~1;                                    /* TCIF0, EN clears */
+      if (cr&(1<<4)) M.pendExc&&M.pendExc('DMA2_Stream0_IRQHandler');        /* TCIE */
+      M.emit('reg',D.LISR);
+    }
+  };
+  D.S3CR.onWrite=(v,old)=>{
+    if ((v&1)&&!(old&1)){
+      if (D.LISR.val&(1<<27)){                                               /* stale TCIF3 */
+        M.advise('DMA2 Stream3 refuses to start: TCIF3 is still set — clear it in LIFCR first (§10.3.18)');
+        D.S3CR.val=v&~1; return;
+      }
+      if (((v>>>25)&7)!==3) M.advise('DMA2 Stream3 CHSEL='+((v>>>25)&7)+' — SPI1_TX lives on channel 3 (RM0090 Table 43)');
+      D.S3CR.val=v;
+      M.at(M.t+2e3,'dma2s3',()=>M.dmaSPITx&&M.dmaSPITx());                   /* prime the first byte */
+      return;
+    }
+    D.S3CR.val=v;
+  };
+  M.dmaSPITx=()=>{                                                           /* one TXE-driven beat */
+    const cr=D.S3CR.val;
+    if (!(cr&1)||!(S.CR2.val&2)||!(S.SR.val&2)) return;
+    if (!D.S3NDTR.val){
+      D.LISR.val|=(1<<27); D.S3CR.val&=~1;
+      if (cr&(1<<4)) M.pendExc&&M.pendExc('DMA2_Stream3_IRQHandler');
+      M.emit('reg',D.LISR);
+      return;
+    }
+    const a=D.S3M0AR.val>>>0;
+    const b=(a>=0x20000000&&a<0x20000400)?M.ram[a-0x20000000]:0;
+    if (cr&(1<<10)) D.S3M0AR.val=(a+1)>>>0;
+    D.S3NDTR.val--;
+    M.bus.write32(0x4001300C,b);
+  };
+}
+
 /* ---- 5. Source transform: asyncify + loop-guard injection ---- */
 const BENCH_VECTORS=[                                       /* handler name, exception/IRQ number (RM0090 Table 61) */
   ['SysTick_Handler',15,-1],['EXTI15_10_IRQHandler',56,40],['EXTI0_IRQHandler',22,6],
   ['TIM3_IRQHandler',45,29],['USART3_IRQHandler',55,39],['DMA1_Stream3_IRQHandler',30,14],
   ['ADC_IRQHandler',34,18],['TIM6_DAC_IRQHandler',70,54],['RTC_WKUP_IRQHandler',19,3],
+  ['SPI1_IRQHandler',51,35],['DMA2_Stream0_IRQHandler',72,56],['DMA2_Stream3_IRQHandler',75,59],
 ];
 function benchTokens(src){
   const re=/(\/\/[^\n]*|\/\*[\s\S]*?\*\/|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`|=>|[A-Za-z_$][\w$]*|\n|[^\sA-Za-z_$]|[^\S\n]+)/g;
@@ -8925,7 +9086,7 @@ const BENCH_DBLOCKS=[
   {id:'sram',x:274,y:50,w:120,h:30, t:'SRAM 192 KB', sub:''},
   {id:'ahb1',x:274,y:88,w:120,h:40, t:'AHB1', sub:'GPIO A-G · DMA · CRC'},
   {id:'apb1',x:274,y:136,w:120,h:40, t:'APB1 ≤45 MHz', sub:'TIM3/6 · USART3 · PWR'},
-  {id:'apb2',x:274,y:184,w:120,h:34, t:'APB2 ≤90 MHz', sub:'ADC · SYSCFG'},
+  {id:'apb2',x:274,y:184,w:120,h:34, t:'APB2 ≤90 MHz', sub:'ADC · SPI1 · SYSCFG'},
   {id:'core',x:10,y:96,w:96,h:52, t:'SysTick · NVIC', sub:'SCB (always on)'},
   {id:'bkp', x:430,y:150,w:118,h:68, t:'backup island', sub:'RTC · 20 BKP · VBAT'},
 ];
