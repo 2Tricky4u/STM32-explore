@@ -7347,6 +7347,9 @@ const BENCH_EXTRA=[
    {n:'S3PAR',off:0x60,reset:'0x0000 0000'},{n:'S3M0AR',off:0x64,reset:'0x0000 0000'} ]},
  {per:'SPI1', base:0x40013000, regs:[                       /* RM0090 §28.5.2/§28.5.4 */
    {n:'CR2',off:0x04,reset:'0x0000'},{n:'DR',off:0x0C,reset:'0x0000'} ]},
+ {per:'FLASH', base:0x40023C00, regs:[                      /* RM0090 §3.9.3/§3.9.6/§3.9.8 */
+   {n:'KEYR',off:0x04,reset:'0x0000 0000'},{n:'SR',off:0x0C,reset:'0x0000 0000'},
+   {n:'CR',off:0x10,reset:'0x8000 0000'} ]},
  {per:'RTC_BKP', base:0x40002850, regs:
    Array.from({length:20},(_,i)=>({n:'BKP'+i+'R',off:4*i,reset:'0x0000 0000'})) },
 ];
@@ -7525,10 +7528,18 @@ function benchMachine(){
   /* --- the bus (language-agnostic contract) --- */
   M.bus={
     read8(addr){ addr>>>=0; if(ramAt(addr)) return M.ram[addr-0x20000000]; return (M.bus.read32(addr&~3)>>>(8*(addr&3)))&0xFF; },
-    write8(addr,v){ addr>>>=0; if(ramAt(addr)){ M.ram[addr-0x20000000]=v&0xFF; return; } M.advise('byte write outside the modeled SRAM window (0x2000 0000..0x2000 0400) ignored'); },
+    write8(addr,v){
+      addr>>>=0;
+      if (M.mpuOn&&M.curLine!==-1&&!M.mpuCheck(addr,1)) return;
+      if (ramAt(addr)){ M.ram[addr-0x20000000]=v&0xFF; return; }
+      if (addr>=0x081C0000&&addr<0x08200000){ M.flashWr&&M.flashWr(addr,v,1); return; }
+      M.advise('byte write outside the modeled SRAM window (0x2000 0000..0x2000 0400) ignored');
+    },
     read32(addr){
       addr>>>=0;
+      if (M.mpuOn&&M.curLine!==-1&&!M.mpuCheck(addr,0)) return 0;   /* MPU guards the CPU, never DMA */
       if (ramAt(addr)){ const o=addr-0x20000000; return (M.ram[o]|(M.ram[o+1]<<8)|(M.ram[o+2]<<16)|(M.ram[o+3]<<24))>>>0; }
+      if (addr>=0x081C0000&&addr<0x08200000&&M.flashRd) return M.flashRd(addr);
       if (addr>=0x1FFF7A00&&addr<0x1FFF7A30){               /* system-memory calibration words */
         if (addr===0x1FFF7A20) return 0x08000000;
         if (addr===0x1FFF7A28) return (1191<<16)|943;       /* TS_CAL2|TS_CAL1 region, see §39/DS9484 */
@@ -7546,7 +7557,9 @@ function benchMachine(){
     },
     write32(addr,val){
       addr>>>=0; val>>>=0;
+      if (M.mpuOn&&M.curLine!==-1&&!M.mpuCheck(addr,1)) return;
       if (ramAt(addr)){ const o=addr-0x20000000; M.ram[o]=val&0xFF; M.ram[o+1]=(val>>>8)&0xFF; M.ram[o+2]=(val>>>16)&0xFF; M.ram[o+3]=(val>>>24)&0xFF; return; }
+      if (addr>=0x081C0000&&addr<0x08200000){ M.flashWr&&M.flashWr(addr,val,4); return; }
       const g=M.gateOf(addr);
       if (g && !gateOn(g)){ M.advise('write to unclocked '+g.per+' vanished — enable it in RCC_'+g.reg+' bit '+g.bit+' (RM0090 §6.3.10)'); return; }
       const s=B.map.get(addr>>>2);
@@ -7612,7 +7625,7 @@ function benchMachine(){
   for (let i=0;i<7;i++) benchGPIO(M,'ABCDEFG'[i]);
   benchSysTick(M); benchNVIC(M); benchEXTI(M); benchUSART3(M); benchTIMs(M);
   benchIWDG(M); benchRTC(M); benchADC(M); benchCRC(M); benchRNG(M); benchDMA(M);
-  benchSPI1(M); benchSensor(M); benchDMA2(M);
+  benchSPI1(M); benchSensor(M); benchDMA2(M); benchFlashProg(M); benchDWT(M); benchMPU(M);
   M.clk=benchClockCalc(M);
   return M;
 }
@@ -8178,6 +8191,147 @@ function benchDMA2(M){
     D.S3NDTR.val--;
     M.bus.write32(0x4001300C,b);
   };
+}
+/* the journal flash — bank-2 sectors 22/23 (0x081C 0000.., RM0090 §3.4). Module-level:
+   like real flash it is non-volatile, surviving warm resets AND power cycles; it dies
+   only with the page. Absent word = erased = 0xFFFF FFFF (sparse map). */
+const BENCH_FLASH=new Map();
+function benchFlashProg(M){
+  const F=M.per.FLASH.regs;
+  let key1=false, lockedOut=false;
+  M.flash=BENCH_FLASH;
+  const bsy=()=>!!(F.SR.val>>>16&1);
+  F.KEYR.onWrite=(v)=>{
+    if (lockedOut){ M.advise('FLASH_KEYR write ignored: an earlier wrong key sequence locked FLASH_CR until the next reset (RM0090 §3.6.1)'); return; }
+    v>>>=0;
+    if (!key1 && v===0x45670123){ key1=true; return; }
+    if (key1 && v===0xCDEF89AB){ key1=false; F.CR.val=(F.CR.val&~(1<<31))>>>0; M.emit('reg',F.CR); return; }
+    key1=false; lockedOut=true;
+    M.fault={kind:'BusFault',cfsr:(1<<15)|(1<<9),addr:F.KEYR.addr,
+      detail:'wrong FLASH key sequence — "any wrong sequence will return a bus error and lock up the FLASH_CR register until the next reset" (RM0090 §3.6.1)'};
+    M.emit('fault');
+  };
+  F.SR.onWrite=(v)=>{ F.SR.val=(F.SR.val&~(v&0x1F3))>>>0; };   /* rc_w1: EOP/OPERR/WRPERR/PGAERR/PGPERR/PGSERR/RDERR — §3.9.6 */
+  F.CR.onWrite=(v,old)=>{
+    if (bsy()){ M.advise('FLASH_CR written while BSY=1 — on real hardware this stalls the AHB bus until the operation completes (§3.6.1 note); ignored here. Poll SR.BSY first.'); return; }
+    if (old>>>31&1){ M.advise('FLASH_CR is locked — unlock with KEYR = 0x45670123 then 0xCDEF89AB first (§3.6.1)'); return; }
+    v>>>=0;
+    if ((v&(1<<16))&&(v&4)){ M.advise('mass erase (MER) is not modeled — the bench journal is sectors 22/23 only; use SER+SNB (§3.6.3)'); v&=~(1<<16); }
+    if ((v&(1<<16))&&(v&2)){                                  /* STRT + SER: sector erase */
+      const snb=(v>>>3)&0x1F;
+      if (snb!==26&&snb!==27){
+        M.advise('the bench models sectors 22 and 23 only (SNB 26/27 — bank 2, RM0090 §3.4); erase of SNB '+snb+' ignored');
+        F.CR.val=v&~(1<<16); return;
+      }
+      const base=snb===26?0x081C0000:0x081E0000;
+      F.CR.val=v; F.SR.val|=(1<<16);                          /* BSY */
+      M.at(M.t+25e6,'flerase',()=>{                           /* compressed: real 128 KB erase is ~1.3 s typ (DS9484) */
+        for (const k of [...M.flash.keys()]) if (k>=base&&k<base+0x20000) M.flash.delete(k);
+        F.SR.val=(F.SR.val&~(1<<16))|1;                       /* BSY clear, EOP */
+        F.CR.val&=~(1<<16);                                   /* STRT self-clears */
+        M.emit('reg',F.SR);
+      });
+      return;
+    }
+    F.CR.val=v;
+  };
+  M.flashRd=(addr)=>{
+    if (bsy()) M.advise('flash read while BSY=1 — real read-while-write stalls the CPU until the program/erase finishes (§3.6.5)');
+    const k=(addr&~3)>>>0;
+    const v=(M.flash.has(k)?M.flash.get(k):0xFFFFFFFF)>>>0;
+    M.traceOp(addr,0,v);
+    if (M.listeners.bus) M.emit('bus',{addr,rw:'r',val:v,line:M.curLine});
+    return v;
+  };
+  M.flashWr=(addr,val,width)=>{
+    const cr=F.CR.val;
+    if (bsy()){ M.advise('flash write dropped: BSY=1 — wait for the previous operation (poll SR.BSY, §3.6.4 step 4)'); return; }
+    if ((cr>>>31&1)||!(cr&1)){ F.SR.val|=(1<<7)|2; M.advise('flash write aborted: PG is not set (or FLASH_CR is locked) — PGSERR latched (§3.6.4). Unlock, set CR.PG, then write.'); return; }
+    const pb=1<<((cr>>>8)&3);
+    if (pb!==width){ F.SR.val|=(1<<6)|2; M.advise('flash write aborted: '+(width*8)+'-bit access with PSIZE set for x'+(pb*8)+' parallelism — PGPERR (§3.6.2, §3.6.4)'); return; }
+    const k=(addr&~3)>>>0;
+    const old=(M.flash.has(k)?M.flash.get(k):0xFFFFFFFF)>>>0;
+    let nv, ones;
+    if (width===4){ nv=(old&val)>>>0; ones=((~old)&val)>>>0; }
+    else { const sh=8*(addr&3); const b=((old>>>sh)&0xFF)&(val&0xFF); nv=((old&~(0xFF<<sh))|(b<<sh))>>>0; ones=((~(old>>>sh))&val&0xFF)>>>0; }
+    if (ones) M.advise('flash programming can only turn 1s into 0s — this write tried the reverse, and those bits stayed 0. "Writing 1 requires a Flash memory erase operation" (§3.6.4 note).');
+    M.flash.set(k,nv);                                        /* committed at write time; BSY models the wait */
+    M.traceOp(addr,1,nv);
+    if (M.listeners.bus) M.emit('bus',{addr,rw:'w',val:nv,line:M.curLine});
+    F.SR.val|=(1<<16);
+    M.at(M.t+16e3,'flprog',()=>{ F.SR.val=(F.SR.val&~(1<<16))|1; M.emit('reg',F.SR); });  /* tprog 16 µs typ — DS9484 */
+  };
+  M.on('reset',()=>{ key1=false; lockedOut=false; });         /* flash CONTENT deliberately survives (non-volatile) */
+}
+function benchDWT(M){
+  const D=M.per.DWT.regs;
+  let anchor=0, base=0;
+  const on=()=>!!(D.DEMCR.val>>>24&1)&&!!(D.CTRL.val&1);
+  const cur=()=>on()?(base+(M.t-anchor)*(M.clk.hclk||16)/1000)>>>0:base>>>0;
+  const snap=()=>{ base=cur(); anchor=M.t; };                 /* accumulate under the OLD gate/clock, re-anchor */
+  D.DEMCR.onWrite=(v)=>{ snap(); D.DEMCR.val=v; };
+  D.CTRL.onWrite=(v)=>{ snap(); D.CTRL.val=v&~(1<<25); };     /* NOCYCCNT reads 0: the counter exists — DDI0439B */
+  D.CYCCNT.onWrite=(v)=>{ base=v>>>0; anchor=M.t; };
+  D.CYCCNT.onRead=()=>{
+    if (!(D.DEMCR.val>>>24&1)) M.advise('the trace island is dark: set DEMCR.TRCENA (bit 24) before using DWT — mission 12\'s first trap');
+    else if (!(D.CTRL.val&1)) M.advise('CYCCNT is frozen: set DWT_CTRL.CYCCNTENA (bit 0) to start it counting');
+    return cur();
+  };
+  M.on('clock',snap);
+  M.on('reset',()=>{ base=0; anchor=M.t; });
+}
+function benchMPU(M){
+  const P=M.per.MPU.regs;
+  const regions=Array.from({length:8},()=>({rbar:0,rasr:0}));
+  let rnr=0;
+  const sync=()=>{ P.RNR.val=rnr; P.RBAR.val=regions[rnr].rbar; P.RASR.val=regions[rnr].rasr; };
+  P.RNR.onWrite=(v)=>{ rnr=v&7; sync(); };
+  P.RBAR.onWrite=(v)=>{
+    v>>>=0;
+    if (v&0x10) rnr=(v&0xF)&7;                                /* VALID: REGION field selects — PM0214 §4.2.8 */
+    regions[rnr].rbar=(v&0xFFFFFFE0)>>>0;
+    sync();
+  };
+  P.RASR.onWrite=(v)=>{
+    v>>>=0;
+    if ((v>>>8&0xFF)&&(v&1)) M.advise('RASR.SRD sub-region disable is not modeled on the bench — the whole region applies');
+    if ((((v>>>1)&31)<4)&&(v&1)) M.advise('RASR.SIZE below 4 is unpredictable — minimum region is 32 B (SIZE=4, PM0214 §4.2.9)');
+    regions[rnr].rasr=v;
+    sync();
+  };
+  P.CTRL.onWrite=(v)=>{
+    P.CTRL.val=v&7;
+    M.mpuOn=!!(v&1);
+    if ((v&1)&&!(v&4)&&!regions.some(r=>r.rasr&1))
+      M.advise('MPU enabled with PRIVDEFENA=0 and no enabled regions — the very next access will MemManage-fault. This is the classic self-brick (PM0214 §4.2.6).');
+  };
+  M.memFault=(addr,detail)=>{
+    M.fault={kind:'MemManage',cfsr:(1<<7)|(1<<1),addr,detail};/* MMARVALID | DACCVIOL — PM0214 §4.4.10 */
+    M.emit('fault');
+  };
+  M.mpuCheck=(addr,isWrite)=>{
+    if (addr>=0xE0000000) return true;                        /* PPB accesses always use the system map (ARMv7-M rule; PM0214 §4.2.6 notes SCS attributes ignore ENABLE) — you can always reach the MPU to turn it off */
+    let hit=null;
+    for (let i=7;i>=0;i--){                                   /* highest-numbered enabled region wins — §4.2.9 */
+      const r=regions[i]; if (!(r.rasr&1)) continue;
+      const size=Math.pow(2,((r.rasr>>>1)&31)+1);
+      const b=(r.rbar-(r.rbar%size))>>>0;
+      if (addr>=b&&addr<b+size){ hit=r; break; }
+    }
+    if (!hit){
+      if (P.CTRL.val&4) return true;                          /* PRIVDEFENA: privileged background map */
+      M.memFault(addr,'no enabled MPU region covers '+hex(addr)+' and PRIVDEFENA is 0 — the background map is off (PM0214 §4.2.6)');
+      return false;
+    }
+    const ap=(hit.rasr>>>24)&7;
+    const deny=isWrite ? (ap===0||ap===5||ap===6||ap===7) : (ap===0);  /* bench code is privileged */
+    if (deny){
+      M.memFault(addr,(isWrite?'write to':'read of')+' '+hex(addr)+' denied by MPU region AP='+ap.toString(2).padStart(3,'0')+' — DACCVIOL, address latched in MMFAR (PM0214 §4.2.9, §4.4.15)');
+      return false;
+    }
+    return true;
+  };
+  M.on('reset',()=>{ regions.forEach(r=>{r.rbar=0;r.rasr=0;}); rnr=0; M.mpuOn=false; });
 }
 
 /* ---- 5. Source transform: asyncify + loop-guard injection ---- */
@@ -9767,7 +9921,7 @@ function renderBench(c){
       <span class="bw-state"></span><span class="bw-sys"></span><span class="bw-up"></span><span class="bw-adv" style="flex-basis:100%"></span>
     </div>
     <div class="bw-faultbox"></div>
-    <p class="bw-note" style="margin-top:8px">Fidelity: behavioral, not cycle-accurate. Interrupts dispatch at loop iterations and <code>delay_*</code> calls; oscillator/regulator ready times are representative constants; nothing here measures like mission 12's CYCCNT — that is what the real board is for.</p>
+    <p class="bw-note" style="margin-top:8px">Fidelity: behavioral, not cycle-accurate. Interrupts dispatch at loop iterations and <code>delay_*</code> calls; oscillator/regulator ready times are representative constants; CYCCNT ticks from virtual time — quantum-grained, not cycle-accurate, so mission 12's single-instruction measurements still belong on the real board. Flash program/erase times are compressed (a real 128 KB erase is ~1.3 s).</p>
   </div>`;
 }
 
